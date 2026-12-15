@@ -15,4 +15,4 @@ RUN rm -rf /usr/local/tomcat/webapps/*
 COPY --from=builder /app/target/jewellery-shop.war /usr/local/tomcat/webapps/ROOT.war
 
 EXPOSE 8080
-CMD ["catalina.sh", "run"]
+CMD ["sh", "-c", "catalina.sh start && tail -F /usr/local/tomcat/logs/localhost.*.log /usr/local/tomcat/logs/catalina.out"]
