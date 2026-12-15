@@ -64,7 +64,13 @@ public final class DBConnection {
 
     public static Connection getConnection() throws SQLException {
         if (dataSource == null || dataSource.isClosed()) {
-            initDataSource();
+            try {
+                initDataSource();
+            } catch (RuntimeException e) {
+                // HikariCP throws unchecked PoolInitializationException when the DB is unreachable.
+                // Convert it so callers' SQLException handling keeps the app alive (no 404/500 crash).
+                throw new SQLException("Database not reachable: " + e.getMessage(), e);
+            }
         }
         return dataSource.getConnection();
     }

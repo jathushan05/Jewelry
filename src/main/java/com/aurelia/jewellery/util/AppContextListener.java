@@ -43,8 +43,10 @@ public class AppContextListener implements ServletContextListener {
             } catch (SQLException ignoredEnum) {
                 // Enum already includes SHOP_OWNED or table not created yet
             }
-        } catch (SQLException ignored) {
-            // Do not block startup if DB is not yet reachable
+        } catch (Exception ex) {
+            // Never block/abort web app startup (which causes HTTP 404 for every URL)
+            // if the DB is not reachable or schema setup fails.
+            sce.getServletContext().log("DB schema check skipped: " + ex.getMessage());
         }
     }
 
