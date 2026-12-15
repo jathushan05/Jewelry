@@ -1,0 +1,76 @@
+/* Emerald velvet and gold: loaded after theme.css. Remove its <link> to revert. */
+:root{--emerald:#0e3b33;--emerald-2:#17594b;--gold:#d9b45a;--ruby:#a8324a;--mist:#eef3f0;
+--bg-obsidian:var(--mist);--border-subtle:#d9e4de;--border-strong:#a9c7ba}
+.app-shell .sidebar{background:linear-gradient(180deg,#0e3b33,#08261f);border:0}
+.sidebar-brand,.sidebar .sidebar-footer{border-color:rgba(217,180,90,.25);background:transparent}
+.sidebar .brand-title{color:var(--gold)}
+.sidebar .brand-subtitle,.sidebar .nav-section-label,.sidebar .text-muted{color:#93b3a7!important}
+.sidebar .sidebar-link{color:#d5e5de}
+.sidebar .sidebar-footer .text-dark{color:#fff!important}
+.sidebar .sidebar-link:hover{color:#fff;background:rgba(255,255,255,.08);border-color:rgba(217,180,90,.35)}
+.sidebar .sidebar-link.active{background:linear-gradient(135deg,#ecd08a,#c59b3c);color:#0e3b33}
+.sidebar .logout-link,.sidebar .logout-link:hover{color:#ffb4bf}
+.topbar{border-bottom:2px solid var(--gold)}
+.topbar .text-gold,.page-content h6.text-gold{color:var(--emerald)!important}
+.table-luxury thead th{background:var(--emerald);color:#f3dfa6;border-color:var(--emerald)}
+.table-luxury{--bs-table-hover-bg:#f2f8f5;--bs-table-border-color:#e3ece7}
+.btn-gold{background:var(--emerald);color:#f3dfa6}
+.btn-gold:hover{background:var(--emerald-2);color:#fff}
+.luxury-card{box-shadow:0 6px 20px rgba(14,59,51,.07);transition:transform .25s,box-shadow .25s}
+.luxury-card:hover{box-shadow:0 12px 28px rgba(14,59,51,.14)}
+.kpi-card:hover{transform:translateY(-4px)}
+.kpi-card::after{background:var(--accent,var(--emerald-2));right:auto;width:4px;height:100%}
+.kpi-icon{background:var(--mist);border:0;color:var(--accent,var(--emerald-2));border-radius:50%}
+.accent-gold{--accent:#a87f1f}.accent-ruby{--accent:#a8324a}.accent-blue{--accent:#2c5b8a}
+
+.vault{position:relative;overflow:hidden;border-radius:20px;padding:2rem;margin-bottom:1.5rem;color:#fff;
+background:radial-gradient(circle at 85% 20%,#23705f,#0e3b33 60%,#08261f);
+display:flex;flex-wrap:wrap;gap:1.5rem;justify-content:space-between;align-items:flex-end}
+.vault::after{content:"";position:absolute;inset:0;pointer-events:none;
+background:linear-gradient(110deg,transparent 42%,rgba(255,232,160,.22) 50%,transparent 58%);
+transform:translateX(-100%);animation:glint 6s ease-in-out .8s infinite}
+.vault-label{color:#bcd8cd}
+.vault-value{font-family:'Cinzel',Georgia,serif;font-size:clamp(1.9rem,4.5vw,3.2rem);color:#f3dfa6}
+.vault-rates{display:flex;flex-wrap:wrap;gap:.75rem}
+.vault-rate{border:1px solid rgba(217,180,90,.5);border-radius:14px;padding:.7rem 1.1rem;background:rgba(255,255,255,.06)}
+.vault-rate b{display:block;color:var(--gold)}
+
+.dash-in{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}.d4{animation-delay:.4s}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+@keyframes glint{25%,100%{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.dash-in,.vault::after{animation:none}}
+@media print{.vault{background:#fff;color:#000}.vault-value{color:#000}}
+
+/* ---------- Liquid glass ---------- */
+body:not(.login-page)::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+background:radial-gradient(circle at 25% 30%,rgba(46,160,130,.38),transparent 28%),
+radial-gradient(circle at 75% 25%,rgba(217,180,90,.42),transparent 26%),
+radial-gradient(circle at 60% 78%,rgba(168,50,74,.2),transparent 26%),
+radial-gradient(circle at 20% 80%,rgba(44,91,138,.24),transparent 28%);
+animation:flow 18s ease-in-out infinite alternate}
+.page-content .luxury-card,.topbar{background:rgba(255,255,255,.55);
+-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+.page-content .luxury-card{border:1px solid rgba(255,255,255,.85);border-radius:26px;
+box-shadow:inset 0 1px 1px #fff,0 10px 30px rgba(14,59,51,.1)}
+.page-content .table-luxury{--bs-table-bg:transparent}
+.kpi-card::after{top:22%;height:56%;border-radius:0 8px 8px 0}
+.kpi-icon{border-radius:42% 58% 63% 37%/41% 44% 56% 59%;background:rgba(255,255,255,.8);animation:morph 7s ease-in-out infinite alternate}
+.sidebar .sidebar-link,.btn-gold,.btn-outline-gold{border-radius:999px}
+.vault{border-radius:34px;isolation:isolate}
+.vault::before{content:"";position:absolute;z-index:-1;width:340px;height:340px;right:8%;top:-170px;
+background:linear-gradient(135deg,rgba(236,208,138,.55),rgba(46,160,130,.25));
+border-radius:42% 58% 63% 37%/41% 44% 56% 59%;animation:morph 8s ease-in-out infinite alternate,spin 30s linear infinite}
+.vault-rate{border-radius:999px;padding:.7rem 1.4rem;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+@keyframes flow{to{transform:translate(6%,-5%) scale(1.12) rotate(8deg)}}
+@keyframes morph{to{border-radius:63% 37% 40% 60%/55% 62% 38% 45%}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){body::before,.vault::before,.kpi-icon{animation:none!important}}
+@media print{body::before,.vault::before{display:none}}
+
+/* ---------- Jewellery background ---------- */
+body:not(.login-page)::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.3;
+background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22420%22%20height%3D%22420%22%20fill%3D%22none%22%20stroke%3D%22%23a87f1f%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cg%20transform%3D%22translate%2840%2040%29%22%3E%3Ccircle%20cx%3D%2235%22%20cy%3D%2255%22%20r%3D%2230%22/%3E%3Ccircle%20cx%3D%2235%22%20cy%3D%2255%22%20r%3D%2224%22/%3E%3Cpath%20d%3D%22M23%2018l6-9h12l6%209-12%2011zM23%2018h24%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28260%2050%29%22%20stroke%3D%22%2317594b%22%3E%3Cpath%20d%3D%22M20%2025L40%200h40l20%2025-40%2050zM20%2025h80M40%200l-3%2025%2023%2050%2023-50-3-25M37%2025L60%200l23%2025%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2860%20250%29%22%3E%3Cpath%20d%3D%22M0%200C5%2090%20115%2090%20120%200%22%20stroke-dasharray%3D%221%209%22%20stroke-width%3D%226%22/%3E%3Cpath%20d%3D%22M60%2068l-13%2018%2013%2022%2013-22z%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28285%20245%29%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%228%22%20r%3D%227%22/%3E%3Cpath%20d%3D%22M10%2015v18M10%2033c-24%2028-12%2048%200%2048s24-20%200-48z%22/%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%228%22%20r%3D%227%22/%3E%3Cpath%20d%3D%22M62%2015v18M62%2033c-24%2028-12%2048%200%2048s24-20%200-48z%22/%3E%3C/g%3E%3Cpath%20d%3D%22M205%20175v26M192%20188h26M370%20190v14M363%20197h14M30%20200v14M23%20207h14%22/%3E%3C/svg%3E") 0 0/420px 420px;animation:drift 60s linear infinite}
+@keyframes drift{to{background-position:420px -420px}}
+@media (prefers-reduced-motion:reduce){body::after{animation:none!important}}
+@media print{body::after{display:none}}
