@@ -33,10 +33,26 @@ public final class DBConnection {
             throw new IllegalStateException("Failed to load db.properties", e);
         }
 
-        String url = resolve("JEWELLERY_DB_URL", props.getProperty("db.url",
-                "jdbc:mysql://localhost:3306/jewellery_shop?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"));
-        String user = resolve("JEWELLERY_DB_USER", props.getProperty("db.username", "root"));
-        String password = resolve("JEWELLERY_DB_PASSWORD", props.getProperty("db.password", ""));
+        String addonHost = System.getenv("MYSQL_ADDON_HOST");
+        String defaultUrl = props.getProperty("db.url",
+                "jdbc:mysql://localhost:3306/jewellery_shop?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC");
+        String defaultUser = props.getProperty("db.username", "root");
+        String defaultPass = props.getProperty("db.password", "");
+
+        // Clever Cloud MySQL add-on variables (used when JEWELLERY_DB_* are not set)
+        if (addonHost != null && !addonHost.isBlank()) {
+            String port = resolve("MYSQL_ADDON_PORT", "3306");
+            String db = resolve("MYSQL_ADDON_DB", "jewellery_shop");
+            defaultUrl = "jdbc:mysql://" + addonHost.trim() + ":" + port + "/" + db
+                    + "?useSSL=true&requireSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+                    + "&useUnicode=true&characterEncoding=UTF-8";
+            defaultUser = resolve("MYSQL_ADDON_USER", defaultUser);
+            defaultPass = resolve("MYSQL_ADDON_PASSWORD", defaultPass);
+        }
+
+        String url = resolve("JEWELLERY_DB_URL", defaultUrl);
+        String user = resolve("JEWELLERY_DB_USER", defaultUser);
+        String password = resolve("JEWELLERY_DB_PASSWORD", defaultPass);
         int maxPool = Integer.parseInt(props.getProperty("db.pool.max", "15"));
         int minIdle = Integer.parseInt(props.getProperty("db.pool.min", "3"));
 
