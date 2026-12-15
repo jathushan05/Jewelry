@@ -122,8 +122,8 @@ public class PawnRepaymentDAO {
     public int recordRepayment(PawnRepayment repayment) throws SQLException {
         String lockSql = "SELECT * FROM pawn_agreements WHERE id = ? FOR UPDATE";
         String insertSql = "INSERT INTO pawn_repayments (receipt_number, pawn_id, customer_id, payment_date, payment_type, "
-                + "principal_paid, interest_paid, late_charges, total_amount_paid, payment_method, reference_number, remarks, received_by) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                + "principal_paid, interest_paid, late_charges, total_amount_paid, payment_method, reference_number, remarks, received_by, created_at) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         String updateReceiptSql = "UPDATE pawn_repayments SET receipt_number = ? WHERE id = ?";
         String updatePawnSql = "UPDATE pawn_agreements SET outstanding_principal = ?, interest_paid = ?, late_charges_paid = ?, "
                 + "due_date = ?, pawn_status = ? WHERE id = ?";
@@ -198,6 +198,10 @@ public class PawnRepaymentDAO {
                     } else {
                         insPs.setNull(13, Types.INTEGER);
                     }
+                    // Save the exact date AND time the payment was recorded
+                    java.sql.Timestamp paidAt = java.sql.Timestamp.from(java.time.Instant.now());
+                    insPs.setTimestamp(14, paidAt);
+                    repayment.setCreatedAt(paidAt);
                     insPs.executeUpdate();
                     try (ResultSet keys = insPs.getGeneratedKeys()) {
                         if (!keys.next()) {
@@ -266,8 +270,8 @@ public class PawnRepaymentDAO {
                     }
 
                     String redempSql = "INSERT INTO pawn_redemptions (pawn_id, redemption_date, final_principal_paid, final_interest_paid, "
-                            + "total_settlement, handed_over_by, received_by_name, confirmation_notes, handover_confirmed) "
-                            + "VALUES (?, ?, ?, ?, ?, ?, ?, 'Full repayment paid & gold handed over', TRUE) "
+                            + "total_settlement, handed_over_by, received_by_name, confirmation_notes, handover_confirmed, created_at) "
+                            + "VALUES (?, ?, ?, ?, ?, ?, ?, 'Full repayment paid & gold handed over', TRUE, ?) "
                             + "ON DUPLICATE KEY UPDATE redemption_date = VALUES(redemption_date), final_principal_paid = VALUES(final_principal_paid), "
                             + "final_interest_paid = VALUES(final_interest_paid), total_settlement = VALUES(total_settlement), "
                             + "handed_over_by = VALUES(handed_over_by), received_by_name = VALUES(received_by_name)";
@@ -283,6 +287,7 @@ public class PawnRepaymentDAO {
                             rdPs.setNull(6, Types.INTEGER);
                         }
                         rdPs.setString(7, custName);
+                        rdPs.setTimestamp(8, repayment.getCreatedAt());
                         rdPs.executeUpdate();
                     }
 

@@ -96,7 +96,7 @@
                             </c:choose>
                         </td>
                         <td class="small text-secondary">
-                            <div>${p.pawnDate}</div>
+                            <div>${p.pawnDate} <span class="text-secondary"><fmt:formatDate value="${p.createdAt}" pattern="hh:mm a" timeZone="Asia/Colombo"/></span></div>
                             <div>Due: ${p.dueDate}</div>
                         </td>
                         <td>

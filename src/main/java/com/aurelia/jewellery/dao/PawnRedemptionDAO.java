@@ -169,15 +169,16 @@ public class PawnRedemptionDAO {
 
         String lockSql = "SELECT * FROM pawn_agreements WHERE id = ? FOR UPDATE";
         String insertRepaySql = "INSERT INTO pawn_repayments (receipt_number, pawn_id, customer_id, payment_date, payment_type, "
-                + "principal_paid, interest_paid, late_charges, total_amount_paid, payment_method, reference_number, remarks, received_by) "
-                + "VALUES (?, ?, ?, ?, 'FULL', ?, ?, ?, ?, ?, ?, 'Final redemption settlement', ?)";
+                + "principal_paid, interest_paid, late_charges, total_amount_paid, payment_method, reference_number, remarks, received_by, created_at) "
+                + "VALUES (?, ?, ?, ?, 'FULL', ?, ?, ?, ?, ?, ?, 'Final redemption settlement', ?, ?)";
         String updateReceiptSql = "UPDATE pawn_repayments SET receipt_number = ? WHERE id = ?";
         String insertRedempSql = "INSERT INTO pawn_redemptions (pawn_id, redemption_date, final_principal_paid, final_interest_paid, "
-                + "total_settlement, handed_over_by, received_by_name, confirmation_notes, handover_confirmed) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, TRUE)";
+                + "total_settlement, handed_over_by, received_by_name, confirmation_notes, handover_confirmed, created_at) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?)";
         String updatePawnSql = "UPDATE pawn_agreements SET outstanding_principal = 0.00, interest_paid = ?, late_charges_paid = ?, pawn_status = 'REDEEMED' WHERE id = ?";
         String updateCustodySql = "UPDATE gold_custody SET packet_status = 'RELEASED', released_by = ?, handover_date = ? WHERE pawn_id = ?";
 
+        final java.sql.Timestamp nowTs = java.sql.Timestamp.from(java.time.Instant.now());
         try (Connection conn = DBConnection.getConnection()) {
             conn.setAutoCommit(false);
             try {
@@ -244,6 +245,7 @@ public class PawnRedemptionDAO {
                         } else {
                             repPs.setNull(11, Types.INTEGER);
                         }
+                        repPs.setTimestamp(12, nowTs);
                         repPs.executeUpdate();
                         try (ResultSet keys = repPs.getGeneratedKeys()) {
                             if (!keys.next()) {
@@ -274,6 +276,7 @@ public class PawnRedemptionDAO {
                     }
                     insRed.setString(7, receivedByName);
                     insRed.setString(8, confirmationNotes);
+                    insRed.setTimestamp(9, nowTs);
                     insRed.executeUpdate();
                     try (ResultSet keys = insRed.getGeneratedKeys()) {
                         if (!keys.next()) {

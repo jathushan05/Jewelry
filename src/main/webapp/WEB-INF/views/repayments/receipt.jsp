@@ -27,7 +27,7 @@
         <div class="text-end">
             <span class="badge badge-gold mb-1">REPAYMENT RECEIPT</span>
             <div class="fw-bold text-dark">${repayment.receiptNumber}</div>
-            <div class="small text-secondary">Date: ${repayment.paymentDate}</div>
+            <div class="small text-secondary">Date: ${repayment.paymentDate} &nbsp;Time: <fmt:formatDate value="${repayment.createdAt}" pattern="hh:mm a" timeZone="Asia/Colombo"/></div>
         </div>
     </div>
 

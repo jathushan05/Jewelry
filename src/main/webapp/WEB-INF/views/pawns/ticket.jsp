@@ -50,7 +50,7 @@
     <div class="p-3 rounded-3 mb-4" style="background: #faf4e1; border: 1px solid #e6d298;">
         <h6 class="text-gold text-uppercase small fw-bold mb-3">Loan &amp; Agreement Terms</h6>
         <div class="row g-2 small">
-            <div class="col-sm-4"><strong>Pawn Date:</strong> ${pawn.pawnDate}</div>
+            <div class="col-sm-4"><strong>Pawn Date:</strong> ${pawn.pawnDate} <strong>Time:</strong> <fmt:formatDate value="${pawn.createdAt}" pattern="hh:mm a" timeZone="Asia/Colombo"/></div>
             <div class="col-sm-4"><strong>Duration:</strong> ${pawn.loanDurationMonths} Months</div>
             <div class="col-sm-4"><strong>Due Date:</strong> ${pawn.dueDate}</div>
             <div class="col-sm-4"><strong>Loan Amount:</strong> ${cur}<fmt:formatNumber value="${pawn.loanAmount}" pattern="#,##0.00"/></div>
@@ -84,7 +84,7 @@
                     <tbody>
                         <c:forEach var="r" items="${repayments}">
                             <tr>
-                                <td>${r.paymentDate}</td>
+                                <td>${r.paymentDate} <span class="small text-secondary"><fmt:formatDate value="${r.createdAt}" pattern="hh:mm a" timeZone="Asia/Colombo"/></span></td>
                                 <td class="small">${r.receiptNumber}</td>
                                 <td class="text-end">${cur}<fmt:formatNumber value="${pawn.loanAmount}" pattern="#,##0.00"/></td>
                                 <td class="text-end">${cur}<fmt:formatNumber value="${r.interestPaid + r.lateCharges}" pattern="#,##0.00"/></td>

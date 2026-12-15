@@ -400,8 +400,8 @@ public class PawnAgreementDAO {
         String insertPawnSql = "INSERT INTO pawn_agreements (pawn_ticket_number, customer_id, gold_id, pawn_date, loan_amount, "
                 + "outstanding_principal, interest_rate, interest_rate_type, interest_method, day_count_convention, "
                 + "min_interest_months, grace_period_days, rounding_rule, late_fee_rate, loan_duration_months, due_date, "
-                + "agreed_terms, interest_paid, late_charges_paid, pawn_status, created_by) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0.00, 0.00, ?, ?)";
+                + "agreed_terms, interest_paid, late_charges_paid, pawn_status, created_by, created_at) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0.00, 0.00, ?, ?, ?)";
         String updateTicketSql = "UPDATE pawn_agreements SET pawn_ticket_number = ? WHERE id = ?";
         String insertCustodySql = "INSERT INTO gold_custody (packet_number, pawn_id, gold_description, gold_weight, storage_location, locker_number, packet_status, received_by) "
                 + "VALUES (?, ?, ?, ?, ?, ?, 'IN_CUSTODY', ?)";
@@ -435,7 +435,11 @@ public class PawnAgreementDAO {
                 } else {
                     ps.setNull(19, Types.INTEGER);
                 }
+                // Save the exact date AND time the agreement was created
+                java.sql.Timestamp createdAt = java.sql.Timestamp.from(java.time.Instant.now());
+                ps.setTimestamp(20, createdAt);
                 ps.executeUpdate();
+                pawn.setCreatedAt(createdAt);
 
                 int pawnId;
                 try (ResultSet keys = ps.getGeneratedKeys()) {
