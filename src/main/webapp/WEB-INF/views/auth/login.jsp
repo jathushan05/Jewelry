@@ -27,7 +27,7 @@
                 <!-- Brand panel -->
                 <section class="signin-brand" aria-label="Shop brand">
                     <div class="signin-logo">
-                        <img src="${pageContext.request.contextPath}/assets/images/shop-logo.jpg"
+                        <img src="${pageContext.request.contextPath}/Users/jathurshan/Downloads/jewllery/src/main/webapp/assets/images/shop-logo.jpeg"
                             alt="<c:out value='${shopName}'/> logo">
                     </div>
                     <p class="signin-tagline">
