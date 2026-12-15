@@ -12,7 +12,10 @@ RUN mvn clean package -B
 FROM tomcat:10.1-jdk17-temurin
 RUN rm -rf /usr/local/tomcat/webapps/*
 
+# Send localhost context startup stack traces directly to stdout
+RUN sed -i 's/org.apache.catalina.core.ContainerBase.\[Catalina\].\[localhost\].handlers = .*/org.apache.catalina.core.ContainerBase.[Catalina].[localhost].handlers = java.util.logging.ConsoleHandler/' /usr/local/tomcat/conf/logging.properties
+
 COPY --from=builder /app/target/jewellery-shop.war /usr/local/tomcat/webapps/ROOT.war
 
 EXPOSE 8080
-CMD ["sh", "-c", "catalina.sh start && tail -F /usr/local/tomcat/logs/localhost.*.log /usr/local/tomcat/logs/catalina.out"]
+CMD ["catalina.sh", "run"]
