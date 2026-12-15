@@ -125,6 +125,12 @@
                     </div>
 
                     <div class="col-md-3">
+                        <label class="form-label">Pawn Time *</label>
+                        <input type="time" step="1" class="form-control" name="pawnTime" id="pawnTime"
+                               value="${not empty param.pawnTime ? param.pawnTime : ''}" required>
+                    </div>
+
+                    <div class="col-md-3">
                         <label class="form-label">Duration (Months) *</label>
                         <input type="number" min="1" max="60" class="form-control" name="loanDurationMonths" id="loanDurationMonths"
                                value="${isEdit ? pawn.loanDurationMonths : (not empty param.loanDurationMonths ? param.loanDurationMonths : 6)}" required oninput="calcDueDate()">
@@ -301,6 +307,16 @@
     }
     recalcGoldVal();
     calcDueDate();
+
+    // Auto-fill current time into the Pawn Time field when creating a new pawn
+    (function setDefaultPawnTime() {
+        var timeInput = document.getElementById('pawnTime');
+        if (timeInput && !timeInput.value) {
+            var now = new Date();
+            function pad(n) { return n < 10 ? '0' + n : n; }
+            timeInput.value = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+        }
+    })();
 </script>
 
 <jsp:include page="/WEB-INF/views/common/footer.jsp" />

@@ -30,5 +30,21 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="${pageContext.request.contextPath}/assets/js/app.js"></script>
+<script>
+    (function () {
+        var clockEl = document.getElementById('liveClockText');
+        if (!clockEl) return;
+        function pad(n) { return n < 10 ? '0' + n : n; }
+        function tick() {
+            var d = new Date();
+            var hours = d.getHours();
+            var ampm = hours >= 12 ? 'PM' : 'AM';
+            var h12 = hours % 12; if (h12 === 0) h12 = 12;
+            clockEl.textContent = pad(h12) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) + ' ' + ampm;
+        }
+        tick();
+        setInterval(tick, 1000);
+    })();
+</script>
 </body>
 </html>
