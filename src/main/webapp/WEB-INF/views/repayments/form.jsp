@@ -7,7 +7,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h4 class="font-luxury text-gold mb-1">Record Full Pawn Repayment</h4>
-        <p class="text-secondary small mb-0">Full settlement automatically records gold handover on the Gold Redemption page.</p>
+        <p class="text-secondary small mb-0">Full settlement automatically records the gold handover.</p>
     </div>
     <a href="${pageContext.request.contextPath}/repayments" class="btn btn-outline-gold">
         <i class="bi bi-arrow-left me-1"></i>Back to Repayments

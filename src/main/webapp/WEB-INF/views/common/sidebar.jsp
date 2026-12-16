@@ -12,7 +12,11 @@
     </div>
 
     <nav class="sidebar-nav">
-        <div class="nav-section-label">Core</div>
+        <div class="nav-section-label group-toggle" role="button" tabindex="0" data-group="coreGroup" aria-expanded="false" title="Minimize / Maximize Core">
+            <span>Core</span>
+            <i class="bi bi-plus-square"></i>
+        </div>
+        <div id="coreGroup" class="nav-group collapsed">
         <a href="${pageContext.request.contextPath}/dashboard"
            class="sidebar-link ${activePath == '/dashboard' ? 'active' : ''}">
             <i class="bi bi-speedometer2"></i>
@@ -24,13 +28,13 @@
             <i class="bi bi-people"></i>
             <span>Customers</span>
         </a>
-
-        <div class="nav-section-label pawn-toggle" id="pawnToggle" role="button" tabindex="0"
-             aria-expanded="true" aria-controls="pawnGroup" title="Minimize / Maximize Pawnbroking">
-            <span>Pawnbroking</span>
-            <i class="bi bi-dash-square" id="pawnToggleIcon"></i>
         </div>
-        <div id="pawnGroup">
+
+        <div class="nav-section-label group-toggle" role="button" tabindex="0" data-group="pawnGroup" aria-expanded="false" title="Minimize / Maximize Pawnbroking">
+            <span>Pawnbroking</span>
+            <i class="bi bi-plus-square"></i>
+        </div>
+        <div id="pawnGroup" class="nav-group collapsed">
         <a href="${pageContext.request.contextPath}/today-stats"
            class="sidebar-link ${activePath == '/today-stats' ? 'active' : ''}">
             <i class="bi bi-calendar-check"></i>
@@ -45,7 +49,7 @@
         </a>
 
         <a href="${pageContext.request.contextPath}/repayments"
-           class="sidebar-link ${activePath == '/repayments' || activePath == '/redemption' ? 'active' : ''}">
+           class="sidebar-link ${activePath == '/repayments' ? 'active' : ''}">
             <i class="bi bi-cash-stack"></i>
             <span>Repayments</span>
         </a>
@@ -65,7 +69,11 @@
 
 
         <c:if test="${currentUser.admin}">
-            <div class="nav-section-label">Administration</div>
+            <div class="nav-section-label group-toggle" role="button" tabindex="0" data-group="adminGroup" aria-expanded="false" title="Minimize / Maximize Administration">
+            <span>Administration</span>
+            <i class="bi bi-plus-square"></i>
+        </div>
+        <div id="adminGroup" class="nav-group collapsed">
             <a href="${pageContext.request.contextPath}/areas"
                class="sidebar-link ${activePath == '/areas' ? 'active' : ''}">
                 <i class="bi bi-geo-alt"></i>
@@ -83,6 +91,7 @@
                 <i class="bi bi-file-earmark-bar-graph"></i>
                 <span>Reports</span>
             </a>
+            </div>
         </c:if>
 
         <div class="nav-section-label">System</div>
@@ -110,30 +119,25 @@
     </div>
 </aside>
 <style>
-    .pawn-toggle { display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; }
-    .pawn-toggle i { font-size: 1rem; }
-    #pawnGroup.collapsed { display: none; }
+    .group-toggle { display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; }
+    .group-toggle i { font-size: 1rem; }
+    .nav-group.collapsed { display: none; }
 </style>
 <script>
     (function () {
-        var t = document.getElementById('pawnToggle'), g = document.getElementById('pawnGroup'),
-            ic = document.getElementById('pawnToggleIcon');
-        if (!t || !g) return;
-        var hasActive = g.querySelector('.sidebar-link.active') !== null;
-        function apply(min) {
-            g.classList.toggle('collapsed', min);
-            t.setAttribute('aria-expanded', String(!min));
-            ic.className = min ? 'bi bi-plus-square' : 'bi bi-dash-square';
-        }
-        var saved = null;
-        try { saved = localStorage.getItem('pawnGroupMin'); } catch (e) {}
-        apply(saved === '1' && !hasActive);
-        function toggle() {
-            var min = !g.classList.contains('collapsed');
-            apply(min);
-            try { localStorage.setItem('pawnGroupMin', min ? '1' : '0'); } catch (e) {}
-        }
-        t.addEventListener('click', toggle);
-        t.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+        // On every page load all groups start minimized; only the group holding the current page is opened.
+        document.querySelectorAll('.group-toggle').forEach(function (t) {
+            var g = document.getElementById(t.getAttribute('data-group'));
+            var ic = t.querySelector('i');
+            function apply(min) {
+                g.classList.toggle('collapsed', min);
+                t.setAttribute('aria-expanded', String(!min));
+                ic.className = min ? 'bi bi-plus-square' : 'bi bi-dash-square';
+            }
+            apply(g.querySelector('.sidebar-link.active') === null);
+            function toggle() { apply(!g.classList.contains('collapsed')); }
+            t.addEventListener('click', toggle);
+            t.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+        });
     })();
 </script>

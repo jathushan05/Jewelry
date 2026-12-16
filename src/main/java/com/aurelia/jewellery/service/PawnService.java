@@ -74,8 +74,9 @@ public class PawnService {
         return pawnDAO.findAll(search, status, pawnType, parseOptionalDate(fromDate), parseOptionalDate(toDate));
     }
 
-    public java.util.Map<String, BigDecimal[]> getTotalsByPawnType(String fromDate, String toDate) throws SQLException {
-        return pawnDAO.totalsByType(parseOptionalDate(fromDate), parseOptionalDate(toDate));
+    public java.util.Map<String, BigDecimal[]> getTotalsByPawnType(String search, String status,
+            String fromDate, String toDate) throws SQLException {
+        return pawnDAO.totalsByType(search, status, parseOptionalDate(fromDate), parseOptionalDate(toDate));
     }
 
     private static Date parseOptionalDate(String s) {

@@ -14,10 +14,14 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/theme.css?v=pale-gold-1" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/emerald.css?v=3" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/light.css?v=5" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </head>
 <body>
 <style>
+    .notif-item.read { opacity: .5; }
+    .notif-item.read .notif-tick i::before { content: "\f26b"; }
+    .notif-item.read .notif-tick { pointer-events: none; }
     .flip-clock { display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 8px;
         background: #efe9cf; border: 1px solid #d8cfa6; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
     .flip-clock .fc-card { position: relative; width: 22px; height: 32px; line-height: 32px; text-align: center;
@@ -67,7 +71,7 @@
                             data-bs-toggle="dropdown" aria-expanded="false" title="Notifications">
                         <i class="bi bi-bell fs-6"></i>
                         <c:if test="${notifCount > 0}">
-                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                            <span class="notif-badge position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
                                   style="font-size: 0.65rem;">
                                 ${notifCount}
                             </span>
@@ -77,14 +81,15 @@
                         <div class="p-3 border-bottom d-flex justify-content-between align-items-center"
                              style="background: #faf4e1; border-color: var(--border-subtle) !important;">
                             <span class="fw-bold text-gold small"><i class="bi bi-bell-fill me-1"></i>Notifications</span>
-                            <span class="badge badge-gold">${notifCount}</span>
+                            <span class="notif-badge-head d-flex align-items-center gap-2"><button type="button" class="btn btn-sm btn-outline-gold py-0 px-2" id="notifReadAll" title="Mark all as read" style="font-size:.7rem;min-height:0"><i class="bi bi-check2-all"></i> All</button><span class="badge badge-gold notif-badge">${notifCount}</span></span>
                         </div>
                         <div style="max-height: 320px; overflow-y: auto;">
                             <c:if test="${not empty dueSoonPawns}">
                                 <div class="px-3 pt-2 pb-1 small fw-semibold text-gold">Pawn due within 1 month</div>
                                 <c:forEach var="dp" items="${dueSoonPawns}">
+                                    <div class="notif-item d-flex align-items-stretch" data-nid="pawn-${dp.id}-${dp.dueDate}">
                                     <a href="${pageContext.request.contextPath}/overdue-pawns?search=${dp.pawnTicketNumber}"
-                                       class="dropdown-item py-2 px-3 border-bottom text-wrap" style="border-color: #f3eee2 !important;">
+                                       class="dropdown-item py-2 px-3 border-bottom text-wrap flex-grow-1" style="border-color: #f3eee2 !important;">
                                         <div class="d-flex justify-content-between align-items-center">
                                             <span class="fw-semibold small text-dark">${dp.pawnTicketNumber} — <c:out value="${dp.customerName}" /></span>
                                             <c:choose>
@@ -100,11 +105,14 @@
                                             ${dp.goldCode} • Due: ${dp.dueDate}
                                         </div>
                                     </a>
+                                    <button type="button" class="notif-tick btn btn-link text-success px-2 border-bottom" title="Mark as read"><i class="bi bi-check-circle"></i></button>
+                                    </div>
                                 </c:forEach>
                             </c:if>
                             <c:forEach var="tp" items="${termFinishedPlans}">
+                                <div class="notif-item d-flex align-items-stretch" data-nid="plan-${tp.planCode}-${tp.endDate}">
                                 <a href="${pageContext.request.contextPath}/payment-plans"
-                                   class="dropdown-item py-2 px-3 border-bottom text-wrap" style="border-color: #f3eee2 !important;">
+                                   class="dropdown-item py-2 px-3 border-bottom text-wrap flex-grow-1" style="border-color: #f3eee2 !important;">
                                     <div class="d-flex justify-content-between align-items-center">
                                         <span class="fw-semibold small text-dark">${tp.planCode} — <c:out value="${tp.customerName}" /></span>
                                         <span class="badge ${tp.remainingBalance > 0 ? 'badge-overdue' : 'badge-completed'}" style="font-size: 0.65rem;">
@@ -123,6 +131,8 @@
                                         </c:choose>
                                     </div>
                                 </a>
+                                <button type="button" class="notif-tick btn btn-link text-success px-2 border-bottom" title="Mark as read"><i class="bi bi-check-circle"></i></button>
+                                </div>
                             </c:forEach>
                             <c:if test="${empty termFinishedPlans and empty dueSoonPawns}">
                                 <div class="p-3 text-center text-secondary small">No pawn due or plan notifications.</div>

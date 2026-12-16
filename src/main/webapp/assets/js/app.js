@@ -45,3 +45,12 @@ document.addEventListener("DOMContentLoaded", function () {
         }, 5000);
     });
 });
+
+
+// Phone: close the slide-in menu after tapping a link
+document.addEventListener("click", function (e) {
+    var link = e.target.closest && e.target.closest(".sidebar .sidebar-link");
+    if (link && window.innerWidth < 992 && link.getAttribute("href") && link.getAttribute("href") !== "#") {
+        document.body.classList.remove("sidebar-open");
+    }
+});

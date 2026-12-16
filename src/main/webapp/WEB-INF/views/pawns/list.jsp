@@ -34,11 +34,10 @@
     <c:forEach var="t" items="${['SHOP','BANK']}">
         <div class="col-12 col-md-6">
             <div class="luxury-card p-3 h-100 ${selectedType == t ? 'border-gold' : ''}">
-                <div class="text-secondary small text-uppercase fw-bold">${t == 'BANK' ? 'Bank Pawn Totals' : 'Shop Pawn Totals'}</div>
+                <div class="text-secondary small text-uppercase fw-bold">${t == 'BANK' ? 'Bank Pawn' : 'Shop Pawn'} — <c:choose><c:when test="${empty selectedStatus}">Active Totals</c:when><c:otherwise>Totals (${selectedStatus})</c:otherwise></c:choose></div>
                 <div class="row g-2 mt-1">
-                    <div class="col-2"><div class="small text-secondary">Pawns</div><div class="fs-5 fw-bold text-nowrap" style="color:#198754;"><fmt:formatNumber value="${typeTotals[t][0]}" pattern="#,##0"/></div></div>
-                    <div class="col-5"><div class="small text-secondary">Total Loan</div><div class="fs-5 fw-bold text-nowrap" style="color:#0d6efd;">${cur}<fmt:formatNumber value="${typeTotals[t][1]}" pattern="#,##0.00"/></div></div>
-                    <div class="col-5"><div class="small text-secondary">Outstanding</div><div class="fs-5 fw-bold text-nowrap" style="color:#dc3545;">${cur}<fmt:formatNumber value="${typeTotals[t][2]}" pattern="#,##0.00"/></div></div>
+                    <div class="col-5"><div class="small text-secondary">Pawns</div><div class="fs-5 fw-bold text-nowrap" style="color:#198754;"><fmt:formatNumber value="${typeTotals[t][0]}" pattern="#,##0"/></div></div>
+                    <div class="col-7"><div class="small text-secondary">Total Loan</div><div class="fs-5 fw-bold text-nowrap" style="color:#0d6efd;">${cur}<fmt:formatNumber value="${typeTotals[t][1]}" pattern="#,##0.00"/></div></div>
                 </div>
             </div>
         </div>
@@ -77,9 +76,29 @@
     </form>
 </div>
 
+<c:set var="cntRedeemed" value="0" />
+<c:set var="cntOverdue" value="0" />
+<c:set var="cntActive" value="0" />
+<c:forEach var="q" items="${pawns}">
+    <c:choose>
+        <c:when test="${q.pawnStatus == 'REDEEMED' || q.pawnStatus == 'CLOSED_AFTER_SETTLEMENT' || q.pawnStatus == 'AUCTIONED' || q.pawnStatus == 'SHOP_OWNED'}"><c:set var="cntRedeemed" value="${cntRedeemed + 1}" /></c:when>
+        <c:when test="${q.pawnStatus == 'OVERDUE'}"><c:set var="cntOverdue" value="${cntOverdue + 1}" /><c:set var="cntActive" value="${cntActive + 1}" /></c:when>
+        <c:otherwise><c:set var="cntActive" value="${cntActive + 1}" /></c:otherwise>
+    </c:choose>
+</c:forEach>
+<style>
+    .pawn-table thead th { padding: .45rem .6rem; font-size: .7rem; letter-spacing: .03em; white-space: nowrap; position: sticky; top: 0; z-index: 2; }
+</style>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-2 small">
+    <span class="badge rounded-pill text-bg-dark fs-6 fw-semibold">All Pawns: ${pawns.size()}</span>
+    <span class="badge rounded-pill badge-active">Active: ${cntActive}</span>
+    <span class="badge rounded-pill badge-overdue">Overdue: ${cntOverdue}</span>
+    <span class="badge rounded-pill badge-completed">Closed / Redeemed: ${cntRedeemed}</span>
+</div>
+
 <div class="luxury-card overflow-hidden">
-    <div class="table-responsive">
-        <table class="table table-luxury table-hover">
+    <div class="table-responsive" style="max-height: 70vh;">
+        <table class="table table-luxury table-hover pawn-table">
             <thead>
                 <tr>
                     <th>Ticket #</th>

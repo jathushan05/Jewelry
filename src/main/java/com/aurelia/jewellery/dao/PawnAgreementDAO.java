@@ -132,31 +132,55 @@ public class PawnAgreementDAO {
         return findAll(search, status, null, null, null);
     }
 
-    /** Totals per pawn type: [count, total loan amount, outstanding principal of open pawns]. */
-    public java.util.Map<String, BigDecimal[]> totalsByType() throws SQLException {
-        return totalsByType(null, null);
-    }
-
-    /** Same as above, limited to pawns whose pawn date lies in [from, to] (either may be null). */
-    public java.util.Map<String, BigDecimal[]> totalsByType(java.sql.Date from, java.sql.Date to) throws SQLException {
+    /**
+     * Totals per pawn type for ACTIVE (not closed) pawns, following the list filters:
+     * [count, total loan amount, outstanding principal]. If a status filter is chosen, that status is used instead.
+     */
+    public java.util.Map<String, BigDecimal[]> totalsByType(String search, String status,
+            java.sql.Date from, java.sql.Date to) throws SQLException {
+        refreshDueStatuses();
         java.util.Map<String, BigDecimal[]> totals = new java.util.LinkedHashMap<>();
         totals.put("BANK", new BigDecimal[] { BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO });
         totals.put("SHOP", new BigDecimal[] { BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO });
-        String sql = "SELECT pawn_type, COUNT(*) AS cnt, COALESCE(SUM(loan_amount), 0) AS loans, "
-                + "COALESCE(SUM(CASE WHEN pawn_status NOT IN (" + CLOSED_STATUSES + ") THEN outstanding_principal ELSE 0 END), 0) AS outstanding "
-                + "FROM pawn_agreements WHERE (? IS NULL OR pawn_date >= ?) AND (? IS NULL OR pawn_date <= ?) GROUP BY pawn_type";
-        try (Connection conn = DBConnection.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setDate(1, from);
-            ps.setDate(2, from);
-            ps.setDate(3, to);
-            ps.setDate(4, to);
-            try (ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                String key = "BANK".equals(rs.getString("pawn_type")) ? "BANK" : "SHOP";
-                totals.put(key, new BigDecimal[] { BigDecimal.valueOf(rs.getInt("cnt")),
-                        rs.getBigDecimal("loans"), rs.getBigDecimal("outstanding") });
+        StringBuilder sql = new StringBuilder("SELECT pa.pawn_type, COUNT(*) AS cnt, COALESCE(SUM(pa.loan_amount), 0) AS loans, "
+                + "COALESCE(SUM(pa.outstanding_principal), 0) AS outstanding "
+                + "FROM pawn_agreements pa JOIN customers c ON pa.customer_id = c.id "
+                + "JOIN gold_details g ON pa.gold_id = g.id WHERE 1=1");
+        List<Object> params = new ArrayList<>();
+        if (status != null && !status.isBlank()) {
+            sql.append(" AND pa.pawn_status = ?");
+            params.add(status.trim());
+        } else {
+            sql.append(" AND pa.pawn_status NOT IN (" + CLOSED_STATUSES + ")");
+        }
+        if (search != null && !search.isBlank()) {
+            sql.append(" AND (pa.pawn_ticket_number LIKE ? OR c.full_name LIKE ? OR c.nic_number LIKE ? "
+                    + "OR c.contact_number LIKE ? OR g.gold_code LIKE ?)");
+            String like = "%" + search.trim() + "%";
+            for (int i = 0; i < 5; i++) {
+                params.add(like);
             }
+        }
+        if (from != null) {
+            sql.append(" AND pa.pawn_date >= ?");
+            params.add(from);
+        }
+        if (to != null) {
+            sql.append(" AND pa.pawn_date <= ?");
+            params.add(to);
+        }
+        sql.append(" GROUP BY pa.pawn_type");
+        try (Connection conn = DBConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+            for (int i = 0; i < params.size(); i++) {
+                ps.setObject(i + 1, params.get(i));
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String key = "BANK".equals(rs.getString("pawn_type")) ? "BANK" : "SHOP";
+                    totals.put(key, new BigDecimal[] { BigDecimal.valueOf(rs.getInt("cnt")),
+                            rs.getBigDecimal("loans"), rs.getBigDecimal("outstanding") });
+                }
             }
         }
         return totals;

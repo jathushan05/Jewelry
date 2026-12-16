@@ -32,7 +32,9 @@ public class TodayStatsServlet extends HttpServlet {
             req.setAttribute("today", LocalDate.now().toString());
             req.setAttribute("yesterdayIso", yesterday.toString());
             req.setAttribute("todayPawns", todayPawns);
-            req.setAttribute("overduePawns", overdue);
+            req.setAttribute("overduePawns", overdue.stream()
+                    .filter(p -> p.getDueDate() != null && p.getDueDate().toLocalDate().equals(yesterday))
+                    .toList());
             req.setAttribute("newlyOverdueCount", newlyOverdue);
             req.setAttribute("repaymentsToday", pawnDAO.countRepaymentsToday());
             req.setAttribute("redemptionsToday", pawnDAO.countRedemptionsToday());

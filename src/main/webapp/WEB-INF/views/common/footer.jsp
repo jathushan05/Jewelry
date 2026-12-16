@@ -52,5 +52,38 @@
         setInterval(tick, 1000);
     })();
 </script>
+<script>
+    (function () {
+        var items = document.querySelectorAll('.notif-item');
+        var KEY = 'readNotifs';
+        function load() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+        function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a.slice(-500))); } catch (e) {} }
+        function render() {
+            var read = load(), unread = 0;
+            items.forEach(function (el) {
+                var isRead = read.indexOf(el.getAttribute('data-nid')) !== -1;
+                el.classList.toggle('read', isRead);
+                if (!isRead) unread++;
+            });
+            document.querySelectorAll('.notif-badge').forEach(function (b) {
+                b.textContent = unread;
+                if (b.classList.contains('position-absolute')) b.style.display = unread > 0 ? '' : 'none';
+            });
+        }
+        function markRead(id) { var r = load(); if (r.indexOf(id) === -1) { r.push(id); save(r); } render(); }
+        items.forEach(function (el) {
+            var id = el.getAttribute('data-nid');
+            el.querySelector('.notif-tick').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); markRead(id); });
+            el.querySelector('a').addEventListener('click', function () { var r = load(); if (r.indexOf(id) === -1) { r.push(id); save(r); } });
+        });
+        var all = document.getElementById('notifReadAll');
+        if (all) all.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var r = load(); items.forEach(function (el) { var id = el.getAttribute('data-nid'); if (r.indexOf(id) === -1) r.push(id); });
+            save(r); render();
+        });
+        render();
+    })();
+</script>
 </body>
 </html>

@@ -73,7 +73,7 @@ public class PawnServlet extends HttpServlet {
                     req.setAttribute("fromDate", from);
                     req.setAttribute("toDate", to);
                     req.setAttribute("selectedType", pawnType);
-                    req.setAttribute("typeTotals", pawnService.getTotalsByPawnType(from, to));
+                    req.setAttribute("typeTotals", pawnService.getTotalsByPawnType(search, status, from, to));
                     req.setAttribute("search", search);
                     req.setAttribute("selectedStatus", status);
                     req.getRequestDispatcher("/WEB-INF/views/pawns/list.jsp").forward(req, resp);

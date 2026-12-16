@@ -16,9 +16,9 @@
         <div class="fs-2 fw-bold text-gold">${todayPawns.size()}</div>
     </div></div>
     <div class="col-6 col-lg-3"><div class="luxury-card p-3 h-100">
-        <div class="text-secondary small">Overdue Items (total)</div>
+        <div class="text-secondary small">Today's Overdue Items</div>
         <div class="fs-2 fw-bold text-danger">${overduePawns.size()}</div>
-        <div class="small text-secondary">${newlyOverdueCount} became overdue today</div>
+        <div class="small text-secondary">became overdue today</div>
     </div></div>
     <div class="col-6 col-lg-3"><div class="luxury-card p-3 h-100">
         <div class="text-secondary small">Pawns Handled Today</div>
@@ -53,7 +53,7 @@
 </div>
 
 <div class="luxury-card overflow-hidden mb-4">
-    <div class="p-3 border-bottom"><h6 class="font-luxury text-gold mb-0">Overdue Items</h6></div>
+    <div class="p-3 border-bottom"><h6 class="font-luxury text-gold mb-0">Items Overdue Today</h6></div>
     <div class="table-responsive">
         <table class="table table-luxury table-hover mb-0">
             <thead><tr><th>Ticket #</th><th>Customer</th><th>Gold</th><th>Due Date</th><th class="text-end">Overdue Days</th><th class="text-end">Principal</th></tr></thead>
@@ -68,7 +68,7 @@
                     <td class="text-end">${cur}<fmt:formatNumber value="${p.outstandingPrincipal}" pattern="#,##0.00"/></td>
                 </tr>
             </c:forEach>
-            <c:if test="${empty overduePawns}"><tr><td colspan="6" class="text-center text-secondary py-4">No overdue items.</td></tr></c:if>
+            <c:if test="${empty overduePawns}"><tr><td colspan="6" class="text-center text-secondary py-4">No items became overdue today.</td></tr></c:if>
             </tbody>
         </table>
     </div>

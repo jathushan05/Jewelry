@@ -107,7 +107,7 @@ public class PawnRepaymentServlet extends HttpServlet {
                     currentUser != null ? currentUser.getId() : null
             );
             FlashUtil.setSuccess(req, "Full payment paid. Gold handover recorded automatically.");
-            resp.sendRedirect(req.getContextPath() + "/redemption?pawnId=" + pawnId + "&repayId=" + repayId + "&paid=1");
+            resp.sendRedirect(req.getContextPath() + "/repayments?action=receipt&id=" + repayId);
         } catch (IllegalArgumentException ex) {
             try {
                 List<PawnAgreement> openPawns = pawnService.getOpenPawns();
