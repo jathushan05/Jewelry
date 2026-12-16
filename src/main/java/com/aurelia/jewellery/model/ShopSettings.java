@@ -17,7 +17,88 @@ public class ShopSettings {
     private BigDecimal pawnRate24k;
     private BigDecimal pawnRate22k;
     private BigDecimal pawnRate18k;
+    private String customKarats;
     private Timestamp updatedAt;
+
+    public String getCustomKarats() { return customKarats; }
+    public void setCustomKarats(String customKarats) { this.customKarats = customKarats; }
+
+    /** Returns parsed list of custom karat numbers (e.g. ["21", "20", "16"]) excluding 24, 22, 18. */
+    public java.util.List<String> getCustomKaratList() {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        if (customKarats == null || customKarats.isBlank()) return out;
+        for (String part : customKarats.split("[,\\s]+")) {
+            String clean = part.trim().toUpperCase().replace("K", "");
+            if (clean.isEmpty()) continue;
+            try {
+                BigDecimal k = new BigDecimal(clean);
+                if (k.compareTo(BigDecimal.ZERO) > 0 && k.compareTo(BigDecimal.valueOf(24)) < 0) {
+                    String norm = k.stripTrailingZeros().toPlainString();
+                    if (!"24".equals(norm) && !"22".equals(norm) && !"18".equals(norm) && !out.contains(norm)) {
+                        out.add(norm);
+                    }
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return out;
+    }
+
+    /** Returns all configured karat labels (e.g. ["24K", "22K", "21K", "20K", "18K"]) sorted high-to-low. */
+    public java.util.List<String> getAllKaratLabels() {
+        java.util.List<BigDecimal> nums = new java.util.ArrayList<>();
+        nums.add(BigDecimal.valueOf(24));
+        nums.add(BigDecimal.valueOf(22));
+        nums.add(BigDecimal.valueOf(18));
+        for (String ck : getCustomKaratList()) {
+            nums.add(new BigDecimal(ck));
+        }
+        nums.sort(java.util.Comparator.reverseOrder());
+        java.util.List<String> labels = new java.util.ArrayList<>();
+        for (BigDecimal n : nums) {
+            labels.add(n.stripTrailingZeros().toPlainString() + "K");
+        }
+        return labels;
+    }
+
+    /** Map of karat label ("24K", "21K", etc.) -> Shop rate calculated via (karat / 24) * rate24k for custom karats. */
+    public java.util.Map<String, BigDecimal> getShopRatesMap() {
+        java.util.Map<String, BigDecimal> map = new java.util.LinkedHashMap<>();
+        BigDecimal r24 = rate24k != null ? rate24k : new BigDecimal("29500.00");
+        for (String label : getAllKaratLabels()) {
+            if ("24K".equals(label)) map.put(label, r24);
+            else if ("22K".equals(label) && rate22k != null) map.put(label, rate22k);
+            else if ("18K".equals(label) && rate18k != null) map.put(label, rate18k);
+            else {
+                BigDecimal k = new BigDecimal(label.replace("K", ""));
+                map.put(label, calcKaratRate(r24, k));
+            }
+        }
+        return map;
+    }
+
+    /** Map of karat label ("24K", "21K", etc.) -> Pawn Broking rate calculated via (karat / 24) * pawnRate24k for custom karats. */
+    public java.util.Map<String, BigDecimal> getPawnRatesMap() {
+        java.util.Map<String, BigDecimal> map = new java.util.LinkedHashMap<>();
+        BigDecimal p24 = pawnRate24k != null ? pawnRate24k : (rate24k != null ? rate24k : new BigDecimal("29500.00"));
+        for (String label : getAllKaratLabels()) {
+            if ("24K".equals(label)) map.put(label, p24);
+            else if ("22K".equals(label) && pawnRate22k != null) map.put(label, pawnRate22k);
+            else if ("18K".equals(label) && pawnRate18k != null) map.put(label, pawnRate18k);
+            else {
+                BigDecimal k = new BigDecimal(label.replace("K", ""));
+                map.put(label, calcKaratRate(p24, k));
+            }
+        }
+        return map;
+    }
+
+    public static BigDecimal calcKaratRate(BigDecimal base24k, BigDecimal karat) {
+        if (base24k == null || karat == null) return BigDecimal.ZERO;
+        return karat.divide(BigDecimal.valueOf(24), 8, java.math.RoundingMode.HALF_UP)
+                .multiply(base24k)
+                .setScale(2, java.math.RoundingMode.HALF_UP);
+    }
 
     public BigDecimal getPawnRate24k() { return pawnRate24k; }
     public void setPawnRate24k(BigDecimal v) { this.pawnRate24k = v; }

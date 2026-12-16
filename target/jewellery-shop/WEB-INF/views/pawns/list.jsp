@@ -19,12 +19,12 @@
 
 <ul class="nav nav-pills mb-3 gap-2">
     <li class="nav-item">
-        <a class="btn ${selectedType == 'SHOP' ? 'btn-gold' : 'btn-outline-gold'}" href="${pageContext.request.contextPath}/pawns?pawnType=SHOP&fromDate=${fromDate}&toDate=${toDate}">
+        <a class="btn ${selectedType == 'SHOP' ? 'btn-gold' : 'btn-outline-gold'}" href="${pageContext.request.contextPath}/pawns?pawnType=SHOP&fromDate=${fromDate}&toDate=${toDate}&sortBy=${sortBy}">
             <i class="bi bi-shop me-1"></i>Shop Pawn
         </a>
     </li>
     <li class="nav-item">
-        <a class="btn ${selectedType == 'BANK' ? 'btn-gold' : 'btn-outline-gold'}" href="${pageContext.request.contextPath}/pawns?pawnType=BANK&fromDate=${fromDate}&toDate=${toDate}">
+        <a class="btn ${selectedType == 'BANK' ? 'btn-gold' : 'btn-outline-gold'}" href="${pageContext.request.contextPath}/pawns?pawnType=BANK&fromDate=${fromDate}&toDate=${toDate}&sortBy=${sortBy}">
             <i class="bi bi-bank me-1"></i>Bank Pawn
         </a>
     </li>
@@ -45,8 +45,9 @@
 </div>
 
 <div class="luxury-card p-3 mb-4">
-    <form method="get" action="${pageContext.request.contextPath}/pawns" class="row g-2 align-items-end">
+    <form method="get" action="${pageContext.request.contextPath}/pawns" id="pawnFilterForm" class="row g-2 align-items-end">
         <input type="hidden" name="pawnType" value="${selectedType}">
+        <input type="hidden" name="sortBy" id="pawnSortBy" value="${sortBy}">
         <div class="col-12 col-md-4">
             <label class="form-label">Search Pawn Ticket / Customer</label>
             <input type="text" class="form-control" name="search" value="<c:out value='${search}'/>"
@@ -69,9 +70,9 @@
                 </c:forEach>
             </select>
         </div>
-        <div class="col-12 col-md-2 d-flex gap-2">
-            <button type="submit" class="btn btn-gold flex-fill"><i class="bi bi-search me-1"></i>Filter</button>
-            <a href="${pageContext.request.contextPath}/pawns?pawnType=${selectedType}" class="btn btn-outline-gold">Reset</a>
+        <div class="col-12 col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-gold" title="Filter"><i class="bi bi-search"></i></button>
+            <a href="${pageContext.request.contextPath}/pawns?pawnType=${selectedType}" class="btn btn-outline-gold" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
         </div>
     </form>
 </div>
@@ -89,16 +90,38 @@
 <style>
     .pawn-table thead th { padding: .45rem .6rem; font-size: .7rem; letter-spacing: .03em; white-space: nowrap; position: sticky; top: 0; z-index: 2; }
 </style>
-<div class="d-flex flex-wrap align-items-center gap-2 mb-2 small">
-    <span class="badge rounded-pill text-bg-dark fs-6 fw-semibold">All Pawns: ${pawns.size()}</span>
-    <span class="badge rounded-pill badge-active">Active: ${cntActive}</span>
-    <span class="badge rounded-pill badge-overdue">Overdue: ${cntOverdue}</span>
-    <span class="badge rounded-pill badge-completed">Closed / Redeemed: ${cntRedeemed}</span>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 small">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="badge rounded-pill text-bg-dark fs-6 fw-semibold">All Pawns: ${pawns.size()}</span>
+        <span class="badge rounded-pill badge-active">Active: ${cntActive}</span>
+        <span class="badge rounded-pill badge-overdue">Overdue: ${cntOverdue}</span>
+        <span class="badge rounded-pill badge-completed">Closed / Redeemed: ${cntRedeemed}</span>
+    </div>
+    <div class="dropdown">
+        <button type="button" class="sort-icon-btn"
+                data-bs-toggle="dropdown" aria-expanded="false" title="Sort by Date">
+            <i class="bi bi-arrow-down-up"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm small" style="border-radius: 12px;">
+            <li><h6 class="dropdown-header text-gold">Sort by Date</h6></li>
+            <li><a class="dropdown-item ${empty sortBy || sortBy == 'pawn_desc' ? 'active' : ''}" href="#" onclick="applyPawnSort('pawn_desc');return false;"><i class="bi bi-sort-down me-2"></i>Pawn Date (Newest First)</a></li>
+            <li><a class="dropdown-item ${sortBy == 'pawn_asc' ? 'active' : ''}" href="#" onclick="applyPawnSort('pawn_asc');return false;"><i class="bi bi-sort-up me-2"></i>Pawn Date (Oldest First)</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item ${sortBy == 'due_asc' ? 'active' : ''}" href="#" onclick="applyPawnSort('due_asc');return false;"><i class="bi bi-sort-up me-2"></i>Due Date (Soonest First)</a></li>
+            <li><a class="dropdown-item ${sortBy == 'due_desc' ? 'active' : ''}" href="#" onclick="applyPawnSort('due_desc');return false;"><i class="bi bi-sort-down me-2"></i>Due Date (Latest First)</a></li>
+        </ul>
+    </div>
 </div>
+<script>
+    function applyPawnSort(v) {
+        document.getElementById('pawnSortBy').value = v;
+        document.getElementById('pawnFilterForm').submit();
+    }
+</script>
 
-<div class="luxury-card overflow-hidden">
+<div class="luxury-card overflow-hidden" data-sort-corner-added="1">
     <div class="table-responsive" style="max-height: 70vh;">
-        <table class="table table-luxury table-hover pawn-table">
+        <table class="table table-luxury table-hover pawn-table" data-has-custom-sort="1">
             <thead>
                 <tr>
                     <th>Ticket #</th>
@@ -109,24 +132,28 @@
                     <th class="text-end">Original Price</th>
                     <th class="text-end">Interest</th>
                     <th class="text-end">Redeemed</th>
-                    <th class="text-nowrap" style="min-width: 120px;">Pawn Date</th>
-                    <th class="text-nowrap" style="min-width: 150px;">Due Date</th>
+                    <th class="text-nowrap" style="min-width: 120px; cursor: pointer;" onclick="applyPawnSort('${sortBy == 'pawn_asc' ? 'pawn_desc' : 'pawn_asc'}')" title="Click to sort by Pawn Date">
+                        Pawn Date <i class="bi bi-arrow-down-up ms-1"></i>
+                    </th>
+                    <th class="text-nowrap" style="min-width: 150px; cursor: pointer;" onclick="applyPawnSort('${sortBy == 'due_asc' ? 'due_desc' : 'due_asc'}')" title="Click to sort by Due Date">
+                        Due Date <i class="bi bi-arrow-down-up ms-1"></i>
+                    </th>
                     <th>Status</th>
                     <th class="text-end">Actions</th>
                 </tr>
             </thead>
             <tbody>
                 <c:forEach var="p" items="${pawns}">
-                    <tr>
+                    <tr id="pawn-row-${p.id}">
                         <td><span class="badge badge-gold">${p.pawnTicketNumber}</span>
                             <div class="small text-secondary">${p.pawnTypeLabel}</div></td>
                         <td>
-                            <div class="fw-semibold"><c:out value="${p.customerName}" /></div>
+                            <div class="fw-semibold"><span class="ql-link" data-ql-customer="${p.customerId}"><c:out value="${p.customerName}" /></span></div>
                             <div class="small text-secondary">${p.customerNic} • ${p.customerContact}</div>
                         </td>
                         <td>
-                            <div class="fw-semibold">${p.goldCode}</div>
-                            <div class="small text-secondary">${p.goldType} ${p.goldModel} (${p.goldWeight}g)</div>
+                            <div class="fw-semibold"><span class="ql-link" data-ql-gold="${p.goldId}">${p.goldCode}</span></div>
+                            <div class="small text-secondary"><span class="ql-link" data-ql-gold="${p.goldId}">${p.goldType} ${p.goldModel} (${p.goldWeight}g)</span></div>
                         </td>
                         <td class="small text-secondary">
                             <c:out value="${not empty p.goldDescription ? p.goldDescription : '—'}" />
@@ -153,7 +180,12 @@
                                 </c:otherwise>
                             </c:choose>
                         </td>
-                        <td class="small text-secondary text-nowrap">${p.pawnDate}</td>
+                        <td class="small text-secondary text-nowrap">
+                            <div>${p.pawnDate}</div>
+                            <c:if test="${not empty p.createdTimeFormatted}">
+                                <div class="text-muted" style="font-size: 0.72rem;"><i class="bi bi-clock me-1"></i>${p.createdTimeFormatted}</div>
+                            </c:if>
+                        </td>
                         <td class="small fw-semibold text-nowrap">${p.dueDate}</td>
                         <td>
                             <span class="badge ${p.pawnStatus == 'REDEEMED' || p.pawnStatus == 'CLOSED_AFTER_SETTLEMENT' ? 'badge-completed' : (p.pawnStatus == 'OVERDUE' || p.pawnStatus == 'SHOP_OWNED' || p.pawnStatus == 'AUCTIONED' ? 'badge-overdue' : 'badge-active')}">

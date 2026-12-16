@@ -196,10 +196,9 @@
                             <tr>
                                 <td><span class="badge badge-gold">${cust.customerCode}</span></td>
                                 <td>
-                                    <a href="${pageContext.request.contextPath}/customers?action=view&id=${cust.id}"
-                                       class="text-dark text-decoration-none fw-semibold">
+                                    <span class="ql-link text-dark fw-semibold" data-ql-customer="${cust.id}">
                                         <c:out value="${cust.fullName}" />
-                                    </a>
+                                    </span>
                                     <div class="small text-secondary">${cust.contactNumber}</div>
                                 </td>
                                 <td><c:out value="${cust.areaName}" /></td>
@@ -243,7 +242,7 @@
                                     <div class="small text-secondary">${txn.paymentDate}</div>
                                 </td>
                                 <td>
-                                    <div class="fw-semibold"><c:out value="${txn.customerName}" /></div>
+                                    <div class="fw-semibold"><span class="ql-link" data-ql-customer="${txn.customerId}"><c:out value="${txn.customerName}" /></span></div>
                                     <div class="small text-secondary">${txn.planCode}</div>
                                 </td>
                                 <td><span class="badge badge-gold">${txn.paymentMethod}</span></td>

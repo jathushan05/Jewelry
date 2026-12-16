@@ -94,7 +94,11 @@
             </div>
         </c:if>
 
-        <div class="nav-section-label">System</div>
+        <div class="nav-section-label group-toggle" role="button" tabindex="0" data-group="systemGroup" aria-expanded="false" title="Minimize / Maximize System">
+            <span>System</span>
+            <i class="bi bi-plus-square"></i>
+        </div>
+        <div id="systemGroup" class="nav-group collapsed">
         <a href="${pageContext.request.contextPath}/settings"
            class="sidebar-link ${activePath == '/settings' || activePath == '/interest-config' ? 'active' : ''}">
             <i class="bi bi-gear"></i>
@@ -106,6 +110,7 @@
             <i class="bi bi-box-arrow-right"></i>
             <span>Logout</span>
         </a>
+        </div>
     </nav>
 
     <div class="sidebar-footer">

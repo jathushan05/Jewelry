@@ -8,7 +8,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h4 class="font-luxury text-gold mb-1">Pledge Legal Workflow — ${pawn.pawnTicketNumber}</h4>
-        <p class="text-secondary small mb-0"><c:out value="${pawn.customerName}" /> • ${pawn.goldCode} (${pawn.goldType} ${pawn.goldModel}) • Due: ${pawn.dueDate}</p>
+        <p class="text-secondary small mb-0"><span class="ql-link fw-semibold" data-ql-customer="${pawn.customerId}"><c:out value="${pawn.customerName}" /></span> • <span class="ql-link" data-ql-gold="${pawn.goldId}">${pawn.goldCode} (${pawn.goldType} ${pawn.goldModel})</span> • Pawned: ${pawn.pawnDate} • Due: ${pawn.dueDate}</p>
     </div>
     <a href="${pageContext.request.contextPath}/overdue-pawns" class="btn btn-outline-gold">Back to Overdue</a>
 </div>

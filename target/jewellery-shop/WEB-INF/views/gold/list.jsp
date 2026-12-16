@@ -26,14 +26,14 @@
             <label class="form-label">Filter by Gold Type</label>
             <select class="form-select" name="goldType">
                 <option value="">All Karats</option>
-                <option value="24K" ${selectedGoldType == '24K' ? 'selected' : ''}>24K</option>
-                <option value="22K" ${selectedGoldType == '22K' ? 'selected' : ''}>22K</option>
-                <option value="18K" ${selectedGoldType == '18K' ? 'selected' : ''}>18K</option>
+                <c:forEach var="kt" items="${shopSettings.allKaratLabels}">
+                    <option value="${kt}" ${selectedGoldType == kt ? 'selected' : ''}>${kt}</option>
+                </c:forEach>
             </select>
         </div>
-        <div class="col-12 col-md-3 d-flex gap-2">
-            <button type="submit" class="btn btn-gold flex-fill"><i class="bi bi-search me-1"></i>Filter</button>
-            <a href="${pageContext.request.contextPath}/gold" class="btn btn-outline-gold">Reset</a>
+        <div class="col-12 col-md-3 d-flex gap-1">
+            <button type="submit" class="btn btn-gold" title="Filter"><i class="bi bi-search"></i></button>
+            <a href="${pageContext.request.contextPath}/gold" class="btn btn-outline-gold" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
         </div>
     </form>
 </div>
@@ -57,14 +57,14 @@
             <tbody>
                 <c:forEach var="g" items="${goldList}">
                     <tr>
-                        <td><span class="badge badge-gold">${g.goldCode}</span></td>
+                        <td><span class="badge badge-gold ql-link" data-ql-gold="${g.id}">${g.goldCode}</span></td>
                         <td>
-                            <div class="fw-semibold"><c:out value="${g.customerName}" /></div>
+                            <div class="fw-semibold"><span class="ql-link" data-ql-customer="${g.customerId}"><c:out value="${g.customerName}" /></span></div>
                             <div class="small text-secondary">${g.customerCode}</div>
                         </td>
                         <td>
-                            <span class="badge badge-active me-1">${g.goldType}</span>
-                            <span>${g.goldModel}</span>
+                            <span class="badge badge-active me-1 ql-link" data-ql-gold="${g.id}">${g.goldType}</span>
+                            <span class="ql-link" data-ql-gold="${g.id}">${g.goldModel}</span>
                         </td>
                         <td class="text-end"><fmt:formatNumber value="${g.goldWeight}" pattern="#,##0.000"/> g</td>
                         <td class="text-end">${cur}<fmt:formatNumber value="${g.pricePerGram}" pattern="#,##0.00"/></td>

@@ -35,6 +35,14 @@ public class AppContextListener implements ServletContextListener {
                     "ALTER TABLE shop_settings ADD COLUMN pawn_rate_22k DECIMAL(12, 2) NULL AFTER pawn_rate_24k");
             ensureColumn(conn, "shop_settings", "pawn_rate_18k",
                     "ALTER TABLE shop_settings ADD COLUMN pawn_rate_18k DECIMAL(12, 2) NULL AFTER pawn_rate_22k");
+            ensureColumn(conn, "shop_settings", "custom_karats",
+                    "ALTER TABLE shop_settings ADD COLUMN custom_karats VARCHAR(255) NULL AFTER pawn_rate_18k");
+
+            try (Statement st = conn.createStatement()) {
+                st.executeUpdate("ALTER TABLE gold_details MODIFY gold_type VARCHAR(15) NOT NULL");
+                st.executeUpdate("ALTER TABLE gold_details MODIFY gold_model VARCHAR(80) NOT NULL");
+            } catch (SQLException ignoredGoldAlter) {
+            }
 
             ensureColumn(conn, "payment_plans", "principal_amount",
                     "ALTER TABLE payment_plans ADD COLUMN principal_amount DECIMAL(14, 2) NOT NULL DEFAULT 0.00 AFTER end_date");

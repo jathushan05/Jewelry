@@ -67,8 +67,8 @@
                     <tbody>
                         <c:forEach var="g" items="${goldItems}">
                             <tr>
-                                <td><span class="badge badge-gold">${g.goldCode}</span></td>
-                                <td>${g.goldType} ${g.goldModel}</td>
+                                <td><span class="badge badge-gold ql-link" data-ql-gold="${g.id}">${g.goldCode}</span></td>
+                                <td><span class="ql-link" data-ql-gold="${g.id}">${g.goldType} ${g.goldModel}</span></td>
                                 <td><fmt:formatNumber value="${g.goldWeight}" pattern="#,##0.000"/> g</td>
                                 <td class="text-end fw-semibold text-gold">${cur}<fmt:formatNumber value="${g.totalGoldPrice}" pattern="#,##0.00"/></td>
                             </tr>

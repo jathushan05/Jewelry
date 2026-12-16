@@ -69,8 +69,8 @@ CREATE TABLE gold_details (
                               id INT AUTO_INCREMENT PRIMARY KEY,
                               gold_code VARCHAR(20) NOT NULL UNIQUE,
                               customer_id INT NOT NULL,
-                              gold_type ENUM('22K', '24K', '18K') NOT NULL,
-                              gold_model ENUM('Ring', 'Necklace', 'Bracelet', 'Chain', 'Bangle', 'Earring', 'Other') NOT NULL,
+                              gold_type VARCHAR(15) NOT NULL,
+                              gold_model VARCHAR(80) NOT NULL,
                               gold_weight DECIMAL(10, 3) NOT NULL,
                               price_per_gram DECIMAL(12, 2) NOT NULL,
                               time_period INT NOT NULL DEFAULT 6,
@@ -159,6 +159,10 @@ CREATE TABLE shop_settings (
                                rate_24k DECIMAL(12, 2) NOT NULL DEFAULT 29500.00,
                                rate_22k DECIMAL(12, 2) NOT NULL DEFAULT 27100.00,
                                rate_18k DECIMAL(12, 2) NOT NULL DEFAULT 22200.00,
+                               pawn_rate_24k DECIMAL(12, 2) NULL,
+                               pawn_rate_22k DECIMAL(12, 2) NULL,
+                               pawn_rate_18k DECIMAL(12, 2) NULL,
+                               custom_karats VARCHAR(255) NULL,
                                updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 

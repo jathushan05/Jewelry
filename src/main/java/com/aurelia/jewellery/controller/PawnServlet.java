@@ -68,10 +68,12 @@ public class PawnServlet extends HttpServlet {
                     String status = req.getParameter("status");
                     String from = req.getParameter("fromDate");
                     String to = req.getParameter("toDate");
+                    String sortBy = req.getParameter("sortBy");
                     String pawnType = "BANK".equalsIgnoreCase(req.getParameter("pawnType")) ? "BANK" : "SHOP";
-                    req.setAttribute("pawns", pawnService.searchPawns(search, status, pawnType, from, to));
+                    req.setAttribute("pawns", pawnService.searchPawns(search, status, pawnType, from, to, sortBy));
                     req.setAttribute("fromDate", from);
                     req.setAttribute("toDate", to);
+                    req.setAttribute("sortBy", sortBy);
                     req.setAttribute("selectedType", pawnType);
                     req.setAttribute("typeTotals", pawnService.getTotalsByPawnType(search, status, from, to));
                     req.setAttribute("search", search);
@@ -144,12 +146,17 @@ public class PawnServlet extends HttpServlet {
             BigDecimal loanAmount = ValidationUtil.parsePositiveDecimal(req.getParameter("loanAmount"), "Loan Amount");
             int durationMonths = ValidationUtil.parsePositiveInt(req.getParameter("loanDurationMonths"), "Loan Duration (Months)");
 
+            String resolvedModel = "Other".equalsIgnoreCase(req.getParameter("goldModel"))
+                    && !ValidationUtil.isBlank(req.getParameter("customGoldModel"))
+                    ? req.getParameter("customGoldModel").trim()
+                    : req.getParameter("goldModel");
+
             pawnService.createPawnAgreementWithNewGold(
                     req.getParameter("pawnType"),
                     req.getParameter("pawnTicketNumber"),
                     customerId,
                     req.getParameter("goldType"),
-                    req.getParameter("goldModel"),
+                    resolvedModel,
                     goldWeight,
                     pricePerGram,
                     req.getParameter("goldNotes"),

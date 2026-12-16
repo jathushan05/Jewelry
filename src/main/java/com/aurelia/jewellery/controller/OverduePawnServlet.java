@@ -22,10 +22,12 @@ public class OverduePawnServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         try {
             String search = req.getParameter("search");
+            String sortBy = req.getParameter("sortBy");
             String pawnType = "BANK".equalsIgnoreCase(req.getParameter("pawnType")) ? "BANK" : "SHOP";
-            req.setAttribute("overduePawns", pawnService.searchOverduePawns(search, null, pawnType));
+            req.setAttribute("overduePawns", pawnService.searchOverduePawns(search, null, pawnType, sortBy));
             req.setAttribute("selectedType", pawnType);
             req.setAttribute("search", search);
+            req.setAttribute("sortBy", sortBy);
             req.getRequestDispatcher("/WEB-INF/views/overdue/list.jsp").forward(req, resp);
         } catch (SQLException ex) {
             throw new ServletException("Overdue pawn query failed.", ex);

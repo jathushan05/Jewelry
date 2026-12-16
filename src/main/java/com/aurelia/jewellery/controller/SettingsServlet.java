@@ -61,7 +61,8 @@ public class SettingsServlet extends HttpServlet {
                         req.getParameter("shopEmail"),
                         req.getParameter("currencySymbol"),
                         rate24k, rate22k, rate18k,
-                        pawn24k, pawn22k, pawn18k
+                        pawn24k, pawn22k, pawn18k,
+                        req.getParameter("customKarats")
                 );
                 FlashUtil.setSuccess(req, "Shop settings and daily gold rates updated.");
             }

@@ -76,10 +76,15 @@ public class GoldServlet extends HttpServlet {
                     BigDecimal pricePerGram = ValidationUtil.parsePositiveDecimal(req.getParameter("pricePerGram"), "Price per Gram");
                     int timePeriod = ValidationUtil.parsePositiveInt(req.getParameter("timePeriod"), "Time Period (Months)");
 
+                    String resolvedModel = "Other".equalsIgnoreCase(req.getParameter("goldModel"))
+                            && !ValidationUtil.isBlank(req.getParameter("customGoldModel"))
+                            ? req.getParameter("customGoldModel").trim()
+                            : req.getParameter("goldModel");
+
                     int newGoldId = goldService.createGoldDetail(
                             customerId,
                             req.getParameter("goldType"),
-                            req.getParameter("goldModel"),
+                            resolvedModel,
                             weight, pricePerGram, timePeriod,
                             req.getParameter("startDate"),
                             req.getParameter("notes")
@@ -98,10 +103,15 @@ public class GoldServlet extends HttpServlet {
                     BigDecimal pricePerGram = ValidationUtil.parsePositiveDecimal(req.getParameter("pricePerGram"), "Price per Gram");
                     int timePeriod = ValidationUtil.parsePositiveInt(req.getParameter("timePeriod"), "Time Period (Months)");
 
+                    String resolvedModel = "Other".equalsIgnoreCase(req.getParameter("goldModel"))
+                            && !ValidationUtil.isBlank(req.getParameter("customGoldModel"))
+                            ? req.getParameter("customGoldModel").trim()
+                            : req.getParameter("goldModel");
+
                     goldService.updateGoldDetail(
                             id, customerId,
                             req.getParameter("goldType"),
-                            req.getParameter("goldModel"),
+                            resolvedModel,
                             weight, pricePerGram, timePeriod,
                             req.getParameter("startDate"),
                             req.getParameter("notes")

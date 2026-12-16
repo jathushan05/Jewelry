@@ -39,7 +39,7 @@
     <div class="row g-3 mb-4">
         <div class="col-sm-6">
             <div class="small text-secondary text-uppercase">Received From</div>
-            <div class="fw-bold fs-6 text-dark"><c:out value="${txn.customerName}" /></div>
+            <div class="fw-bold fs-6 text-dark"><span class="ql-link" data-ql-customer="${txn.customerId}"><c:out value="${txn.customerName}" /></span></div>
             <div class="small text-secondary">${txn.customerCode} • ${txn.areaName}</div>
             <div class="small text-secondary">${txn.customerContact}</div>
         </div>

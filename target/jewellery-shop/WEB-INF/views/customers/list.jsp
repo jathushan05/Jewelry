@@ -31,9 +31,9 @@
                 </c:forEach>
             </select>
         </div>
-        <div class="col-12 col-md-3 d-flex gap-2">
-            <button type="submit" class="btn btn-gold flex-fill"><i class="bi bi-search me-1"></i>Filter</button>
-            <a href="${pageContext.request.contextPath}/customers" class="btn btn-outline-gold">Reset</a>
+        <div class="col-12 col-md-3 d-flex gap-1">
+            <button type="submit" class="btn btn-gold" title="Filter"><i class="bi bi-search"></i></button>
+            <a href="${pageContext.request.contextPath}/customers" class="btn btn-outline-gold" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
         </div>
     </form>
 </div>
@@ -55,9 +55,9 @@
             <tbody>
                 <c:forEach var="c" items="${customers}">
                     <tr>
-                        <td><span class="badge badge-gold">${c.customerCode}</span></td>
+                        <td><span class="badge badge-gold ql-link" data-ql-customer="${c.id}">${c.customerCode}</span></td>
                         <td>
-                            <div class="fw-semibold text-dark"><c:out value="${c.fullName}" /></div>
+                            <div class="fw-semibold text-dark"><span class="ql-link" data-ql-customer="${c.id}"><c:out value="${c.fullName}" /></span></div>
                             <div class="small text-secondary text-truncate" style="max-width: 240px;"><c:out value="${c.address}" /></div>
                         </td>
                         <td><c:out value="${c.nicNumber}" /></td>

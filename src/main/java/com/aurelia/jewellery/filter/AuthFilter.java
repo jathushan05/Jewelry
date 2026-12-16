@@ -86,7 +86,17 @@ public class AuthFilter implements Filter {
     private void attachNotifications(HttpServletRequest req) {
         try {
             req.setAttribute("termFinishedPlans", paymentPlanService.getTermFinishedPlans());
-            req.setAttribute("dueSoonPawns", pawnService.getDueWithinOneMonthPawns());
+            java.util.List<com.aurelia.jewellery.model.PawnAgreement> dueSoon = pawnService.getDueWithinOneMonthPawns();
+            req.setAttribute("dueSoonPawns", dueSoon);
+            req.setAttribute("dayBeforePawns", dueSoon.stream()
+                    .filter(p -> p.getDaysUntilDue() == 0 || p.getDaysUntilDue() == 1)
+                    .toList());
+            req.setAttribute("monthBeforePawns", dueSoon.stream()
+                    .filter(p -> p.getDaysUntilDue() > 1)
+                    .toList());
+            req.setAttribute("overdueNotifPawns", dueSoon.stream()
+                    .filter(p -> p.getDaysUntilDue() < 0)
+                    .toList());
         } catch (SQLException ignored) {
             // Ignore if DB not ready
         }

@@ -53,6 +53,10 @@ public class PawnRepaymentDAO {
     }
 
     public List<PawnRepayment> findAll(String search, String fromDate, String toDate) throws SQLException {
+        return findAll(search, fromDate, toDate, null);
+    }
+
+    public List<PawnRepayment> findAll(String search, String fromDate, String toDate, String sortBy) throws SQLException {
         StringBuilder sql = new StringBuilder(BASE_SELECT).append("WHERE 1=1");
         List<Object> params = new ArrayList<>();
 
@@ -72,7 +76,10 @@ public class PawnRepaymentDAO {
             sql.append(" AND r.payment_date <= ?");
             params.add(Date.valueOf(toDate.trim()));
         }
-        sql.append(" ORDER BY r.payment_date DESC, r.id DESC");
+        String order = "date_asc".equalsIgnoreCase(sortBy)
+                ? "r.payment_date ASC, r.id ASC"
+                : "r.payment_date DESC, r.id DESC";
+        sql.append(" ORDER BY ").append(order);
 
         List<PawnRepayment> list = new ArrayList<>();
         try (Connection conn = DBConnection.getConnection();

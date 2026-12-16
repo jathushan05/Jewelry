@@ -33,7 +33,7 @@
 
     <div class="row g-3 mb-4 small">
         <div class="col-sm-6">
-            <div><span class="text-secondary">Customer:</span> <strong><c:out value="${repayment.customerName}" /></strong> (${repayment.customerCode})</div>
+            <div><span class="text-secondary">Customer:</span> <strong class="ql-link" data-ql-customer="${repayment.customerId}"><c:out value="${repayment.customerName}" /></strong> (${repayment.customerCode})</div>
             <div><span class="text-secondary">Pawn Ticket:</span> <strong class="text-gold">${repayment.pawnTicketNumber}</strong></div>
         </div>
         <div class="col-sm-6 text-sm-end">

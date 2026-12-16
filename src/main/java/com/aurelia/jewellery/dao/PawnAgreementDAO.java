@@ -76,7 +76,9 @@ public class PawnAgreementDAO {
             p.setPawnDateIso(p.getPawnDate().toLocalDate().toString());
         }
         if (p.getDueDate() != null) {
-            p.setDueDateIso(p.getDueDate().toLocalDate().toString());
+            LocalDate dueLocal = p.getDueDate().toLocalDate();
+            p.setDueDateIso(dueLocal.toString());
+            p.setDaysUntilDue(java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(), dueLocal));
         }
 
         LocalDate asOf = LocalDate.now();
@@ -129,7 +131,7 @@ public class PawnAgreementDAO {
     }
 
     public List<PawnAgreement> findAll(String search, String status) throws SQLException {
-        return findAll(search, status, null, null, null);
+        return findAll(search, status, null, null, null, null);
     }
 
     /**
@@ -188,6 +190,11 @@ public class PawnAgreementDAO {
 
     public List<PawnAgreement> findAll(String search, String status, String pawnType,
             java.sql.Date from, java.sql.Date to) throws SQLException {
+        return findAll(search, status, pawnType, from, to, null);
+    }
+
+    public List<PawnAgreement> findAll(String search, String status, String pawnType,
+            java.sql.Date from, java.sql.Date to, String sortBy) throws SQLException {
         refreshDueStatuses();
         StringBuilder sql = new StringBuilder(BASE_SELECT).append("WHERE 1=1");
         List<Object> params = new ArrayList<>();
@@ -218,7 +225,7 @@ public class PawnAgreementDAO {
             sql.append(" AND pa.pawn_date <= ?");
             params.add(to);
         }
-        sql.append(" ORDER BY pa.id DESC");
+        sql.append(" ORDER BY ").append(resolvePawnSort(sortBy, "pa.pawn_date DESC, pa.id DESC"));
 
         List<PawnAgreement> list = new ArrayList<>();
         try (Connection conn = DBConnection.getConnection();
@@ -278,6 +285,10 @@ public class PawnAgreementDAO {
     }
 
     public List<PawnAgreement> findOverdueAndLegalPawns(String search, String status, String pawnType) throws SQLException {
+        return findOverdueAndLegalPawns(search, status, pawnType, null);
+    }
+
+    public List<PawnAgreement> findOverdueAndLegalPawns(String search, String status, String pawnType, String sortBy) throws SQLException {
         refreshDueStatuses();
         StringBuilder sql = new StringBuilder(BASE_SELECT)
                 .append("WHERE (pa.due_date < CURDATE() OR pa.pawn_status IN ('OVERDUE', 'NOTICE_SENT', 'AUCTION_ELIGIBLE', 'AUCTION_PENDING')) ")
@@ -300,7 +311,7 @@ public class PawnAgreementDAO {
             sql.append("AND pa.pawn_type = ? ");
             params.add(pawnType.trim());
         }
-        sql.append("ORDER BY pa.due_date ASC");
+        sql.append("ORDER BY ").append(resolvePawnSort(sortBy, "pa.due_date ASC, pa.id DESC"));
 
         List<PawnAgreement> list = new ArrayList<>();
         try (Connection conn = DBConnection.getConnection();
@@ -317,12 +328,51 @@ public class PawnAgreementDAO {
         return list;
     }
 
+    private static String resolvePawnSort(String sortBy, String defaultOrder) {
+        if (sortBy == null) return defaultOrder;
+        return switch (sortBy.trim()) {
+            case "pawn_asc" -> "pa.pawn_date ASC, pa.id ASC";
+            case "pawn_desc" -> "pa.pawn_date DESC, pa.id DESC";
+            case "due_asc" -> "pa.due_date ASC, pa.id ASC";
+            case "due_desc" -> "pa.due_date DESC, pa.id DESC";
+            default -> defaultOrder;
+        };
+    }
+
     public PawnAgreement findById(int id) throws SQLException {
         refreshDueStatuses();
         String sql = BASE_SELECT + "WHERE pa.id = ?";
         try (Connection conn = DBConnection.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapRow(rs) : null;
+            }
+        }
+    }
+
+    public List<PawnAgreement> findByCustomerId(int customerId) throws SQLException {
+        refreshDueStatuses();
+        String sql = BASE_SELECT + "WHERE pa.customer_id = ? ORDER BY pa.id DESC";
+        List<PawnAgreement> list = new ArrayList<>();
+        try (Connection conn = DBConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, customerId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRow(rs));
+                }
+            }
+        }
+        return list;
+    }
+
+    public PawnAgreement findLatestByGoldId(int goldId) throws SQLException {
+        refreshDueStatuses();
+        String sql = BASE_SELECT + "WHERE pa.gold_id = ? ORDER BY pa.id DESC LIMIT 1";
+        try (Connection conn = DBConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, goldId);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? mapRow(rs) : null;
             }

@@ -71,7 +71,12 @@ public class PawnService {
 
     public List<PawnAgreement> searchPawns(String search, String status, String pawnType,
                                            String fromDate, String toDate) throws SQLException {
-        return pawnDAO.findAll(search, status, pawnType, parseOptionalDate(fromDate), parseOptionalDate(toDate));
+        return pawnDAO.findAll(search, status, pawnType, parseOptionalDate(fromDate), parseOptionalDate(toDate), null);
+    }
+
+    public List<PawnAgreement> searchPawns(String search, String status, String pawnType,
+                                           String fromDate, String toDate, String sortBy) throws SQLException {
+        return pawnDAO.findAll(search, status, pawnType, parseOptionalDate(fromDate), parseOptionalDate(toDate), sortBy);
     }
 
     public java.util.Map<String, BigDecimal[]> getTotalsByPawnType(String search, String status,
@@ -105,7 +110,11 @@ public class PawnService {
     }
 
     public List<PawnAgreement> searchOverduePawns(String search, String status, String pawnType) throws SQLException {
-        return pawnDAO.findOverdueAndLegalPawns(search, status, pawnType);
+        return pawnDAO.findOverdueAndLegalPawns(search, status, pawnType, null);
+    }
+
+    public List<PawnAgreement> searchOverduePawns(String search, String status, String pawnType, String sortBy) throws SQLException {
+        return pawnDAO.findOverdueAndLegalPawns(search, status, pawnType, sortBy);
     }
 
     public PawnAgreement getPawnById(int id) throws SQLException {
@@ -257,7 +266,11 @@ public class PawnService {
     }
 
     public List<PawnRepayment> searchRepayments(String search, String fromDate, String toDate) throws SQLException {
-        return repaymentDAO.findAll(search, fromDate, toDate);
+        return repaymentDAO.findAll(search, fromDate, toDate, null);
+    }
+
+    public List<PawnRepayment> searchRepayments(String search, String fromDate, String toDate, String sortBy) throws SQLException {
+        return repaymentDAO.findAll(search, fromDate, toDate, sortBy);
     }
 
     public List<PawnRepayment> getRepaymentsByPawn(int pawnId) throws SQLException {

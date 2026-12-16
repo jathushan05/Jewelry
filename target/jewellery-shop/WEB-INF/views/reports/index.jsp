@@ -46,9 +46,9 @@
                 <label class="form-label">To Date</label>
                 <input type="date" class="form-control" name="toDate" value="${toDate}">
             </div>
-            <div class="col-12 col-md-4 d-flex gap-2">
-                <button type="submit" class="btn btn-gold"><i class="bi bi-funnel me-1"></i>Apply Dates</button>
-                <a href="${pageContext.request.contextPath}/reports?type=${reportType}" class="btn btn-outline-gold">Clear</a>
+            <div class="col-12 col-md-4 d-flex gap-1">
+                <button type="submit" class="btn btn-gold" title="Filter"><i class="bi bi-search"></i></button>
+                <a href="${pageContext.request.contextPath}/reports?type=${reportType}" class="btn btn-outline-gold" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
             </div>
         </form>
     </c:if>

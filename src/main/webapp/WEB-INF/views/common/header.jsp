@@ -14,7 +14,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/theme.css?v=pale-gold-1" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/emerald.css?v=3" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/assets/css/light.css?v=5" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/light.css?v=6" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -83,57 +83,99 @@
                             <span class="fw-bold text-gold small"><i class="bi bi-bell-fill me-1"></i>Notifications</span>
                             <span class="notif-badge-head d-flex align-items-center gap-2"><button type="button" class="btn btn-sm btn-outline-gold py-0 px-2" id="notifReadAll" title="Mark all as read" style="font-size:.7rem;min-height:0"><i class="bi bi-check2-all"></i> All</button><span class="badge badge-gold notif-badge">${notifCount}</span></span>
                         </div>
-                        <div style="max-height: 320px; overflow-y: auto;">
-                            <c:if test="${not empty dueSoonPawns}">
-                                <div class="px-3 pt-2 pb-1 small fw-semibold text-gold">Pawn due within 1 month</div>
-                                <c:forEach var="dp" items="${dueSoonPawns}">
-                                    <div class="notif-item d-flex align-items-stretch" data-nid="pawn-${dp.id}-${dp.dueDate}">
-                                    <a href="${pageContext.request.contextPath}/overdue-pawns?search=${dp.pawnTicketNumber}"
+                        <div style="max-height: 360px; overflow-y: auto;">
+                            <c:if test="${not empty dayBeforePawns}">
+                                <div class="px-3 pt-2 pb-1 small fw-bold text-danger"><i class="bi bi-alarm me-1"></i>Day Before / Due Today Reminder</div>
+                                <c:forEach var="dp" items="${dayBeforePawns}">
+                                    <div class="notif-item d-flex align-items-stretch" data-nid="pawn-1d-${dp.id}-${dp.dueDate}">
+                                    <a href="${pageContext.request.contextPath}/pawns?pawnType=${dp.pawnType}&search=${dp.pawnTicketNumber}#pawn-row-${dp.id}"
                                        class="dropdown-item py-2 px-3 border-bottom text-wrap flex-grow-1" style="border-color: #f3eee2 !important;">
                                         <div class="d-flex justify-content-between align-items-center">
                                             <span class="fw-semibold small text-dark">${dp.pawnTicketNumber} — <c:out value="${dp.customerName}" /></span>
                                             <c:choose>
-                                                <c:when test="${dp.overdueDays > 0}">
-                                                    <span class="badge badge-overdue" style="font-size: 0.65rem;">${dp.overdueDays}d overdue</span>
+                                                <c:when test="${dp.daysUntilDue == 0}">
+                                                    <span class="badge badge-overdue" style="font-size: 0.65rem;">Due Today</span>
                                                 </c:when>
                                                 <c:otherwise>
-                                                    <span class="badge badge-gold" style="font-size: 0.65rem;">Due ${dp.dueDate}</span>
+                                                    <span class="badge badge-overdue" style="font-size: 0.65rem;">1 Day Left (Tomorrow)</span>
                                                 </c:otherwise>
                                             </c:choose>
                                         </div>
                                         <div class="text-secondary" style="font-size: 0.75rem;">
-                                            ${dp.goldCode} • Due: ${dp.dueDate}
+                                            ${dp.pawnTypeLabel} • ${dp.goldCode} • Due: ${dp.dueDate}
                                         </div>
                                     </a>
                                     <button type="button" class="notif-tick btn btn-link text-success px-2 border-bottom" title="Mark as read"><i class="bi bi-check-circle"></i></button>
                                     </div>
                                 </c:forEach>
                             </c:if>
-                            <c:forEach var="tp" items="${termFinishedPlans}">
-                                <div class="notif-item d-flex align-items-stretch" data-nid="plan-${tp.planCode}-${tp.endDate}">
-                                <a href="${pageContext.request.contextPath}/payment-plans"
-                                   class="dropdown-item py-2 px-3 border-bottom text-wrap flex-grow-1" style="border-color: #f3eee2 !important;">
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <span class="fw-semibold small text-dark">${tp.planCode} — <c:out value="${tp.customerName}" /></span>
-                                        <span class="badge ${tp.remainingBalance > 0 ? 'badge-overdue' : 'badge-completed'}" style="font-size: 0.65rem;">
-                                            ${tp.numberOfMonths}M Finished
-                                        </span>
+
+                            <c:if test="${not empty monthBeforePawns}">
+                                <div class="px-3 pt-2 pb-1 small fw-semibold text-gold"><i class="bi bi-calendar-event me-1"></i>1 Month Before Reminder</div>
+                                <c:forEach var="dp" items="${monthBeforePawns}">
+                                    <div class="notif-item d-flex align-items-stretch" data-nid="pawn-1m-${dp.id}-${dp.dueDate}">
+                                    <a href="${pageContext.request.contextPath}/pawns?pawnType=${dp.pawnType}&search=${dp.pawnTicketNumber}#pawn-row-${dp.id}"
+                                       class="dropdown-item py-2 px-3 border-bottom text-wrap flex-grow-1" style="border-color: #f3eee2 !important;">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="fw-semibold small text-dark">${dp.pawnTicketNumber} — <c:out value="${dp.customerName}" /></span>
+                                            <span class="badge badge-gold" style="font-size: 0.65rem;">In ${dp.daysUntilDue} days</span>
+                                        </div>
+                                        <div class="text-secondary" style="font-size: 0.75rem;">
+                                            ${dp.pawnTypeLabel} • ${dp.goldCode} • Due: ${dp.dueDate}
+                                        </div>
+                                    </a>
+                                    <button type="button" class="notif-tick btn btn-link text-success px-2 border-bottom" title="Mark as read"><i class="bi bi-check-circle"></i></button>
                                     </div>
-                                    <div class="text-secondary" style="font-size: 0.75rem;">
-                                        Ended: ${tp.endDate} •
-                                        <c:choose>
-                                            <c:when test="${tp.remainingBalance > 0}">
-                                                <span class="text-danger fw-semibold">Bal: ${shopSettings.currencySymbol}<fmt:formatNumber value="${tp.remainingBalance}" pattern="#,##0.00"/></span>
-                                            </c:when>
-                                            <c:otherwise>
-                                                <span class="text-success fw-semibold">Fully Paid</span>
-                                            </c:otherwise>
-                                        </c:choose>
+                                </c:forEach>
+                            </c:if>
+
+                            <c:if test="${not empty overdueNotifPawns}">
+                                <div class="px-3 pt-2 pb-1 small fw-semibold text-danger"><i class="bi bi-exclamation-octagon me-1"></i>Overdue Pawns</div>
+                                <c:forEach var="dp" items="${overdueNotifPawns}">
+                                    <div class="notif-item d-flex align-items-stretch" data-nid="pawn-ov-${dp.id}-${dp.dueDate}">
+                                    <a href="${pageContext.request.contextPath}/overdue-pawns?pawnType=${dp.pawnType}&search=${dp.pawnTicketNumber}#overdue-row-${dp.id}"
+                                       class="dropdown-item py-2 px-3 border-bottom text-wrap flex-grow-1" style="border-color: #f3eee2 !important;">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="fw-semibold small text-dark">${dp.pawnTicketNumber} — <c:out value="${dp.customerName}" /></span>
+                                            <span class="badge badge-overdue" style="font-size: 0.65rem;">${dp.overdueDays}d overdue</span>
+                                        </div>
+                                        <div class="text-secondary" style="font-size: 0.75rem;">
+                                            ${dp.pawnTypeLabel} • ${dp.goldCode} • Due: ${dp.dueDate}
+                                        </div>
+                                    </a>
+                                    <button type="button" class="notif-tick btn btn-link text-success px-2 border-bottom" title="Mark as read"><i class="bi bi-check-circle"></i></button>
                                     </div>
-                                </a>
-                                <button type="button" class="notif-tick btn btn-link text-success px-2 border-bottom" title="Mark as read"><i class="bi bi-check-circle"></i></button>
-                                </div>
-                            </c:forEach>
+                                </c:forEach>
+                            </c:if>
+
+                            <c:if test="${not empty termFinishedPlans}">
+                                <div class="px-3 pt-2 pb-1 small fw-semibold text-gold"><i class="bi bi-card-checklist me-1"></i>Payment Plan Reminders</div>
+                                <c:forEach var="tp" items="${termFinishedPlans}">
+                                    <div class="notif-item d-flex align-items-stretch" data-nid="plan-${tp.planCode}-${tp.endDate}">
+                                    <a href="${pageContext.request.contextPath}/payment-plans?search=${tp.planCode}#plan-row-${tp.id}"
+                                       class="dropdown-item py-2 px-3 border-bottom text-wrap flex-grow-1" style="border-color: #f3eee2 !important;">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="fw-semibold small text-dark">${tp.planCode} — <c:out value="${tp.customerName}" /></span>
+                                            <span class="badge ${tp.remainingBalance > 0 ? 'badge-overdue' : 'badge-completed'}" style="font-size: 0.65rem;">
+                                                ${tp.numberOfMonths}M Finished
+                                            </span>
+                                        </div>
+                                        <div class="text-secondary" style="font-size: 0.75rem;">
+                                            Ended: ${tp.endDate} •
+                                            <c:choose>
+                                                <c:when test="${tp.remainingBalance > 0}">
+                                                    <span class="text-danger fw-semibold">Bal: ${shopSettings.currencySymbol}<fmt:formatNumber value="${tp.remainingBalance}" pattern="#,##0.00"/></span>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <span class="text-success fw-semibold">Fully Paid</span>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </div>
+                                    </a>
+                                    <button type="button" class="notif-tick btn btn-link text-success px-2 border-bottom" title="Mark as read"><i class="bi bi-check-circle"></i></button>
+                                    </div>
+                                </c:forEach>
+                            </c:if>
                             <c:if test="${empty termFinishedPlans and empty dueSoonPawns}">
                                 <div class="p-3 text-center text-secondary small">No pawn due or plan notifications.</div>
                             </c:if>

@@ -34,14 +34,14 @@
     <div class="row g-4 mb-4">
         <div class="col-md-6">
             <h6 class="text-gold text-uppercase small fw-bold mb-2">Customer Details</h6>
-            <div class="fw-semibold text-dark"><c:out value="${pawn.customerName}" /> (${pawn.customerCode})</div>
+            <div class="fw-semibold text-dark"><span class="ql-link" data-ql-customer="${pawn.customerId}"><c:out value="${pawn.customerName}" /> (${pawn.customerCode})</span></div>
             <div class="small text-secondary">NIC: ${pawn.customerNic}</div>
             <div class="small text-secondary">Phone: ${pawn.customerContact}</div>
             <div class="small text-secondary">Address: <c:out value="${pawn.customerAddress}" /></div>
         </div>
         <div class="col-md-6">
             <h6 class="text-gold text-uppercase small fw-bold mb-2">Pledged Gold Details</h6>
-            <div class="fw-semibold text-dark">${pawn.goldCode} — ${pawn.goldType} ${pawn.goldModel}</div>
+            <div class="fw-semibold text-dark"><span class="ql-link" data-ql-gold="${pawn.goldId}">${pawn.goldCode} — ${pawn.goldType} ${pawn.goldModel}</span></div>
             <div class="small text-secondary">Weight: <fmt:formatNumber value="${pawn.goldWeight}" pattern="#,##0.000"/> g</div>
             <div class="small text-secondary">Assessed Valuation: ${cur}<fmt:formatNumber value="${pawn.totalGoldPrice}" pattern="#,##0.00"/></div>
         </div>
@@ -50,7 +50,7 @@
     <div class="p-3 rounded-3 mb-4" style="background: #faf4e1; border: 1px solid #e6d298;">
         <h6 class="text-gold text-uppercase small fw-bold mb-3">Loan &amp; Agreement Terms</h6>
         <div class="row g-2 small">
-            <div class="col-sm-4"><strong>Pawn Date:</strong> ${pawn.pawnDate}</div>
+            <div class="col-sm-4"><strong>Pawn Date:</strong> ${pawn.pawnDate}<c:if test="${not empty pawn.createdTimeFormatted}"> <span class="text-secondary">(${pawn.createdTimeFormatted})</span></c:if></div>
             <div class="col-sm-4"><strong>Duration:</strong> ${pawn.loanDurationMonths} Months</div>
             <div class="col-sm-4"><strong>Due Date:</strong> ${pawn.dueDate}</div>
             <div class="col-sm-4"><strong>Loan Amount:</strong> ${cur}<fmt:formatNumber value="${pawn.loanAmount}" pattern="#,##0.00"/></div>

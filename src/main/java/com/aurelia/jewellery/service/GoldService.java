@@ -84,13 +84,21 @@ public class GoldService {
         if (customerDAO.findById(customerId) == null) {
             throw new IllegalArgumentException("Selected customer does not exist.");
         }
-        String type = ValidationUtil.requireNonBlank(goldType, "Gold Type");
-        if (!VALID_TYPES.contains(type)) {
-            throw new IllegalArgumentException("Invalid gold type. Must be 22K, 24K, or 18K.");
+        String rawType = ValidationUtil.requireNonBlank(goldType, "Gold Type").toUpperCase().replace("K", "").trim();
+        BigDecimal karatVal;
+        try {
+            karatVal = new BigDecimal(rawType);
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException("Invalid gold karat. Enter a valid karat up to 24K (e.g. 22K, 21K, 18K).");
         }
-        String model = ValidationUtil.requireNonBlank(goldModel, "Gold Model");
-        if (!VALID_MODELS.contains(model)) {
-            throw new IllegalArgumentException("Invalid gold model.");
+        if (karatVal.compareTo(BigDecimal.ZERO) <= 0 || karatVal.compareTo(BigDecimal.valueOf(24)) > 0) {
+            throw new IllegalArgumentException("Gold karat must be between 1K and 24K.");
+        }
+        String type = karatVal.stripTrailingZeros().toPlainString() + "K";
+
+        String model = ValidationUtil.requireNonBlank(goldModel, "Gold Model").trim();
+        if (model.length() > 80) {
+            throw new IllegalArgumentException("Gold model name is too long (max 80 characters).");
         }
         if (weight.compareTo(BigDecimal.ZERO) <= 0 || pricePerGram.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Gold weight and price per gram must be greater than zero.");

@@ -10,8 +10,10 @@ public class GoldCustody {
     private int pawnId;
     private String pawnTicketNumber;
     private String pawnStatus;
+    private int customerId;
     private String customerName;
     private String customerCode;
+    private int goldId;
     private String goldDescription;
     private String goldPhotoPath;
     private BigDecimal goldWeight;
@@ -50,6 +52,12 @@ public class GoldCustody {
 
     public String getCustomerCode() { return customerCode; }
     public void setCustomerCode(String customerCode) { this.customerCode = customerCode; }
+
+    public int getCustomerId() { return customerId; }
+    public void setCustomerId(int customerId) { this.customerId = customerId; }
+
+    public int getGoldId() { return goldId; }
+    public void setGoldId(int goldId) { this.goldId = goldId; }
 
     public String getGoldDescription() { return goldDescription; }
     public void setGoldDescription(String goldDescription) { this.goldDescription = goldDescription; }

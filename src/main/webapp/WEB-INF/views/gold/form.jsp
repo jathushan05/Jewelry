@@ -39,20 +39,33 @@
 
             <div class="col-md-3">
                 <label class="form-label">Gold Type *</label>
+                <c:set var="selGoldType" value="${not empty gold.goldType ? gold.goldType : '22K'}" />
                 <select class="form-select" name="goldType" id="goldType" required onchange="applyShopGoldRate()">
-                    <option value="22K" ${gold.goldType == '22K' || empty gold.goldType ? 'selected' : ''}>22K</option>
-                    <option value="24K" ${gold.goldType == '24K' ? 'selected' : ''}>24K</option>
-                    <option value="18K" ${gold.goldType == '18K' ? 'selected' : ''}>18K</option>
+                    <c:set var="foundKarat" value="false" />
+                    <c:forEach var="kt" items="${shopSettings.allKaratLabels}">
+                        <c:if test="${kt == selGoldType}"><c:set var="foundKarat" value="true" /></c:if>
+                        <option value="${kt}" ${selGoldType == kt ? 'selected' : ''}>${kt}</option>
+                    </c:forEach>
+                    <c:if test="${not foundKarat and not empty gold.goldType}">
+                        <option value="${gold.goldType}" selected>${gold.goldType}</option>
+                    </c:if>
                 </select>
             </div>
 
             <div class="col-md-3">
                 <label class="form-label">Gold Model *</label>
-                <select class="form-select" name="goldModel" required>
-                    <c:forEach var="mdl" items="${['Ring','Necklace','Bracelet','Chain','Bangle','Earring','Other']}">
-                        <option value="${mdl}" ${gold.goldModel == mdl ? 'selected' : ''}>${mdl}</option>
+                <c:set var="stdModels" value="${['Ring','Necklace','Bracelet','Chain','Bangle','Earring','Other']}" />
+                <c:set var="isCustomModel" value="${not empty gold.goldModel and gold.goldModel != 'Ring' and gold.goldModel != 'Necklace' and gold.goldModel != 'Bracelet' and gold.goldModel != 'Chain' and gold.goldModel != 'Bangle' and gold.goldModel != 'Earring' and gold.goldModel != 'Other'}" />
+                <select class="form-select" name="goldModel" id="goldModelSelect" required onchange="toggleCustomGoldModel()">
+                    <c:forEach var="mdl" items="${stdModels}">
+                        <option value="${mdl}" ${(isCustomModel and mdl == 'Other') || (!isCustomModel and gold.goldModel == mdl) ? 'selected' : ''}>${mdl}</option>
                     </c:forEach>
                 </select>
+                <div id="customGoldModelWrap" class="mt-2 ${isCustomModel || gold.goldModel == 'Other' ? '' : 'd-none'}">
+                    <input type="text" class="form-control" name="customGoldModel" id="customGoldModel"
+                           value="<c:out value='${isCustomModel ? gold.goldModel : param.customGoldModel}'/>"
+                           placeholder="Type custom gold model...">
+                </div>
             </div>
 
             <div class="col-md-3">
@@ -105,18 +118,34 @@
 
 <script>
     const defaultRates = {
-        '24K': ${not empty shopSettings.rate24k ? shopSettings.rate24k : 29500},
-        '22K': ${not empty shopSettings.rate22k ? shopSettings.rate22k : 27100},
-        '18K': ${not empty shopSettings.rate18k ? shopSettings.rate18k : 22200}
+        <c:forEach var="entry" items="${shopSettings.shopRatesMap}" varStatus="st">
+        '${entry.key}': ${entry.value}${!st.last ? ',' : ''}
+        </c:forEach>
     };
+    const baseShop24k = ${not empty shopSettings.rate24k ? shopSettings.rate24k : 29500};
     const currencyPrefix = '${cur}';
 
     function applyShopGoldRate() {
         const type = document.getElementById('goldType').value;
-        if (!${isEdit ? 'true' : 'false'}) {
-            document.getElementById('pricePerGram').value = defaultRates[type] || '';
+        if (defaultRates[type] !== undefined) {
+            document.getElementById('pricePerGram').value = defaultRates[type];
+        } else {
+            const kn = parseFloat(type.replace('K', ''));
+            if (!isNaN(kn) && kn > 0) {
+                document.getElementById('pricePerGram').value = ((kn / 24) * baseShop24k).toFixed(2);
+            }
         }
         recalcGold();
+    }
+
+    function toggleCustomGoldModel() {
+        const sel = document.getElementById('goldModelSelect');
+        const wrap = document.getElementById('customGoldModelWrap');
+        const inp = document.getElementById('customGoldModel');
+        if (!sel || !wrap || !inp) return;
+        const isOther = sel.value === 'Other';
+        wrap.classList.toggle('d-none', !isOther);
+        inp.required = isOther;
     }
 
     function recalcGold() {
@@ -128,6 +157,7 @@
     }
 
     document.querySelectorAll('.calc-gold').forEach(el => el.addEventListener('input', recalcGold));
+    toggleCustomGoldModel();
     recalcGold();
 </script>
 

@@ -86,9 +86,9 @@
                 <label class="form-check-label small text-dark" for="overdueCheck">Overdue Only</label>
             </div>
         </div>
-        <div class="col-12 col-md-3 d-flex gap-2">
-            <button type="submit" class="btn btn-gold flex-fill"><i class="bi bi-search me-1"></i>Filter</button>
-            <a href="${pageContext.request.contextPath}/payment-plans" class="btn btn-outline-gold">Reset</a>
+        <div class="col-12 col-md-3 d-flex gap-1">
+            <button type="submit" class="btn btn-gold" title="Filter"><i class="bi bi-search"></i></button>
+            <a href="${pageContext.request.contextPath}/payment-plans" class="btn btn-outline-gold" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
         </div>
     </form>
 </div>
@@ -113,12 +113,12 @@
             </thead>
             <tbody>
                 <c:forEach var="p" items="${plans}">
-                    <tr>
+                    <tr id="plan-row-${p.id}">
                         <td><span class="badge badge-gold">${p.planCode}</span></td>
                         <td>
-                            <div class="fw-semibold"><c:out value="${p.customerName}" /></div>
+                            <div class="fw-semibold"><span class="ql-link" data-ql-customer="${p.customerId}"><c:out value="${p.customerName}" /></span></div>
                             <div class="small text-secondary">
-                                ${p.goldCode} • ${p.goldType} ${p.goldModel}
+                                <span class="ql-link" data-ql-gold="${p.goldId}">${p.goldCode} • ${p.goldType} ${p.goldModel}</span>
                                 <c:if test="${not empty p.goldWeight}">
                                     (<fmt:formatNumber value="${p.goldWeight}" pattern="#,##0.000"/> g)
                                 </c:if>

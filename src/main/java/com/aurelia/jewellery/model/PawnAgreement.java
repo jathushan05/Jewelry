@@ -41,6 +41,7 @@ public class PawnAgreement {
     private Integer createdBy;
     private String createdByName;
     private Timestamp createdAt;
+    private String createdTimeFormatted;
 
     // Transient calculated fields for UI
     private BigDecimal accruedInterest;
@@ -48,6 +49,7 @@ public class PawnAgreement {
     private BigDecimal lateChargesDue;
     private BigDecimal totalRedemptionDue;
     private long overdueDays;
+    private long daysUntilDue;
     private Date redemptionDate;
     private BigDecimal redeemedAmount;
     private String pawnDateIso;
@@ -160,7 +162,17 @@ public class PawnAgreement {
     public void setCreatedByName(String createdByName) { this.createdByName = createdByName; }
 
     public Timestamp getCreatedAt() { return createdAt; }
-    public void setCreatedAt(Timestamp createdAt) { this.createdAt = createdAt; }
+    public void setCreatedAt(Timestamp createdAt) {
+        this.createdAt = createdAt;
+        if (createdAt != null) {
+            this.createdTimeFormatted = createdAt.toLocalDateTime()
+                    .format(java.time.format.DateTimeFormatter.ofPattern("hh:mm a"));
+        } else {
+            this.createdTimeFormatted = null;
+        }
+    }
+
+    public String getCreatedTimeFormatted() { return createdTimeFormatted; }
 
     public BigDecimal getAccruedInterest() { return accruedInterest; }
     public void setAccruedInterest(BigDecimal accruedInterest) { this.accruedInterest = accruedInterest; }
@@ -176,6 +188,9 @@ public class PawnAgreement {
 
     public long getOverdueDays() { return overdueDays; }
     public void setOverdueDays(long overdueDays) { this.overdueDays = overdueDays; }
+
+    public long getDaysUntilDue() { return daysUntilDue; }
+    public void setDaysUntilDue(long daysUntilDue) { this.daysUntilDue = daysUntilDue; }
 
     public Date getRedemptionDate() { return redemptionDate; }
     public void setRedemptionDate(Date redemptionDate) { this.redemptionDate = redemptionDate; }

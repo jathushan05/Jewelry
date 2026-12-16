@@ -21,9 +21,9 @@
             <label class="form-label">Search Ticket / Customer / Gold</label>
             <input type="text" class="form-control" name="search" value="<c:out value='${search}'/>" placeholder="Ticket #, Customer, Gold Code">
         </div>
-        <div class="col-md-4 d-flex gap-2">
-            <button type="submit" class="btn btn-gold flex-fill"><i class="bi bi-search me-1"></i>Filter</button>
-            <a href="${pageContext.request.contextPath}/owned-items" class="btn btn-outline-gold">Reset</a>
+        <div class="col-md-4 d-flex gap-1">
+            <button type="submit" class="btn btn-gold" title="Filter"><i class="bi bi-search"></i></button>
+            <a href="${pageContext.request.contextPath}/owned-items" class="btn btn-outline-gold" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
         </div>
     </form>
 </div>
@@ -48,12 +48,12 @@
                     <tr>
                         <td><span class="badge badge-gold">${item.pawnTicketNumber}</span></td>
                         <td>
-                            <div class="fw-semibold"><c:out value="${item.customerName}" /></div>
+                            <div class="fw-semibold"><span class="ql-link" data-ql-customer="${item.customerId}"><c:out value="${item.customerName}" /></span></div>
                             <div class="small text-secondary">${item.customerCode}</div>
                         </td>
                         <td>
-                            <div class="fw-semibold">${item.goldCode}</div>
-                            <div class="small text-secondary">${item.goldType} ${item.goldModel}</div>
+                            <div class="fw-semibold"><span class="ql-link" data-ql-gold="${item.goldId}">${item.goldCode}</span></div>
+                            <div class="small text-secondary"><span class="ql-link" data-ql-gold="${item.goldId}">${item.goldType} ${item.goldModel}</span></div>
                         </td>
                         <td class="text-end"><fmt:formatNumber value="${item.goldWeight}" pattern="#,##0.000"/> g</td>
                         <td class="text-end">${cur}<fmt:formatNumber value="${item.loanAmount}" pattern="#,##0.00"/></td>

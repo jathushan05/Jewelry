@@ -13,7 +13,7 @@ import java.util.List;
 public class GoldCustodyDAO {
 
     private static final String BASE_SELECT =
-            "SELECT gc.*, pa.pawn_ticket_number, pa.pawn_status, pa.loan_amount, pa.due_date, "
+            "SELECT gc.*, pa.pawn_ticket_number, pa.pawn_status, pa.loan_amount, pa.due_date, pa.customer_id, pa.gold_id, "
             + "g.gold_type, g.gold_model, g.gold_code, "
             + "c.full_name AS customer_name, c.customer_code, "
             + "u1.full_name AS received_by_name, u2.full_name AS released_by_name "
@@ -97,6 +97,17 @@ public class GoldCustodyDAO {
         }
     }
 
+    public GoldCustody findByPawnId(int pawnId) throws SQLException {
+        String sql = BASE_SELECT + "WHERE gc.pawn_id = ? LIMIT 1";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, pawnId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapRow(rs) : null;
+            }
+        }
+    }
+
     public void updateLocationAndPhoto(int id, String storageLocation, String lockerNumber, String goldDescription, String photoPath) throws SQLException {
         String sql = photoPath != null && !photoPath.isBlank()
                 ? "UPDATE gold_custody SET storage_location = ?, locker_number = ?, gold_description = ?, gold_photo_path = ? WHERE id = ?"
@@ -123,8 +134,10 @@ public class GoldCustodyDAO {
         gc.setPawnId(rs.getInt("pawn_id"));
         gc.setPawnTicketNumber(rs.getString("pawn_ticket_number"));
         gc.setPawnStatus(rs.getString("pawn_status"));
+        gc.setCustomerId(rs.getInt("customer_id"));
         gc.setCustomerName(rs.getString("customer_name"));
         gc.setCustomerCode(rs.getString("customer_code"));
+        gc.setGoldId(rs.getInt("gold_id"));
         gc.setGoldDescription(rs.getString("gold_description"));
         gc.setGoldPhotoPath(rs.getString("gold_photo_path"));
         gc.setGoldWeight(rs.getBigDecimal("gold_weight"));

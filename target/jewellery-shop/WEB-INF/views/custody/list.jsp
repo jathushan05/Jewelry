@@ -26,9 +26,9 @@
                 <option value="AUCTION_DISPOSED" ${selectedStatus == 'AUCTION_DISPOSED' ? 'selected' : ''}>AUCTION_DISPOSED</option>
             </select>
         </div>
-        <div class="col-md-3 d-flex gap-2">
-            <button type="submit" class="btn btn-gold flex-fill"><i class="bi bi-search me-1"></i>Filter</button>
-            <a href="${pageContext.request.contextPath}/custody" class="btn btn-outline-gold">Reset</a>
+        <div class="col-md-3 d-flex gap-1">
+            <button type="submit" class="btn btn-gold" title="Filter"><i class="bi bi-search"></i></button>
+            <a href="${pageContext.request.contextPath}/custody" class="btn btn-outline-gold" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
         </div>
     </form>
 </div>
@@ -60,8 +60,8 @@
                             <div class="small text-secondary">${gc.pawnStatus}</div>
                         </td>
                         <td>
-                            <div class="fw-semibold"><c:out value="${gc.customerName}" /></div>
-                            <div class="small text-secondary"><c:out value="${gc.goldDescription}" /></div>
+                            <div class="fw-semibold"><span class="ql-link" data-ql-customer="${gc.customerId}"><c:out value="${gc.customerName}" /></span></div>
+                            <div class="small text-secondary"><span class="ql-link" data-ql-gold="${gc.goldId}"><c:out value="${gc.goldDescription}" /></span></div>
                         </td>
                         <td>
                             <c:choose>

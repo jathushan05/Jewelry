@@ -57,7 +57,9 @@ public class PawnRepaymentServlet extends HttpServlet {
                     String search = req.getParameter("search");
                     String fromDate = req.getParameter("fromDate");
                     String toDate = req.getParameter("toDate");
-                    req.setAttribute("repayments", pawnService.searchRepayments(search, fromDate, toDate));
+                    String sortBy = req.getParameter("sortBy");
+                    req.setAttribute("repayments", pawnService.searchRepayments(search, fromDate, toDate, sortBy));
+                    req.setAttribute("sortBy", sortBy);
                     req.setAttribute("search", search);
                     req.setAttribute("fromDate", fromDate);
                     req.setAttribute("toDate", toDate);

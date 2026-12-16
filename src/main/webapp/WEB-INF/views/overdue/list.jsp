@@ -16,32 +16,57 @@
 </div>
 
 <ul class="nav nav-pills mb-3 gap-2">
-    <li class="nav-item"><a class="btn ${selectedType == 'SHOP' ? 'btn-gold' : 'btn-outline-gold'}" href="${pageContext.request.contextPath}/overdue-pawns?pawnType=SHOP"><i class="bi bi-shop me-1"></i>Shop Pawn</a></li>
-    <li class="nav-item"><a class="btn ${selectedType == 'BANK' ? 'btn-gold' : 'btn-outline-gold'}" href="${pageContext.request.contextPath}/overdue-pawns?pawnType=BANK"><i class="bi bi-bank me-1"></i>Bank Pawn</a></li>
+    <li class="nav-item"><a class="btn ${selectedType == 'SHOP' ? 'btn-gold' : 'btn-outline-gold'}" href="${pageContext.request.contextPath}/overdue-pawns?pawnType=SHOP&sortBy=${sortBy}"><i class="bi bi-shop me-1"></i>Shop Pawn</a></li>
+    <li class="nav-item"><a class="btn ${selectedType == 'BANK' ? 'btn-gold' : 'btn-outline-gold'}" href="${pageContext.request.contextPath}/overdue-pawns?pawnType=BANK&sortBy=${sortBy}"><i class="bi bi-bank me-1"></i>Bank Pawn</a></li>
 </ul>
 
-<div class="luxury-card p-3 mb-4">
-    <form method="get" action="${pageContext.request.contextPath}/overdue-pawns" class="row g-2 align-items-end">
+<div class="luxury-card p-3 mb-3">
+    <form method="get" action="${pageContext.request.contextPath}/overdue-pawns" id="overdueFilterForm" class="row g-2 align-items-end">
         <input type="hidden" name="pawnType" value="${selectedType}">
-        <div class="col-md-8">
+        <input type="hidden" name="sortBy" id="overdueSortBy" value="${sortBy}">
+        <div class="col-md-9">
             <label class="form-label">Search Ticket / Customer / NIC</label>
             <input type="text" class="form-control" name="search" value="<c:out value='${search}'/>" placeholder="Ticket #, Customer Name, NIC, Phone">
         </div>
-        <div class="col-md-4 d-flex gap-2">
-            <button type="submit" class="btn btn-gold flex-fill"><i class="bi bi-search me-1"></i>Filter</button>
-            <a href="${pageContext.request.contextPath}/overdue-pawns?pawnType=${selectedType}" class="btn btn-outline-gold">Reset</a>
+        <div class="col-md-3 d-flex gap-1">
+            <button type="submit" class="btn btn-gold" title="Filter"><i class="bi bi-search"></i></button>
+            <a href="${pageContext.request.contextPath}/overdue-pawns?pawnType=${selectedType}" class="btn btn-outline-gold" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
         </div>
     </form>
 </div>
 
-<div class="luxury-card overflow-hidden mb-4">
+<div class="d-flex justify-content-end mb-1">
+    <div class="dropdown">
+        <button type="button" class="sort-icon-btn"
+                data-bs-toggle="dropdown" aria-expanded="false" title="Sort by Date">
+            <i class="bi bi-arrow-down-up"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm small" style="border-radius: 12px;">
+            <li><h6 class="dropdown-header text-gold">Sort by Date</h6></li>
+            <li><a class="dropdown-item ${empty sortBy || sortBy == 'due_asc' ? 'active' : ''}" href="#" onclick="applyOverdueSort('due_asc');return false;"><i class="bi bi-sort-up me-2"></i>Due Date (Oldest Overdue First)</a></li>
+            <li><a class="dropdown-item ${sortBy == 'due_desc' ? 'active' : ''}" href="#" onclick="applyOverdueSort('due_desc');return false;"><i class="bi bi-sort-down me-2"></i>Due Date (Newest Overdue First)</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item ${sortBy == 'pawn_desc' ? 'active' : ''}" href="#" onclick="applyOverdueSort('pawn_desc');return false;"><i class="bi bi-sort-down me-2"></i>Pawn Date (Newest First)</a></li>
+            <li><a class="dropdown-item ${sortBy == 'pawn_asc' ? 'active' : ''}" href="#" onclick="applyOverdueSort('pawn_asc');return false;"><i class="bi bi-sort-up me-2"></i>Pawn Date (Oldest First)</a></li>
+        </ul>
+    </div>
+</div>
+<script>
+    function applyOverdueSort(v) {
+        document.getElementById('overdueSortBy').value = v;
+        document.getElementById('overdueFilterForm').submit();
+    }
+</script>
+
+<div class="luxury-card overflow-hidden mb-4" data-sort-corner-added="1">
     <div class="table-responsive">
-        <table class="table table-luxury table-hover">
+        <table class="table table-luxury table-hover" data-has-custom-sort="1">
             <thead>
                 <tr>
                     <th>Ticket #</th>
                     <th>Customer &amp; Gold</th>
-                    <th>Due Date / Overdue</th>
+                    <th style="cursor: pointer;" onclick="applyOverdueSort('${sortBy == 'pawn_asc' ? 'pawn_desc' : 'pawn_asc'}')" title="Click to sort by Pawn Date">Pawn Date <i class="bi bi-arrow-down-up ms-1"></i></th>
+                    <th style="cursor: pointer;" onclick="applyOverdueSort('${empty sortBy || sortBy == 'due_asc' ? 'due_desc' : 'due_asc'}')" title="Click to sort by Due Date">Due Date / Overdue <i class="bi bi-arrow-down-up ms-1"></i></th>
                     <th class="text-end">Principal</th>
                     <th class="text-end">Interest + Late</th>
                     <th class="text-end">Total Outstanding</th>
@@ -51,11 +76,17 @@
             </thead>
             <tbody>
                 <c:forEach var="p" items="${overduePawns}">
-                    <tr>
+                    <tr id="overdue-row-${p.id}">
                         <td><span class="badge badge-gold">${p.pawnTicketNumber}</span></td>
                         <td>
-                            <div class="fw-semibold"><c:out value="${p.customerName}" /> (${p.customerContact})</div>
-                            <div class="small text-secondary">${p.goldCode} • ${p.goldType} ${p.goldModel} (${p.goldWeight}g)</div>
+                            <div class="fw-semibold"><span class="ql-link" data-ql-customer="${p.customerId}"><c:out value="${p.customerName}" /></span> (${p.customerContact})</div>
+                            <div class="small text-secondary"><span class="ql-link" data-ql-gold="${p.goldId}">${p.goldCode} • ${p.goldType} ${p.goldModel} (${p.goldWeight}g)</span></div>
+                        </td>
+                        <td class="small text-nowrap">
+                            <div>${p.pawnDate}</div>
+                            <c:if test="${not empty p.createdTimeFormatted}">
+                                <div class="text-muted" style="font-size: 0.72rem;"><i class="bi bi-clock me-1"></i>${p.createdTimeFormatted}</div>
+                            </c:if>
                         </td>
                         <td class="small text-nowrap">
                             <div>Due: ${p.dueDate}</div>
@@ -79,7 +110,7 @@
                     </tr>
                 </c:forEach>
                 <c:if test="${empty overduePawns}">
-                    <tr><td colspan="8" class="text-center text-secondary py-5">No overdue pawn pledges found.</td></tr>
+                    <tr><td colspan="9" class="text-center text-secondary py-5">No overdue pawn pledges found.</td></tr>
                 </c:if>
             </tbody>
         </table>

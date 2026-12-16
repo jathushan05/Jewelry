@@ -62,9 +62,9 @@
             <label class="form-label">To Date</label>
             <input type="date" class="form-control" name="toDate" value="${toDate}">
         </div>
-        <div class="col-12 col-md-2 d-flex gap-2">
-            <button type="submit" class="btn btn-gold flex-fill"><i class="bi bi-search"></i></button>
-            <a href="${pageContext.request.contextPath}/transactions" class="btn btn-outline-gold">Reset</a>
+        <div class="col-12 col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-gold" title="Filter"><i class="bi bi-search"></i></button>
+            <a href="${pageContext.request.contextPath}/transactions" class="btn btn-outline-gold" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
         </div>
     </form>
 </div>
@@ -92,7 +92,7 @@
                         <td class="fw-semibold text-gold">${t.receiptNumber}</td>
                         <td>${t.paymentDate}</td>
                         <td>
-                            <div class="fw-semibold"><c:out value="${t.customerName}" /></div>
+                            <div class="fw-semibold"><span class="ql-link" data-ql-customer="${t.customerId}"><c:out value="${t.customerName}" /></span></div>
                             <div class="small text-secondary">${t.customerCode} • ${t.areaName}</div>
                         </td>
                         <td><span class="badge badge-gold">${t.planCode}</span></td>
