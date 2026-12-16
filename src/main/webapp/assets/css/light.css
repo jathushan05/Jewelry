@@ -1,0 +1,191 @@
+/* Light theme: loaded after emerald.css. Remove its <link> in header.jsp to revert to the emerald look. */
+:root{--emerald:#9c7615;--emerald-2:#c59b27;--mist:#f6f2e7;
+--bg-obsidian:#faf8f3;--border-subtle:#ebe3cf;--border-strong:#dec994}
+
+body{background:#faf8f3;color:#1f1b14}
+
+/* Remove dark/colour blobs, keep a very soft jewellery pattern */
+body:not(.login-page)::before{background:radial-gradient(circle at 20% 10%,rgba(236,208,138,.25),transparent 30%),
+radial-gradient(circle at 85% 85%,rgba(236,208,138,.18),transparent 30%);animation:none}
+body:not(.login-page)::after{opacity:.12}
+
+/* Sidebar */
+.app-shell .sidebar{background:#ffffff;border-right:1px solid var(--border-subtle);box-shadow:4px 0 22px rgba(156,118,21,.06)}
+.sidebar-brand,.sidebar .sidebar-footer{border-color:var(--border-subtle)}
+.sidebar .brand-title{color:#9c7615}
+.sidebar .brand-subtitle,.sidebar .nav-section-label,.sidebar .text-muted{color:#827866!important}
+.sidebar .sidebar-link{color:#3d3626}
+.sidebar .sidebar-footer .text-dark{color:#1f1b14!important}
+.sidebar .sidebar-link:hover{color:#9c7615;background:#fbf4e0;border-color:#e6d298}
+.sidebar .sidebar-link.active{background:linear-gradient(135deg,#f3dfa6,#e0bd58);color:#4a3a0c}
+.sidebar .logout-link,.sidebar .logout-link:hover{color:#b3261e}
+
+/* Topbar & cards */
+.topbar{background:rgba(255,255,255,.92);border-bottom:2px solid #e6d298}
+.topbar .text-gold,.page-content h6.text-gold,.page-content h4.text-gold{color:#9c7615!important}
+.page-content .luxury-card{background:#ffffff;border:1px solid var(--border-subtle);border-radius:18px;
+box-shadow:0 4px 16px rgba(156,118,21,.08);-webkit-backdrop-filter:none;backdrop-filter:none}
+.luxury-card:hover{box-shadow:0 8px 22px rgba(156,118,21,.14)}
+
+/* Tables */
+.table-luxury thead th{background:#f6ecd0;color:#6b5210;border-color:#e6d298}
+.table-luxury{--bs-table-hover-bg:#fdf8e9;--bs-table-border-color:#f0e8d2}
+
+/* Buttons */
+.btn-gold{background:linear-gradient(135deg,#e0bd58,#c59b27);color:#2b2108;border:0}
+.btn-gold:hover{background:linear-gradient(135deg,#e9c96c,#d1a82f);color:#000}
+.btn-outline-gold{color:#9c7615;border-color:#dec994;background:#fff}
+.btn-outline-gold:hover{background:#fbf4e0;color:#6b5210;border-color:#c59b27}
+
+/* KPI */
+.kpi-icon{background:#fbf4e0;color:var(--accent,#9c7615)}
+.kpi-card::after{background:var(--accent,#c59b27)}
+
+/* Dashboard vault banner */
+.vault{background:linear-gradient(135deg,#fffaf0,#f6ecd0);color:#3d3626;border:1px solid #e6d298}
+.vault::before{background:linear-gradient(135deg,rgba(236,208,138,.5),rgba(255,255,255,.2))}
+.vault::after{display:none}
+.vault-label{color:#827866}
+.vault-value{color:#9c7615}
+.vault-rate{border-color:#e6d298;background:#fff}
+.vault-rate b{color:#9c7615}
+
+/* Today's gold chip and flip clock keep their own look */
+
+/* No background animation or decorative backdrop */
+body:not(.login-page)::before,body:not(.login-page)::after{content:none!important;display:none!important;animation:none!important}
+.vault::before,.vault::after{display:none!important;animation:none!important}
+.kpi-icon,.dash-in{animation:none!important}
+.luxury-card,.kpi-card{transition:none!important}
+
+/* ---------- Colour accents ---------- */
+:root{--c-green:#16a34a;--c-blue:#2563eb;--c-red:#dc2626;--c-purple:#7c3aed;--c-orange:#ea580c;--c-teal:#0d9488}
+
+/* Sidebar: coloured icons per item */
+.sidebar .sidebar-link i{font-size:1.05rem}
+.sidebar .sidebar-link:nth-of-type(1) i{color:var(--c-blue)}
+.sidebar .sidebar-link:nth-of-type(2) i{color:var(--c-teal)}
+.sidebar .sidebar-link:nth-of-type(3) i{color:var(--c-purple)}
+.sidebar .sidebar-link:nth-of-type(4) i{color:var(--c-green)}
+.sidebar .sidebar-link:nth-of-type(5) i{color:var(--c-red)}
+.sidebar .sidebar-link:nth-of-type(6) i{color:var(--c-orange)}
+.sidebar .sidebar-link:nth-of-type(n+7) i{color:var(--c-blue)}
+.sidebar .sidebar-link.active i{color:#4a3a0c}
+.sidebar .nav-section-label{color:#9c7615!important;font-weight:700}
+
+/* Status badges */
+.badge-active{background:#dbeafe!important;color:#1d4ed8!important}
+.badge-completed{background:#dcfce7!important;color:#15803d!important}
+.badge-overdue{background:#fee2e2!important;color:#b91c1c!important}
+.badge-gold{background:#fef3c7!important;color:#92400e!important}
+
+/* KPI cards */
+.accent-gold{--accent:#d97706}.accent-ruby{--accent:#dc2626}.accent-blue{--accent:#2563eb}
+.kpi-card{border-top:3px solid var(--accent,#16a34a)}
+.kpi-icon{background:color-mix(in srgb,var(--accent,#16a34a) 14%,#fff)}
+
+/* Table header stripes and hover */
+.table-luxury thead th{background:linear-gradient(135deg,#fde68a,#fcd34d);color:#78350f}
+.table-luxury tbody tr:nth-child(even){--bs-table-bg:#fffbeb}
+
+/* Buttons */
+.btn-gold{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
+.btn-gold:hover{background:linear-gradient(135deg,#fbbf24,#b45309);color:#fff}
+.btn-outline-primary{color:var(--c-blue);border-color:var(--c-blue)}
+.btn-outline-danger{color:var(--c-red);border-color:var(--c-red)}
+.btn-outline-gold{color:#b45309;border-color:#fcd34d}
+
+/* Card top strips */
+.page-content .luxury-card{border-top:3px solid #fcd34d}
+.text-danger{color:var(--c-red)!important}
+
+/* ---------- Palette: Wildflower meadow (#FBF9E7 cream, #FDB813 amber, #82C8E5 sky, #7CFC00 lime) ---------- */
+:root{--cream:#FBF9E7;--amber:#FDB813;--sky:#82C8E5;--lime:#7CFC00;
+--amber-d:#c98a00;--sky-d:#3b8fb5;--lime-d:#3f9a00;--ink:#1f2a30;
+--bg-obsidian:#FBF9E7;--border-subtle:#efe7b8;--border-strong:#e3d58a}
+body{background:var(--cream);color:var(--ink)}
+body:not(.login-page)::before,body:not(.login-page)::after{content:none!important}
+
+.app-shell .sidebar{background:#fffdf0;border-right:1px solid #efe7b8}
+.sidebar .brand-title{color:var(--amber-d)}
+.sidebar .nav-section-label{color:var(--sky-d)!important}
+.sidebar .sidebar-link{color:var(--ink)}
+.sidebar .sidebar-link:hover{background:rgba(130,200,229,.25);color:var(--ink);border-color:var(--sky)}
+.sidebar .sidebar-link.active{background:var(--amber);color:#1f2a30;box-shadow:0 2px 8px rgba(253,184,19,.45)}
+.sidebar .sidebar-link i{color:var(--sky-d)}
+.sidebar .sidebar-link:nth-of-type(3n+2) i{color:var(--amber-d)}
+.sidebar .sidebar-link:nth-of-type(3n) i{color:var(--lime-d)}
+.sidebar .sidebar-link.active i{color:#1f2a30}
+
+.topbar{background:rgba(255,253,240,.95);border-bottom:2px solid var(--amber)}
+.topbar .text-gold,.page-content h6.text-gold,.page-content h4.text-gold,.text-gold{color:var(--amber-d)!important}
+.page-content .luxury-card{background:#fff;border:1px solid #efe7b8;border-top:3px solid var(--sky);box-shadow:0 4px 14px rgba(130,200,229,.2)}
+
+.table-luxury thead th{background:var(--sky);color:#12313f;border-color:var(--sky)}
+.table-luxury tbody tr:nth-child(even){--bs-table-bg:#fdfbee}
+.table-luxury{--bs-table-hover-bg:rgba(253,184,19,.14)}
+
+.btn-gold{background:var(--amber);color:#1f2a30;border:0;font-weight:600}
+.btn-gold:hover{background:#ffc83a;color:#000}
+.btn-outline-gold{color:var(--ink);border-color:var(--amber);background:#fff}
+.btn-outline-gold:hover{background:var(--amber);color:#000;border-color:var(--amber)}
+.btn-outline-primary{color:var(--sky-d);border-color:var(--sky)}
+.btn-outline-primary:hover{background:var(--sky);color:#12313f;border-color:var(--sky)}
+
+.badge-active{background:var(--sky)!important;color:#12313f!important}
+.badge-completed{background:var(--lime)!important;color:#1d4a00!important}
+.badge-gold{background:var(--amber)!important;color:#1f2a30!important}
+.badge-overdue{background:#fee2e2!important;color:#b91c1c!important}
+
+.accent-gold{--accent:#FDB813}.accent-blue{--accent:#82C8E5}.accent-ruby{--accent:#dc2626}
+.kpi-card{border-top:3px solid var(--accent,var(--lime))}
+.kpi-icon{background:color-mix(in srgb,var(--accent,#7CFC00) 25%,#fff);color:var(--ink)}
+.vault{background:linear-gradient(135deg,#fffbe0,#e6f4fa);border:1px solid var(--sky)}
+.vault-value{color:var(--amber-d)}
+.vault-rate{border-color:var(--amber)}
+.vault-rate b{color:var(--sky-d)}
+.form-control:focus,.form-select:focus{border-color:var(--sky);box-shadow:0 0 0 .2rem rgba(130,200,229,.35)}
+.nav-pills .btn-gold{background:var(--amber)}
+
+/* ---------- Phone / small-screen optimisation ---------- */
+html{-webkit-text-size-adjust:100%}
+@media (max-width: 991.98px){
+  .sidebar{width:82vw;max-width:310px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .sidebar .sidebar-link{padding:.8rem 1rem;min-height:44px}
+  .topbar{padding:.5rem .75rem!important;gap:.5rem;position:sticky;top:0;z-index:1030}
+  .topbar h5{font-size:1rem;max-width:34vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .page-content{padding:.9rem .75rem!important}
+}
+@media (max-width: 767.98px){
+  /* inputs: 16px stops iOS zoom, bigger touch targets */
+  .form-control,.form-select,.btn{font-size:16px;min-height:44px}
+  .btn-sm{font-size:14px;min-height:38px;min-width:38px}
+  .page-content h4{font-size:1.15rem}
+  .page-content .luxury-card{border-radius:14px}
+  .page-content .luxury-card.p-4{padding:1rem!important}
+  /* compact flip clock */
+  .flip-clock{padding:3px 5px;gap:2px}
+  .flip-clock .fc-card{width:16px;height:24px;line-height:24px;font-size:16px}
+  .flip-clock .fc-side{display:none}
+  /* tables: scroll sideways, tighter cells */
+  .table-responsive{-webkit-overflow-scrolling:touch}
+  .table-luxury th,.table-luxury td{padding:.5rem .55rem;font-size:.8rem}
+  /* header action rows stack full width */
+  .page-content > .d-flex.flex-wrap > .btn,.page-content > .d-flex.flex-wrap > a.btn,
+  .page-content > .d-flex.flex-wrap > .d-flex{width:100%}
+  .page-content > .d-flex.flex-wrap > .d-flex > .btn{flex:1}
+  .nav-pills .btn{flex:1}
+  .nav-pills{flex-wrap:nowrap}
+  .nav-pills .nav-item{flex:1}
+  .nav-pills .nav-item .btn{width:100%}
+  .fs-2{font-size:1.5rem!important}
+  .vault{padding:1.2rem;border-radius:18px}
+  .vault-rates{width:100%}
+  .vault-rate{flex:1;padding:.5rem .7rem}
+  .modal-dialog{margin:.6rem}
+  .dropdown-menu{max-width:92vw}
+}
+@media (max-width: 420px){
+  .topbar .badge,.topbar .small.fw-semibold{font-size:.7rem}
+  .topbar h5{display:none}
+}
