@@ -32,15 +32,21 @@
 <script src="${pageContext.request.contextPath}/assets/js/app.js"></script>
 <script>
     (function () {
-        var clockEl = document.getElementById('liveClockText');
-        if (!clockEl) return;
-        function pad(n) { return n < 10 ? '0' + n : n; }
+        var cards = document.querySelectorAll('#flipClock .fc-card');
+        if (!cards.length) return;
+        var ap = document.getElementById('fcAmPm'), sec = document.getElementById('fcSec');
+        function pad(n) { return n < 10 ? '0' + n : '' + n; }
         function tick() {
-            var d = new Date();
-            var hours = d.getHours();
-            var ampm = hours >= 12 ? 'PM' : 'AM';
-            var h12 = hours % 12; if (h12 === 0) h12 = 12;
-            clockEl.textContent = pad(h12) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) + ' ' + ampm;
+            var d = new Date(), h = d.getHours(), h12 = h % 12 || 12;
+            var digits = (pad(h12) + pad(d.getMinutes())).split('');
+            cards.forEach(function (c, i) {
+                if (c.textContent !== digits[i]) {
+                    c.textContent = digits[i];
+                    c.classList.remove('flip'); void c.offsetWidth; c.classList.add('flip');
+                }
+            });
+            ap.textContent = h >= 12 ? 'PM' : 'AM';
+            sec.textContent = pad(d.getSeconds());
         }
         tick();
         setInterval(tick, 1000);

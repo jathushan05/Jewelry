@@ -69,12 +69,17 @@ public class PawnService {
         return pawnDAO.findAll(search, status);
     }
 
-    public List<PawnAgreement> searchPawns(String search, String status, String pawnType) throws SQLException {
-        return pawnDAO.findAll(search, status, pawnType);
+    public List<PawnAgreement> searchPawns(String search, String status, String pawnType,
+                                           String fromDate, String toDate) throws SQLException {
+        return pawnDAO.findAll(search, status, pawnType, parseOptionalDate(fromDate), parseOptionalDate(toDate));
     }
 
-    public java.util.Map<String, BigDecimal[]> getTotalsByPawnType() throws SQLException {
-        return pawnDAO.totalsByType();
+    public java.util.Map<String, BigDecimal[]> getTotalsByPawnType(String fromDate, String toDate) throws SQLException {
+        return pawnDAO.totalsByType(parseOptionalDate(fromDate), parseOptionalDate(toDate));
+    }
+
+    private static Date parseOptionalDate(String s) {
+        return ValidationUtil.isBlank(s) ? null : Date.valueOf(ValidationUtil.parseDate(s, "Date"));
     }
 
     /** Validates the mandatory pawn type; returns BANK or SHOP. */

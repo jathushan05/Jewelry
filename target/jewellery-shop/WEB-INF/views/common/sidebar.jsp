@@ -25,15 +25,18 @@
             <span>Customers</span>
         </a>
 
+        <div class="nav-section-label pawn-toggle" id="pawnToggle" role="button" tabindex="0"
+             aria-expanded="true" aria-controls="pawnGroup" title="Minimize / Maximize Pawnbroking">
+            <span>Pawnbroking</span>
+            <i class="bi bi-dash-square" id="pawnToggleIcon"></i>
+        </div>
+        <div id="pawnGroup">
         <a href="${pageContext.request.contextPath}/today-stats"
            class="sidebar-link ${activePath == '/today-stats' ? 'active' : ''}">
             <i class="bi bi-calendar-check"></i>
             <span>Today Stats</span>
         </a>
 
-
-
-        <div class="nav-section-label">Pawnbroking</div>
 
         <a href="${pageContext.request.contextPath}/pawns"
            class="sidebar-link ${activePath == '/pawns' ? 'active' : ''}">
@@ -58,6 +61,7 @@
             <i class="bi bi-box-seam"></i>
             <span>Owned Items</span>
         </a>
+        </div>
 
 
         <c:if test="${currentUser.admin}">
@@ -105,3 +109,31 @@
         </div>
     </div>
 </aside>
+<style>
+    .pawn-toggle { display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; }
+    .pawn-toggle i { font-size: 1rem; }
+    #pawnGroup.collapsed { display: none; }
+</style>
+<script>
+    (function () {
+        var t = document.getElementById('pawnToggle'), g = document.getElementById('pawnGroup'),
+            ic = document.getElementById('pawnToggleIcon');
+        if (!t || !g) return;
+        var hasActive = g.querySelector('.sidebar-link.active') !== null;
+        function apply(min) {
+            g.classList.toggle('collapsed', min);
+            t.setAttribute('aria-expanded', String(!min));
+            ic.className = min ? 'bi bi-plus-square' : 'bi bi-dash-square';
+        }
+        var saved = null;
+        try { saved = localStorage.getItem('pawnGroupMin'); } catch (e) {}
+        apply(saved === '1' && !hasActive);
+        function toggle() {
+            var min = !g.classList.contains('collapsed');
+            apply(min);
+            try { localStorage.setItem('pawnGroupMin', min ? '1' : '0'); } catch (e) {}
+        }
+        t.addEventListener('click', toggle);
+        t.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    })();
+</script>

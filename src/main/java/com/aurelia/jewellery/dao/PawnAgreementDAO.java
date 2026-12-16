@@ -129,30 +129,41 @@ public class PawnAgreementDAO {
     }
 
     public List<PawnAgreement> findAll(String search, String status) throws SQLException {
-        return findAll(search, status, null);
+        return findAll(search, status, null, null, null);
     }
 
     /** Totals per pawn type: [count, total loan amount, outstanding principal of open pawns]. */
     public java.util.Map<String, BigDecimal[]> totalsByType() throws SQLException {
+        return totalsByType(null, null);
+    }
+
+    /** Same as above, limited to pawns whose pawn date lies in [from, to] (either may be null). */
+    public java.util.Map<String, BigDecimal[]> totalsByType(java.sql.Date from, java.sql.Date to) throws SQLException {
         java.util.Map<String, BigDecimal[]> totals = new java.util.LinkedHashMap<>();
         totals.put("BANK", new BigDecimal[] { BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO });
         totals.put("SHOP", new BigDecimal[] { BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO });
         String sql = "SELECT pawn_type, COUNT(*) AS cnt, COALESCE(SUM(loan_amount), 0) AS loans, "
                 + "COALESCE(SUM(CASE WHEN pawn_status NOT IN (" + CLOSED_STATUSES + ") THEN outstanding_principal ELSE 0 END), 0) AS outstanding "
-                + "FROM pawn_agreements GROUP BY pawn_type";
+                + "FROM pawn_agreements WHERE (? IS NULL OR pawn_date >= ?) AND (? IS NULL OR pawn_date <= ?) GROUP BY pawn_type";
         try (Connection conn = DBConnection.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
+                PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setDate(1, from);
+            ps.setDate(2, from);
+            ps.setDate(3, to);
+            ps.setDate(4, to);
+            try (ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 String key = "BANK".equals(rs.getString("pawn_type")) ? "BANK" : "SHOP";
                 totals.put(key, new BigDecimal[] { BigDecimal.valueOf(rs.getInt("cnt")),
                         rs.getBigDecimal("loans"), rs.getBigDecimal("outstanding") });
             }
+            }
         }
         return totals;
     }
 
-    public List<PawnAgreement> findAll(String search, String status, String pawnType) throws SQLException {
+    public List<PawnAgreement> findAll(String search, String status, String pawnType,
+            java.sql.Date from, java.sql.Date to) throws SQLException {
         refreshDueStatuses();
         StringBuilder sql = new StringBuilder(BASE_SELECT).append("WHERE 1=1");
         List<Object> params = new ArrayList<>();
@@ -174,6 +185,14 @@ public class PawnAgreementDAO {
         if (pawnType != null && !pawnType.isBlank()) {
             sql.append(" AND pa.pawn_type = ?");
             params.add(pawnType.trim());
+        }
+        if (from != null) {
+            sql.append(" AND pa.pawn_date >= ?");
+            params.add(from);
+        }
+        if (to != null) {
+            sql.append(" AND pa.pawn_date <= ?");
+            params.add(to);
         }
         sql.append(" ORDER BY pa.id DESC");
 

@@ -19,12 +19,12 @@
 
 <ul class="nav nav-pills mb-3 gap-2">
     <li class="nav-item">
-        <a class="btn ${selectedType == 'SHOP' ? 'btn-gold' : 'btn-outline-gold'}" href="${pageContext.request.contextPath}/pawns?pawnType=SHOP">
+        <a class="btn ${selectedType == 'SHOP' ? 'btn-gold' : 'btn-outline-gold'}" href="${pageContext.request.contextPath}/pawns?pawnType=SHOP&fromDate=${fromDate}&toDate=${toDate}">
             <i class="bi bi-shop me-1"></i>Shop Pawn
         </a>
     </li>
     <li class="nav-item">
-        <a class="btn ${selectedType == 'BANK' ? 'btn-gold' : 'btn-outline-gold'}" href="${pageContext.request.contextPath}/pawns?pawnType=BANK">
+        <a class="btn ${selectedType == 'BANK' ? 'btn-gold' : 'btn-outline-gold'}" href="${pageContext.request.contextPath}/pawns?pawnType=BANK&fromDate=${fromDate}&toDate=${toDate}">
             <i class="bi bi-bank me-1"></i>Bank Pawn
         </a>
     </li>
@@ -36,9 +36,9 @@
             <div class="luxury-card p-3 h-100 ${selectedType == t ? 'border-gold' : ''}">
                 <div class="text-secondary small text-uppercase fw-bold">${t == 'BANK' ? 'Bank Pawn Totals' : 'Shop Pawn Totals'}</div>
                 <div class="row g-2 mt-1">
-                    <div class="col-4"><div class="small text-secondary">Pawns</div><div class="fs-5 fw-bold text-gold"><fmt:formatNumber value="${typeTotals[t][0]}" pattern="#,##0"/></div></div>
-                    <div class="col-4"><div class="small text-secondary">Total Loan</div><div class="fs-5 fw-bold text-gold">${cur}<fmt:formatNumber value="${typeTotals[t][1]}" pattern="#,##0.00"/></div></div>
-                    <div class="col-4"><div class="small text-secondary">Outstanding</div><div class="fs-5 fw-bold text-gold">${cur}<fmt:formatNumber value="${typeTotals[t][2]}" pattern="#,##0.00"/></div></div>
+                    <div class="col-2"><div class="small text-secondary">Pawns</div><div class="fs-5 fw-bold text-nowrap" style="color:#198754;"><fmt:formatNumber value="${typeTotals[t][0]}" pattern="#,##0"/></div></div>
+                    <div class="col-5"><div class="small text-secondary">Total Loan</div><div class="fs-5 fw-bold text-nowrap" style="color:#0d6efd;">${cur}<fmt:formatNumber value="${typeTotals[t][1]}" pattern="#,##0.00"/></div></div>
+                    <div class="col-5"><div class="small text-secondary">Outstanding</div><div class="fs-5 fw-bold text-nowrap" style="color:#dc3545;">${cur}<fmt:formatNumber value="${typeTotals[t][2]}" pattern="#,##0.00"/></div></div>
                 </div>
             </div>
         </div>
@@ -48,12 +48,20 @@
 <div class="luxury-card p-3 mb-4">
     <form method="get" action="${pageContext.request.contextPath}/pawns" class="row g-2 align-items-end">
         <input type="hidden" name="pawnType" value="${selectedType}">
-        <div class="col-12 col-md-5">
+        <div class="col-12 col-md-4">
             <label class="form-label">Search Pawn Ticket / Customer</label>
             <input type="text" class="form-control" name="search" value="<c:out value='${search}'/>"
                    placeholder="Ticket #, Customer Name, NIC, Contact, Gold Code">
         </div>
-        <div class="col-12 col-md-4">
+        <div class="col-6 col-md-2">
+            <label class="form-label">From Date</label>
+            <input type="date" class="form-control" name="fromDate" value="${fromDate}">
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label">To Date</label>
+            <input type="date" class="form-control" name="toDate" value="${toDate}">
+        </div>
+        <div class="col-12 col-md-2">
             <label class="form-label">Pawn Status</label>
             <select class="form-select" name="status">
                 <option value="">All Statuses</option>
@@ -62,7 +70,7 @@
                 </c:forEach>
             </select>
         </div>
-        <div class="col-12 col-md-3 d-flex gap-2">
+        <div class="col-12 col-md-2 d-flex gap-2">
             <button type="submit" class="btn btn-gold flex-fill"><i class="bi bi-search me-1"></i>Filter</button>
             <a href="${pageContext.request.contextPath}/pawns?pawnType=${selectedType}" class="btn btn-outline-gold">Reset</a>
         </div>

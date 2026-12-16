@@ -66,10 +66,14 @@ public class PawnServlet extends HttpServlet {
                 default -> {
                     String search = req.getParameter("search");
                     String status = req.getParameter("status");
+                    String from = req.getParameter("fromDate");
+                    String to = req.getParameter("toDate");
                     String pawnType = "BANK".equalsIgnoreCase(req.getParameter("pawnType")) ? "BANK" : "SHOP";
-                    req.setAttribute("pawns", pawnService.searchPawns(search, status, pawnType));
+                    req.setAttribute("pawns", pawnService.searchPawns(search, status, pawnType, from, to));
+                    req.setAttribute("fromDate", from);
+                    req.setAttribute("toDate", to);
                     req.setAttribute("selectedType", pawnType);
-                    req.setAttribute("typeTotals", pawnService.getTotalsByPawnType());
+                    req.setAttribute("typeTotals", pawnService.getTotalsByPawnType(from, to));
                     req.setAttribute("search", search);
                     req.setAttribute("selectedStatus", status);
                     req.getRequestDispatcher("/WEB-INF/views/pawns/list.jsp").forward(req, resp);

@@ -17,6 +17,19 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </head>
 <body>
+<style>
+    .flip-clock { display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 8px;
+        background: #efe9cf; border: 1px solid #d8cfa6; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+    .flip-clock .fc-card { position: relative; width: 22px; height: 32px; line-height: 32px; text-align: center;
+        background: #4a2c4f; color: #f5a800; font: 600 22px Georgia, 'Times New Roman', serif; border-radius: 4px; overflow: hidden; }
+    .flip-clock .fc-card::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0,0,0,.55); }
+    .flip-clock .fc-card.flip { animation: fcFlip .45s ease-in-out; }
+    @keyframes fcFlip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+    .flip-clock .fc-sep { width: 3px; height: 14px; background: #8b7a9a; border-radius: 1px; margin: 0 1px; }
+    .flip-clock .fc-side { display: flex; flex-direction: column; align-items: center; margin-left: 4px; font-size: 9px; line-height: 1.2; color: #4a2c4f; }
+    .flip-clock .fc-side b { font-weight: 700; }
+    .flip-clock .fc-side i { font-style: normal; color: #d9531e; }
+</style>
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 <div class="app-shell">
     <jsp:include page="/WEB-INF/views/common/sidebar.jsp" />
@@ -31,9 +44,11 @@
                 </div>
             </div>
             <div class="d-flex align-items-center gap-3">
-                <div class="d-flex align-items-center gap-1 small px-3 py-1 rounded-pill fw-semibold text-gold"
-                     id="liveClock" style="background: #faf4e1; border: 1px solid #e6d298;">
-                    <i class="bi bi-clock me-1"></i><span id="liveClockText">--:--:--</span>
+                <div class="flip-clock" id="flipClock" title="Current time">
+                    <span class="fc-card" data-d="0">0</span><span class="fc-card" data-d="1">0</span>
+                    <span class="fc-sep"></span>
+                    <span class="fc-card" data-d="2">0</span><span class="fc-card" data-d="3">0</span>
+                    <span class="fc-side"><b id="fcAmPm">AM</b><i id="fcSec">00</i></span>
                 </div>
                 <c:if test="${not empty shopSettings}">
                     <div class="d-none d-xl-flex align-items-center gap-2 small px-3 py-1 rounded-pill"
