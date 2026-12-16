@@ -28,6 +28,12 @@
 
 
         <div class="nav-section-label">Pawnbroking</div>
+        <a href="${pageContext.request.contextPath}/today-stats"
+           class="sidebar-link ${activePath == '/today-stats' ? 'active' : ''}">
+            <i class="bi bi-calendar-check"></i>
+            <span>Today Stats</span>
+        </a>
+
         <a href="${pageContext.request.contextPath}/pawns"
            class="sidebar-link ${activePath == '/pawns' ? 'active' : ''}">
             <i class="bi bi-file-earmark-text"></i>

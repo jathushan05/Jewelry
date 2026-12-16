@@ -91,7 +91,7 @@
                                     <label class="form-label">Price / 8g *</label>
                                     <input type="number" step="0.01" min="0.01" class="form-control calc-pawn-gold"
                                            name="pricePerGram" id="pricePerGram"
-                                           value="${not empty param.pricePerGram ? param.pricePerGram : shopSettings.rate22k}" required>
+                                           value="${not empty param.pricePerGram ? param.pricePerGram : shopSettings.pawnRate22k}" required>
                                 </div>
 
                                 <div class="col-md-8">
@@ -122,12 +122,6 @@
                         <label class="form-label">Pawn Date *</label>
                         <input type="date" class="form-control" name="pawnDate" id="pawnDate"
                                value="${isEdit ? pawn.pawnDate : (not empty param.pawnDate ? param.pawnDate : today)}" required onchange="calcDueDate()">
-                    </div>
-
-                    <div class="col-md-3">
-                        <label class="form-label">Pawn Time *</label>
-                        <input type="time" step="1" class="form-control" name="pawnTime" id="pawnTime"
-                               value="${not empty param.pawnTime ? param.pawnTime : ''}" required>
                     </div>
 
                     <div class="col-md-3">
@@ -198,9 +192,9 @@
     ];
     const preselectedCustomerId = '${preselectedCustomerId}';
     const shopRates = {
-        '24K': ${not empty shopSettings.rate24k ? shopSettings.rate24k : 29500},
-        '22K': ${not empty shopSettings.rate22k ? shopSettings.rate22k : 27100},
-        '18K': ${not empty shopSettings.rate18k ? shopSettings.rate18k : 22200}
+        '24K': ${not empty shopSettings.pawnRate24k ? shopSettings.pawnRate24k : 29500},
+        '22K': ${not empty shopSettings.pawnRate22k ? shopSettings.pawnRate22k : 27100},
+        '18K': ${not empty shopSettings.pawnRate18k ? shopSettings.pawnRate18k : 22200}
     };
     const curPrefix = '${cur}';
 
@@ -307,16 +301,6 @@
     }
     recalcGoldVal();
     calcDueDate();
-
-    // Auto-fill current time into the Pawn Time field when creating a new pawn
-    (function setDefaultPawnTime() {
-        var timeInput = document.getElementById('pawnTime');
-        if (timeInput && !timeInput.value) {
-            var now = new Date();
-            function pad(n) { return n < 10 ? '0' + n : n; }
-            timeInput.value = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
-        }
-    })();
 </script>
 
 <jsp:include page="/WEB-INF/views/common/footer.jsp" />

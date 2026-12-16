@@ -503,4 +503,53 @@ public class PawnAgreementDAO {
             }
         }
     }
+
+    // ---------------- Today stats ----------------
+
+    public List<PawnAgreement> findByPawnDateToday() throws SQLException {
+        return queryList(BASE_SELECT + "WHERE pa.pawn_date = CURDATE() ORDER BY pa.id DESC");
+    }
+
+    /** All open pledges whose due date has passed (still unredeemed). */
+    public List<PawnAgreement> findOpenOverdue() throws SQLException {
+        refreshDueStatuses();
+        return queryList(BASE_SELECT + "WHERE pa.due_date < CURDATE() AND pa.outstanding_principal > 0 "
+                + "AND pa.pawn_status NOT IN (" + CLOSED_STATUSES + ") ORDER BY pa.due_date DESC");
+    }
+
+    public int countRepaymentsToday() throws SQLException {
+        return countSql("SELECT COUNT(*) FROM pawn_repayments WHERE payment_date = CURDATE()");
+    }
+
+    public int countRedemptionsToday() throws SQLException {
+        return countSql("SELECT COUNT(*) FROM pawn_redemptions WHERE redemption_date = CURDATE()");
+    }
+
+    /** Distinct pawns touched today: created, repaid or redeemed. */
+    public int countPawnsHandledToday() throws SQLException {
+        return countSql("SELECT COUNT(*) FROM ("
+                + "SELECT id AS pid FROM pawn_agreements WHERE pawn_date = CURDATE() "
+                + "UNION SELECT pawn_id FROM pawn_repayments WHERE payment_date = CURDATE() "
+                + "UNION SELECT pawn_id FROM pawn_redemptions WHERE redemption_date = CURDATE()) t");
+    }
+
+    private int countSql(String sql) throws SQLException {
+        try (Connection conn = DBConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
+            return rs.next() ? rs.getInt(1) : 0;
+        }
+    }
+
+    private List<PawnAgreement> queryList(String sql) throws SQLException {
+        List<PawnAgreement> list = new ArrayList<>();
+        try (Connection conn = DBConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                list.add(mapRow(rs));
+            }
+        }
+        return list;
+    }
 }

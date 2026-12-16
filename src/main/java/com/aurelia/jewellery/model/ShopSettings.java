@@ -14,7 +14,19 @@ public class ShopSettings {
     private BigDecimal rate24k;
     private BigDecimal rate22k;
     private BigDecimal rate18k;
+    private BigDecimal pawnRate24k;
+    private BigDecimal pawnRate22k;
+    private BigDecimal pawnRate18k;
     private Timestamp updatedAt;
+
+    public BigDecimal getPawnRate24k() { return pawnRate24k; }
+    public void setPawnRate24k(BigDecimal v) { this.pawnRate24k = v; }
+
+    public BigDecimal getPawnRate22k() { return pawnRate22k; }
+    public void setPawnRate22k(BigDecimal v) { this.pawnRate22k = v; }
+
+    public BigDecimal getPawnRate18k() { return pawnRate18k; }
+    public void setPawnRate18k(BigDecimal v) { this.pawnRate18k = v; }
 
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }

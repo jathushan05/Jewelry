@@ -18,7 +18,7 @@ import java.util.Set;
 /**
  * Enforces role-based authorization across Admin-only modules and write actions.
  */
-@WebFilter(urlPatterns = {"/gold", "/areas", "/staff", "/reports", "/customers", "/payment-plans", "/settings", "/interest-config", "/overdue-pawns", "/pawns"})
+@WebFilter(urlPatterns = {"/gold", "/areas", "/staff", "/reports", "/customers", "/payment-plans", "/settings", "/interest-config", "/overdue-pawns", "/pawns", "/today-stats"})
 public class RoleFilter implements Filter {
 
     private static final Set<String> ADMIN_ONLY_MODULES = Set.of("/gold", "/areas", "/staff", "/reports", "/interest-config");

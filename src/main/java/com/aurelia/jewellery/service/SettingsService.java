@@ -17,7 +17,8 @@ public class SettingsService {
 
     public void updateSettings(String shopName, String tagline, String address, String phone,
                                String email, String currencySymbol,
-                               BigDecimal rate24k, BigDecimal rate22k, BigDecimal rate18k) throws SQLException {
+                               BigDecimal rate24k, BigDecimal rate22k, BigDecimal rate18k,
+                               BigDecimal pawnRate24k, BigDecimal pawnRate22k, BigDecimal pawnRate18k) throws SQLException {
         ShopSettings s = new ShopSettings();
         s.setShopName(ValidationUtil.requireNonBlank(shopName, "Shop Name"));
         s.setShopTagline(ValidationUtil.trimOrEmpty(tagline));
@@ -31,6 +32,9 @@ public class SettingsService {
         s.setRate24k(rate24k);
         s.setRate22k(rate22k);
         s.setRate18k(rate18k);
+        s.setPawnRate24k(pawnRate24k);
+        s.setPawnRate22k(pawnRate22k);
+        s.setPawnRate18k(pawnRate18k);
         settingsDAO.updateSettings(s);
     }
 }

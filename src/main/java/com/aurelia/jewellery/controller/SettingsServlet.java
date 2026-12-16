@@ -49,6 +49,9 @@ public class SettingsServlet extends HttpServlet {
                 BigDecimal rate24k = ValidationUtil.parsePositiveDecimal(req.getParameter("rate24k"), "24K Gold Rate");
                 BigDecimal rate22k = ValidationUtil.parsePositiveDecimal(req.getParameter("rate22k"), "22K Gold Rate");
                 BigDecimal rate18k = ValidationUtil.parsePositiveDecimal(req.getParameter("rate18k"), "18K Gold Rate");
+                BigDecimal pawn24k = ValidationUtil.parsePositiveDecimal(req.getParameter("pawnRate24k"), "Pawn 24K Gold Rate");
+                BigDecimal pawn22k = ValidationUtil.parsePositiveDecimal(req.getParameter("pawnRate22k"), "Pawn 22K Gold Rate");
+                BigDecimal pawn18k = ValidationUtil.parsePositiveDecimal(req.getParameter("pawnRate18k"), "Pawn 18K Gold Rate");
 
                 settingsService.updateSettings(
                         req.getParameter("shopName"),
@@ -57,7 +60,8 @@ public class SettingsServlet extends HttpServlet {
                         req.getParameter("shopPhone"),
                         req.getParameter("shopEmail"),
                         req.getParameter("currencySymbol"),
-                        rate24k, rate22k, rate18k
+                        rate24k, rate22k, rate18k,
+                        pawn24k, pawn22k, pawn18k
                 );
                 FlashUtil.setSuccess(req, "Shop settings and daily gold rates updated.");
             }

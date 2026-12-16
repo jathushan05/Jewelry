@@ -28,6 +28,12 @@ public class ShopSettingsDAO {
                 s.setRate24k(rs.getBigDecimal("rate_24k"));
                 s.setRate22k(rs.getBigDecimal("rate_22k"));
                 s.setRate18k(rs.getBigDecimal("rate_18k"));
+                BigDecimal p24 = rs.getBigDecimal("pawn_rate_24k");
+                BigDecimal p22 = rs.getBigDecimal("pawn_rate_22k");
+                BigDecimal p18 = rs.getBigDecimal("pawn_rate_18k");
+                s.setPawnRate24k(p24 != null ? p24 : s.getRate24k());
+                s.setPawnRate22k(p22 != null ? p22 : s.getRate22k());
+                s.setPawnRate18k(p18 != null ? p18 : s.getRate18k());
                 s.setUpdatedAt(rs.getTimestamp("updated_at"));
                 return s;
             }
@@ -40,12 +46,15 @@ public class ShopSettingsDAO {
         fallback.setRate24k(new BigDecimal("29500.00"));
         fallback.setRate22k(new BigDecimal("27100.00"));
         fallback.setRate18k(new BigDecimal("22200.00"));
+        fallback.setPawnRate24k(fallback.getRate24k());
+        fallback.setPawnRate22k(fallback.getRate22k());
+        fallback.setPawnRate18k(fallback.getRate18k());
         return fallback;
     }
 
     public void updateSettings(ShopSettings s) throws SQLException {
         String sql = "UPDATE shop_settings SET shop_name = ?, shop_tagline = ?, shop_address = ?, shop_phone = ?, "
-                + "shop_email = ?, currency_symbol = ?, rate_24k = ?, rate_22k = ?, rate_18k = ? WHERE id = 1";
+                + "shop_email = ?, currency_symbol = ?, rate_24k = ?, rate_22k = ?, rate_18k = ?, pawn_rate_24k = ?, pawn_rate_22k = ?, pawn_rate_18k = ? WHERE id = 1";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, s.getShopName());
@@ -57,6 +66,9 @@ public class ShopSettingsDAO {
             ps.setBigDecimal(7, s.getRate24k());
             ps.setBigDecimal(8, s.getRate22k());
             ps.setBigDecimal(9, s.getRate18k());
+            ps.setBigDecimal(10, s.getPawnRate24k());
+            ps.setBigDecimal(11, s.getPawnRate22k());
+            ps.setBigDecimal(12, s.getPawnRate18k());
             ps.executeUpdate();
         }
     }

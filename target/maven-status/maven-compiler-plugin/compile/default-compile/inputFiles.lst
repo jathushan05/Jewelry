@@ -15,6 +15,7 @@
 /Users/jathurshan/Downloads/jewllery/src/main/java/com/aurelia/jewellery/controller/ReportServlet.java
 /Users/jathurshan/Downloads/jewllery/src/main/java/com/aurelia/jewellery/controller/SettingsServlet.java
 /Users/jathurshan/Downloads/jewllery/src/main/java/com/aurelia/jewellery/controller/StaffServlet.java
+/Users/jathurshan/Downloads/jewllery/src/main/java/com/aurelia/jewellery/controller/TodayStatsServlet.java
 /Users/jathurshan/Downloads/jewllery/src/main/java/com/aurelia/jewellery/controller/TransactionServlet.java
 /Users/jathurshan/Downloads/jewllery/src/main/java/com/aurelia/jewellery/dao/AreaDAO.java
 /Users/jathurshan/Downloads/jewllery/src/main/java/com/aurelia/jewellery/dao/CustomerDAO.java

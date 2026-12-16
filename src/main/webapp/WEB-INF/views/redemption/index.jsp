@@ -60,7 +60,7 @@
                     <div class="mb-2"><strong>Customer:</strong> <c:out value="${pawn.customerName}" /> (${pawn.customerNic})</div>
                     <div class="mb-2"><strong>Phone:</strong> ${pawn.customerContact}</div>
                     <div class="mb-2"><strong>Gold Item:</strong> ${pawn.goldCode} — ${pawn.goldType} ${pawn.goldModel} (${pawn.goldWeight}g)</div>
-                    <div class="mb-2"><strong>Pawn Date:</strong> ${pawn.pawnDate} <fmt:formatDate value="${pawn.createdAt}" pattern="hh:mm a" timeZone="Asia/Colombo"/> | <strong>Due Date:</strong> ${pawn.dueDate}</div>
+                    <div class="mb-2"><strong>Pawn Date:</strong> ${pawn.pawnDate} | <strong>Due Date:</strong> ${pawn.dueDate}</div>
                     <div class="mb-2"><strong>Agreement Terms:</strong> ${pawn.interestRate}% (${pawn.interestRateType}) • ${pawn.interestMethod} • ${pawn.dayCountConvention}</div>
                     <c:if test="${not empty repayments}">
                         <div class="mt-3 pt-2 border-top" style="border-color: var(--border-subtle) !important;">
@@ -190,7 +190,7 @@
                         </td>
                         <td class="text-end"><fmt:formatNumber value="${h.goldWeight}" pattern="#,##0.000"/> g</td>
                         <td class="small text-secondary">${h.pawnDate}</td>
-                        <td class="small fw-semibold">${h.redemptionDate}<div class="text-secondary fw-normal"><fmt:formatDate value="${h.createdAt}" pattern="hh:mm a" timeZone="Asia/Colombo"/></div></td>
+                        <td class="small fw-semibold">${h.redemptionDate}</td>
                         <td class="text-end">${cur}<fmt:formatNumber value="${h.finalInterestPaid}" pattern="#,##0.00"/></td>
                         <td class="text-end fw-bold text-gold">${cur}<fmt:formatNumber value="${h.totalSettlement}" pattern="#,##0.00"/></td>
                         <td><span class="badge badge-completed">HAND OVER</span></td>

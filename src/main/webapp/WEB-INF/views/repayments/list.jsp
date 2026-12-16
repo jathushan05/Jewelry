@@ -59,7 +59,7 @@
                         <td class="fw-semibold text-gold">${r.receiptNumber}</td>
                         <td><span class="badge badge-gold">${r.pawnTicketNumber}</span></td>
                         <td><c:out value="${r.customerName}" /></td>
-                        <td>${r.paymentDate}<div class="small text-secondary"><fmt:formatDate value="${r.createdAt}" pattern="hh:mm a" timeZone="Asia/Colombo"/></div></td>
+                        <td>${r.paymentDate}</td>
                         <td><span class="badge badge-active">${r.paymentType}</span></td>
                         <td class="text-end">${cur}<fmt:formatNumber value="${r.principalPaid}" pattern="#,##0.00"/></td>
                         <td class="text-end">${cur}<fmt:formatNumber value="${r.interestPaid + r.lateCharges}" pattern="#,##0.00"/></td>

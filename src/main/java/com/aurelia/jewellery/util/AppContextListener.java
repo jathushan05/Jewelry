@@ -29,6 +29,13 @@ public class AppContextListener implements ServletContextListener {
             dropColumnIfExists(conn, "gold_details", "making_charges");
             dropColumnIfExists(conn, "gold_details", "other_charges");
 
+            ensureColumn(conn, "shop_settings", "pawn_rate_24k",
+                    "ALTER TABLE shop_settings ADD COLUMN pawn_rate_24k DECIMAL(12, 2) NULL AFTER rate_18k");
+            ensureColumn(conn, "shop_settings", "pawn_rate_22k",
+                    "ALTER TABLE shop_settings ADD COLUMN pawn_rate_22k DECIMAL(12, 2) NULL AFTER pawn_rate_24k");
+            ensureColumn(conn, "shop_settings", "pawn_rate_18k",
+                    "ALTER TABLE shop_settings ADD COLUMN pawn_rate_18k DECIMAL(12, 2) NULL AFTER pawn_rate_22k");
+
             ensureColumn(conn, "payment_plans", "principal_amount",
                     "ALTER TABLE payment_plans ADD COLUMN principal_amount DECIMAL(14, 2) NOT NULL DEFAULT 0.00 AFTER end_date");
             ensureColumn(conn, "payment_plans", "interest_amount",
