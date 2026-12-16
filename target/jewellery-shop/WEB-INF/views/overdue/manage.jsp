@@ -123,7 +123,7 @@
         <table class="table table-luxury">
             <thead>
                 <tr>
-                    <th>Date / Time</th>
+                    <th>Date</th>
                     <th>From → To</th>
                     <th>Notice</th>
                     <th>Legal Review</th>
@@ -136,7 +136,7 @@
                 <c:forEach var="a" items="${legalHistory}">
                     <c:if test="${a.newStatus != 'REDEEMED'}">
                     <tr>
-                        <td class="small text-secondary">${a.createdAt}</td>
+                        <td class="small text-secondary"><fmt:formatDate value="${a.createdAt}" pattern="yyyy-MM-dd"/></td>
                         <td class="small">${a.previousStatus} → <strong>${a.newStatus}</strong></td>
                         <td class="small">${a.noticeType} ${a.noticeReference} (${a.noticeDeliveryStatus})</td>
                         <td class="small">${a.legalReviewStatus}</td>

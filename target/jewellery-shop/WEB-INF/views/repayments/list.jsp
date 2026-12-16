@@ -50,7 +50,7 @@
                     <th class="text-end">Interest + Late</th>
                     <th class="text-end">Total Paid</th>
                     <th>Method</th>
-                    <th class="text-end">Receipt</th>
+                    <th class="text-end">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -65,10 +65,19 @@
                         <td class="text-end">${cur}<fmt:formatNumber value="${r.interestPaid + r.lateCharges}" pattern="#,##0.00"/></td>
                         <td class="text-end fw-bold text-gold">${cur}<fmt:formatNumber value="${r.totalAmountPaid}" pattern="#,##0.00"/></td>
                         <td>${r.paymentMethod}</td>
-                        <td class="text-end">
-                            <a href="${pageContext.request.contextPath}/repayments?action=receipt&id=${r.id}" class="btn btn-outline-gold btn-sm">
+                        <td class="text-end text-nowrap">
+                            <a href="${pageContext.request.contextPath}/repayments?action=receipt&id=${r.id}" class="btn btn-outline-gold btn-sm" title="Print receipt">
                                 <i class="bi bi-printer"></i>
                             </a>
+                            <c:if test="${r.paymentType == 'FULL'}">
+                                <button type="button" class="btn btn-outline-danger btn-sm"
+                                        data-delete-url="${pageContext.request.contextPath}/repayments"
+                                        data-delete-id="${r.id}"
+                                        data-delete-name="gold redemption for ${r.receiptNumber} (repayment receipt will be kept)"
+                                        title="Delete gold redemption only">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </c:if>
                         </td>
                     </tr>
                 </c:forEach>

@@ -3,7 +3,7 @@
 <aside class="sidebar no-print">
     <div class="sidebar-brand">
         <div class="brand-emblem">
-            <img src="${pageContext.request.contextPath}/assets/images/shop-logo.jpg" alt="Logo">
+            <img src="${pageContext.request.contextPath}/assets/images/shop-logo.jpeg" alt="Logo">
         </div>
         <div>
             <div class="brand-title font-luxury">ABIR JEWELS</div>
@@ -25,9 +25,16 @@
             <span>Customers</span>
         </a>
 
+        <a href="${pageContext.request.contextPath}/today-stats"
+           class="sidebar-link ${activePath == '/today-stats' ? 'active' : ''}">
+            <i class="bi bi-calendar-check"></i>
+            <span>Today Stats</span>
+        </a>
+
 
 
         <div class="nav-section-label">Pawnbroking</div>
+
         <a href="${pageContext.request.contextPath}/pawns"
            class="sidebar-link ${activePath == '/pawns' ? 'active' : ''}">
             <i class="bi bi-file-earmark-text"></i>
@@ -43,7 +50,13 @@
         <a href="${pageContext.request.contextPath}/overdue-pawns"
            class="sidebar-link ${activePath == '/overdue-pawns' ? 'active' : ''}">
             <i class="bi bi-exclamation-octagon"></i>
-            <span>Overdue &amp; Legal</span>
+            <span>Overdue</span>
+        </a>
+
+        <a href="${pageContext.request.contextPath}/owned-items"
+           class="sidebar-link ${activePath == '/owned-items' ? 'active' : ''}">
+            <i class="bi bi-box-seam"></i>
+            <span>Owned Items</span>
         </a>
 
 

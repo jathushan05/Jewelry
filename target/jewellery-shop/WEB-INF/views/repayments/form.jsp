@@ -128,6 +128,14 @@
                     <span class="small text-end" id="psRate">—</span>
                 </div>
                 <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: var(--border-subtle) !important;">
+                    <span class="text-secondary small">Original Gold Price</span>
+                    <span class="fw-semibold" id="psGoldPrice">—</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: var(--border-subtle) !important;">
+                    <span class="text-secondary small">Original Principal</span>
+                    <span class="fw-semibold" id="psLoan">—</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: var(--border-subtle) !important;">
                     <span class="text-secondary small">Outstanding Principal</span>
                     <span class="fw-semibold" id="psPrincipal">—</span>
                 </div>
@@ -157,14 +165,31 @@
         return curPrefix + Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
+    function toIsoDate(v) {
+        if (!v) return '';
+        if (typeof v === 'string') {
+            const m = v.match(/^(\d{4}-\d{2}-\d{2})/);
+            if (m) return m[1];
+            const parsed = new Date(v);
+            if (!isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10);
+            return '';
+        }
+        if (typeof v === 'number') {
+            const parsed = new Date(v);
+            if (!isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10);
+        }
+        return '';
+    }
+
     function recalcTieredInterest() {
         if (!activePawn) return;
         const payDateStr = document.getElementById('repayPaymentDate').value;
-        if (!payDateStr || !activePawn.pawnDate) return;
+        const pawnDateStr = toIsoDate(activePawn.pawnDateIso || activePawn.pawnDate);
+        if (!payDateStr || !pawnDateStr) return;
 
-        const pawnDate = new Date(activePawn.pawnDate + 'T00:00:00');
+        const pawnDate = new Date(pawnDateStr + 'T00:00:00');
         const evalDate = new Date(payDateStr + 'T00:00:00');
-        const principal = Number(activePawn.outstandingPrincipal || 0);
+        const principal = Number(activePawn.outstandingPrincipal || activePawn.loanAmount || 0);
         const alreadyPaidInt = Number(activePawn.interestPaid || 0);
 
         if (evalDate <= pawnDate) {
@@ -221,7 +246,9 @@
         document.getElementById('pawnSumEmpty').classList.add('d-none');
         document.getElementById('pawnSumBox').classList.remove('d-none');
         document.getElementById('psCustomer').textContent = activePawn.customerName;
-        document.getElementById('psPrincipal').textContent = fmt(activePawn.outstandingPrincipal);
+        document.getElementById('psGoldPrice').textContent = fmt(activePawn.totalGoldPrice);
+        document.getElementById('psLoan').textContent = fmt(activePawn.loanAmount);
+        document.getElementById('psPrincipal').textContent = fmt(activePawn.outstandingPrincipal || activePawn.loanAmount);
         document.getElementById('psLate').textContent = fmt(activePawn.lateChargesDue);
         recalcTieredInterest();
     }
@@ -234,7 +261,7 @@
         const lIn = document.getElementById('lateCharges');
 
         if (type === 'FULL') {
-            pIn.value = Number(activePawn.outstandingPrincipal || 0).toFixed(2);
+            pIn.value = Number(activePawn.outstandingPrincipal || activePawn.loanAmount || 0).toFixed(2);
             iIn.value = Number(activePawn.outstandingInterest || 0).toFixed(2);
             lIn.value = Number(activePawn.lateChargesDue || 0).toFixed(2);
         } else if (type === 'INTEREST_ONLY' || type === 'RENEWAL') {
@@ -242,7 +269,7 @@
             iIn.value = Number(activePawn.outstandingInterest || 0).toFixed(2);
             lIn.value = Number(activePawn.lateChargesDue || 0).toFixed(2);
         } else if (type === 'PRINCIPAL_ONLY') {
-            pIn.value = Number(activePawn.outstandingPrincipal || 0).toFixed(2);
+            pIn.value = Number(activePawn.outstandingPrincipal || activePawn.loanAmount || 0).toFixed(2);
             iIn.value = '0.00';
             lIn.value = '0.00';
         }

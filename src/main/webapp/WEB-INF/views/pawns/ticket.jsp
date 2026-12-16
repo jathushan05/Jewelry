@@ -8,7 +8,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4 no-print">
     <div>
         <h4 class="font-luxury text-gold mb-1">Official Pawn Ticket</h4>
-        <p class="text-secondary small mb-0">Ticket #${pawn.pawnTicketNumber}</p>
+        <p class="text-secondary small mb-0">Ticket #${pawn.pawnTicketNumber} • ${pawn.pawnTypeLabel}</p>
     </div>
     <div class="d-flex gap-2">
         <button type="button" class="btn btn-gold" onclick="window.print()">

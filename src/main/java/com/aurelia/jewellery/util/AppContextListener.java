@@ -44,6 +44,9 @@ public class AppContextListener implements ServletContextListener {
                 st.executeUpdate("UPDATE payment_plans SET principal_amount = total_payable_amount WHERE principal_amount = 0.00");
             }
             ensurePawnbrokingTables(conn);
+            // BANK = pawned at a bank by the shop; SHOP = pawned at our shop by customers. Existing rows default to SHOP.
+            ensureColumn(conn, "pawn_agreements", "pawn_type",
+                    "ALTER TABLE pawn_agreements ADD COLUMN pawn_type VARCHAR(10) NOT NULL DEFAULT 'SHOP' AFTER pawn_ticket_number");
             try (Statement st = conn.createStatement()) {
                 st.executeUpdate("ALTER TABLE pawn_agreements MODIFY pawn_status ENUM('ACTIVE', 'PARTIALLY_PAID', 'DUE_SOON', 'OVERDUE', 'NOTICE_SENT', 'AUCTION_ELIGIBLE', 'AUCTION_PENDING', 'REDEEMED', 'CLOSED_AFTER_SETTLEMENT', 'AUCTIONED', 'SHOP_OWNED') NOT NULL DEFAULT 'ACTIVE'");
                 st.executeUpdate("ALTER TABLE gold_custody MODIFY packet_status ENUM('IN_CUSTODY', 'RELEASED', 'AUCTION_DISPOSED', 'SHOP_OWNED') NOT NULL DEFAULT 'IN_CUSTODY'");
@@ -82,6 +85,7 @@ public class AppContextListener implements ServletContextListener {
                 CREATE TABLE IF NOT EXISTS pawn_agreements (
                     id INT AUTO_INCREMENT PRIMARY KEY,
                     pawn_ticket_number VARCHAR(30) NOT NULL UNIQUE,
+                    pawn_type VARCHAR(10) NOT NULL DEFAULT 'SHOP',
                     customer_id INT NOT NULL,
                     gold_id INT NOT NULL,
                     pawn_date DATE NOT NULL,

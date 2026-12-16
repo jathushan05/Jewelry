@@ -8,7 +8,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4 no-print">
     <div>
         <h4 class="font-luxury text-gold mb-1">Official Pawn Ticket</h4>
-        <p class="text-secondary small mb-0">Ticket #${pawn.pawnTicketNumber}</p>
+        <p class="text-secondary small mb-0">Ticket #${pawn.pawnTicketNumber} • ${pawn.pawnTypeLabel}</p>
     </div>
     <div class="d-flex gap-2">
         <button type="button" class="btn btn-gold" onclick="window.print()">
@@ -66,6 +66,36 @@
         <div class="fw-bold text-dark mb-1">Agreed Terms &amp; Conditions:</div>
         <p class="text-secondary mb-0"><c:out value="${pawn.agreedTerms}" /></p>
     </div>
+
+    <c:if test="${not empty repayments}">
+        <div class="mb-4">
+            <h6 class="text-gold text-uppercase small fw-bold mb-3">Repayment History</h6>
+            <div class="table-responsive">
+                <table class="table table-sm table-luxury mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Receipt</th>
+                            <th class="text-end">Principal (Original)</th>
+                            <th class="text-end">Interest to Pay Date</th>
+                            <th class="text-end">Redeemed / Paid</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <c:forEach var="r" items="${repayments}">
+                            <tr>
+                                <td>${r.paymentDate}</td>
+                                <td class="small">${r.receiptNumber}</td>
+                                <td class="text-end">${cur}<fmt:formatNumber value="${pawn.loanAmount}" pattern="#,##0.00"/></td>
+                                <td class="text-end">${cur}<fmt:formatNumber value="${r.interestPaid + r.lateCharges}" pattern="#,##0.00"/></td>
+                                <td class="text-end fw-semibold text-gold">${cur}<fmt:formatNumber value="${r.totalAmountPaid}" pattern="#,##0.00"/></td>
+                            </tr>
+                        </c:forEach>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </c:if>
 
     <div class="d-flex justify-content-between pt-3 border-top small text-secondary" style="border-color: var(--border-subtle) !important;">
         <div>Created By: <strong class="text-dark"><c:out value="${not empty pawn.createdByName ? pawn.createdByName : 'Staff'}" /></strong></div>

@@ -1,35 +1,35 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
-<c:set var="pageTitle" value="Overdue &amp; Legal Pawn Management" scope="request" />
+<c:set var="pageTitle" value="Overdue Pawns" scope="request" />
 <jsp:include page="/WEB-INF/views/common/header.jsp" />
 <c:set var="cur" value="${not empty shopSettings.currencySymbol ? shopSettings.currencySymbol : 'LKR '}" />
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-        <h4 class="font-luxury text-gold mb-1">Overdue &amp; Expired Pawn Management</h4>
-        <p class="text-secondary small mb-0">Ownership never transfers automatically. All overdue pledges require formal notice, legal review, and Admin approval.</p>
+        <h4 class="font-luxury text-gold mb-1">Overdue Pawn Management</h4>
+        <p class="text-secondary small mb-0">Finalize an overdue pledge to transfer the gold to shop-owned stock.</p>
     </div>
+    <a href="${pageContext.request.contextPath}/owned-items" class="btn btn-outline-gold">
+        <i class="bi bi-box-seam me-1"></i>Owned Items
+    </a>
 </div>
+
+<ul class="nav nav-pills mb-3 gap-2">
+    <li class="nav-item"><a class="btn ${selectedType == 'SHOP' ? 'btn-gold' : 'btn-outline-gold'}" href="${pageContext.request.contextPath}/overdue-pawns?pawnType=SHOP"><i class="bi bi-shop me-1"></i>Shop Pawn</a></li>
+    <li class="nav-item"><a class="btn ${selectedType == 'BANK' ? 'btn-gold' : 'btn-outline-gold'}" href="${pageContext.request.contextPath}/overdue-pawns?pawnType=BANK"><i class="bi bi-bank me-1"></i>Bank Pawn</a></li>
+</ul>
 
 <div class="luxury-card p-3 mb-4">
     <form method="get" action="${pageContext.request.contextPath}/overdue-pawns" class="row g-2 align-items-end">
-        <div class="col-md-5">
+        <input type="hidden" name="pawnType" value="${selectedType}">
+        <div class="col-md-8">
             <label class="form-label">Search Ticket / Customer / NIC</label>
             <input type="text" class="form-control" name="search" value="<c:out value='${search}'/>" placeholder="Ticket #, Customer Name, NIC, Phone">
         </div>
-        <div class="col-md-4">
-            <label class="form-label">Legal Status</label>
-            <select class="form-select" name="status">
-                <option value="">All Overdue / Legal Statuses</option>
-                <c:forEach var="st" items="${['OVERDUE','NOTICE_SENT','AUCTION_ELIGIBLE','AUCTION_PENDING']}">
-                    <option value="${st}" ${selectedStatus == st ? 'selected' : ''}>${st}</option>
-                </c:forEach>
-            </select>
-        </div>
-        <div class="col-md-3 d-flex gap-2">
+        <div class="col-md-4 d-flex gap-2">
             <button type="submit" class="btn btn-gold flex-fill"><i class="bi bi-search me-1"></i>Filter</button>
-            <a href="${pageContext.request.contextPath}/overdue-pawns" class="btn btn-outline-gold">Reset</a>
+            <a href="${pageContext.request.contextPath}/overdue-pawns?pawnType=${selectedType}" class="btn btn-outline-gold">Reset</a>
         </div>
     </form>
 </div>
@@ -46,7 +46,7 @@
                     <th class="text-end">Interest + Late</th>
                     <th class="text-end">Total Outstanding</th>
                     <th>Status</th>
-                    <th class="text-end">Actions</th>
+                    <th class="text-end">Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -57,29 +57,24 @@
                             <div class="fw-semibold"><c:out value="${p.customerName}" /> (${p.customerContact})</div>
                             <div class="small text-secondary">${p.goldCode} • ${p.goldType} ${p.goldModel} (${p.goldWeight}g)</div>
                         </td>
-                        <td class="small">
+                        <td class="small text-nowrap">
                             <div>Due: ${p.dueDate}</div>
                             <span class="badge badge-overdue">${p.overdueDays} days overdue</span>
                         </td>
-                        <td class="text-end">${cur}<fmt:formatNumber value="${p.outstandingPrincipal}" pattern="#,##0.00"/></td>
+                        <td class="text-end">${cur}<fmt:formatNumber value="${p.loanAmount}" pattern="#,##0.00"/></td>
                         <td class="text-end">${cur}<fmt:formatNumber value="${p.outstandingInterest + p.lateChargesDue}" pattern="#,##0.00"/></td>
                         <td class="text-end fw-bold text-danger">${cur}<fmt:formatNumber value="${p.totalRedemptionDue}" pattern="#,##0.00"/></td>
                         <td><span class="badge badge-overdue">${p.pawnStatus}</span></td>
                         <td class="text-end text-nowrap">
                             <c:if test="${currentUser.admin}">
                                 <form method="post" action="${pageContext.request.contextPath}/overdue-pawns" class="d-inline">
-                                    <input type="hidden" name="action" value="finalize">
                                     <input type="hidden" name="pawnId" value="${p.id}">
                                     <button type="submit" class="btn btn-gold btn-sm"
-                                            onclick="return confirm('Finalize this overdue pledge as shop-owned gold?');">
+                                            onclick="return confirm('Finalize this overdue pledge? The gold will become shop-owned.');">
                                         <i class="bi bi-check2-circle me-1"></i>Finalize
                                     </button>
                                 </form>
                             </c:if>
-                            <a href="${pageContext.request.contextPath}/overdue-pawns?action=manage&id=${p.id}"
-                               class="btn btn-outline-gold btn-sm">
-                                <i class="bi bi-journal-check me-1"></i>${currentUser.admin ? 'Legal / Notice' : 'View'}
-                            </a>
                         </td>
                     </tr>
                 </c:forEach>

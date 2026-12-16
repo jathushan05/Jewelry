@@ -1,0 +1,18 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Unnamed" type="SmartTomcatProRunConfigurationType" singleton="false">
+    <deployments>
+      <tomcat-deployment context-path="/jewllery" location="$PROJECT_DIR$/src" type="DIR" />
+    </deployments>
+    <option name="httpPort" value="8080" />
+    <option name="id" value="5174d39c-264d-4ea6-8c7e-ca09083d8935" />
+    <predefined_log_file enabled="true" id="Tomcat Localhost Log" />
+    <predefined_log_file enabled="true" id="Tomcat Access Log" />
+    <predefined_log_file id="Tomcat Catalina Log" />
+    <predefined_log_file id="Tomcat Manager Log" />
+    <predefined_log_file id="Tomcat Host Manager Log" />
+    <option name="tomcatId" value="01bae5e3-f322-4120-a6fb-c420a223ed4c" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

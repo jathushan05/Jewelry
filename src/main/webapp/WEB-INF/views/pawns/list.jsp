@@ -11,14 +11,43 @@
         <p class="text-secondary small mb-0">Manage gold pledges, snapshotted interest agreements, and printable pawn tickets.</p>
     </div>
     <div class="d-flex gap-2">
-        <a href="${pageContext.request.contextPath}/pawns?action=new" class="btn btn-gold">
+        <a href="${pageContext.request.contextPath}/pawns?action=new&pawnType=${selectedType}" class="btn btn-gold">
             <i class="bi bi-plus-circle me-2"></i>New Pawn Agreement
         </a>
     </div>
 </div>
 
+<ul class="nav nav-pills mb-3 gap-2">
+    <li class="nav-item">
+        <a class="btn ${selectedType == 'SHOP' ? 'btn-gold' : 'btn-outline-gold'}" href="${pageContext.request.contextPath}/pawns?pawnType=SHOP">
+            <i class="bi bi-shop me-1"></i>Shop Pawn
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="btn ${selectedType == 'BANK' ? 'btn-gold' : 'btn-outline-gold'}" href="${pageContext.request.contextPath}/pawns?pawnType=BANK">
+            <i class="bi bi-bank me-1"></i>Bank Pawn
+        </a>
+    </li>
+</ul>
+
+<div class="row g-3 mb-4">
+    <c:forEach var="t" items="${['SHOP','BANK']}">
+        <div class="col-12 col-md-6">
+            <div class="luxury-card p-3 h-100 ${selectedType == t ? 'border-gold' : ''}">
+                <div class="text-secondary small text-uppercase fw-bold">${t == 'BANK' ? 'Bank Pawn Totals' : 'Shop Pawn Totals'}</div>
+                <div class="row g-2 mt-1">
+                    <div class="col-4"><div class="small text-secondary">Pawns</div><div class="fs-5 fw-bold text-gold"><fmt:formatNumber value="${typeTotals[t][0]}" pattern="#,##0"/></div></div>
+                    <div class="col-4"><div class="small text-secondary">Total Loan</div><div class="fs-5 fw-bold text-gold">${cur}<fmt:formatNumber value="${typeTotals[t][1]}" pattern="#,##0.00"/></div></div>
+                    <div class="col-4"><div class="small text-secondary">Outstanding</div><div class="fs-5 fw-bold text-gold">${cur}<fmt:formatNumber value="${typeTotals[t][2]}" pattern="#,##0.00"/></div></div>
+                </div>
+            </div>
+        </div>
+    </c:forEach>
+</div>
+
 <div class="luxury-card p-3 mb-4">
     <form method="get" action="${pageContext.request.contextPath}/pawns" class="row g-2 align-items-end">
+        <input type="hidden" name="pawnType" value="${selectedType}">
         <div class="col-12 col-md-5">
             <label class="form-label">Search Pawn Ticket / Customer</label>
             <input type="text" class="form-control" name="search" value="<c:out value='${search}'/>"
@@ -35,7 +64,7 @@
         </div>
         <div class="col-12 col-md-3 d-flex gap-2">
             <button type="submit" class="btn btn-gold flex-fill"><i class="bi bi-search me-1"></i>Filter</button>
-            <a href="${pageContext.request.contextPath}/pawns" class="btn btn-outline-gold">Reset</a>
+            <a href="${pageContext.request.contextPath}/pawns?pawnType=${selectedType}" class="btn btn-outline-gold">Reset</a>
         </div>
     </form>
 </div>
@@ -53,7 +82,8 @@
                     <th class="text-end">Original Price</th>
                     <th class="text-end">Interest</th>
                     <th class="text-end">Redeemed</th>
-                    <th>Pawn → Due</th>
+                    <th class="text-nowrap" style="min-width: 120px;">Pawn Date</th>
+                    <th class="text-nowrap" style="min-width: 150px;">Due Date</th>
                     <th>Status</th>
                     <th class="text-end">Actions</th>
                 </tr>
@@ -61,7 +91,8 @@
             <tbody>
                 <c:forEach var="p" items="${pawns}">
                     <tr>
-                        <td><span class="badge badge-gold">${p.pawnTicketNumber}</span></td>
+                        <td><span class="badge badge-gold">${p.pawnTicketNumber}</span>
+                            <div class="small text-secondary">${p.pawnTypeLabel}</div></td>
                         <td>
                             <div class="fw-semibold"><c:out value="${p.customerName}" /></div>
                             <div class="small text-secondary">${p.customerNic} • ${p.customerContact}</div>
@@ -95,10 +126,8 @@
                                 </c:otherwise>
                             </c:choose>
                         </td>
-                        <td class="small text-secondary">
-                            <div>${p.pawnDate}</div>
-                            <div>Due: ${p.dueDate}</div>
-                        </td>
+                        <td class="small text-secondary text-nowrap">${p.pawnDate}</td>
+                        <td class="small fw-semibold text-nowrap">${p.dueDate}</td>
                         <td>
                             <span class="badge ${p.pawnStatus == 'REDEEMED' || p.pawnStatus == 'CLOSED_AFTER_SETTLEMENT' ? 'badge-completed' : (p.pawnStatus == 'OVERDUE' || p.pawnStatus == 'SHOP_OWNED' || p.pawnStatus == 'AUCTIONED' ? 'badge-overdue' : 'badge-active')}">
                                 ${p.pawnStatus}
@@ -132,7 +161,7 @@
                     </tr>
                 </c:forEach>
                 <c:if test="${empty pawns}">
-                    <tr><td colspan="11" class="text-center text-secondary py-5">No pawn agreements recorded yet.</td></tr>
+                    <tr><td colspan="12" class="text-center text-secondary py-5">No ${selectedType == 'BANK' ? 'Bank' : 'Shop'} Pawn agreements found.</td></tr>
                 </c:if>
             </tbody>
         </table>

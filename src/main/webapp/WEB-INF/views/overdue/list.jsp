@@ -15,15 +15,21 @@
     </a>
 </div>
 
+<ul class="nav nav-pills mb-3 gap-2">
+    <li class="nav-item"><a class="btn ${selectedType == 'SHOP' ? 'btn-gold' : 'btn-outline-gold'}" href="${pageContext.request.contextPath}/overdue-pawns?pawnType=SHOP"><i class="bi bi-shop me-1"></i>Shop Pawn</a></li>
+    <li class="nav-item"><a class="btn ${selectedType == 'BANK' ? 'btn-gold' : 'btn-outline-gold'}" href="${pageContext.request.contextPath}/overdue-pawns?pawnType=BANK"><i class="bi bi-bank me-1"></i>Bank Pawn</a></li>
+</ul>
+
 <div class="luxury-card p-3 mb-4">
     <form method="get" action="${pageContext.request.contextPath}/overdue-pawns" class="row g-2 align-items-end">
+        <input type="hidden" name="pawnType" value="${selectedType}">
         <div class="col-md-8">
             <label class="form-label">Search Ticket / Customer / NIC</label>
             <input type="text" class="form-control" name="search" value="<c:out value='${search}'/>" placeholder="Ticket #, Customer Name, NIC, Phone">
         </div>
         <div class="col-md-4 d-flex gap-2">
             <button type="submit" class="btn btn-gold flex-fill"><i class="bi bi-search me-1"></i>Filter</button>
-            <a href="${pageContext.request.contextPath}/overdue-pawns" class="btn btn-outline-gold">Reset</a>
+            <a href="${pageContext.request.contextPath}/overdue-pawns?pawnType=${selectedType}" class="btn btn-outline-gold">Reset</a>
         </div>
     </form>
 </div>
@@ -51,7 +57,7 @@
                             <div class="fw-semibold"><c:out value="${p.customerName}" /> (${p.customerContact})</div>
                             <div class="small text-secondary">${p.goldCode} • ${p.goldType} ${p.goldModel} (${p.goldWeight}g)</div>
                         </td>
-                        <td class="small">
+                        <td class="small text-nowrap">
                             <div>Due: ${p.dueDate}</div>
                             <span class="badge badge-overdue">${p.overdueDays} days overdue</span>
                         </td>

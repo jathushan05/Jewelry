@@ -7,6 +7,7 @@ import java.sql.Timestamp;
 public class PawnAgreement {
     private int id;
     private String pawnTicketNumber;
+    private String pawnType = "SHOP";
     private int customerId;
     private String customerName;
     private String customerCode;
@@ -57,6 +58,10 @@ public class PawnAgreement {
 
     public String getPawnTicketNumber() { return pawnTicketNumber; }
     public void setPawnTicketNumber(String pawnTicketNumber) { this.pawnTicketNumber = pawnTicketNumber; }
+
+    public String getPawnType() { return pawnType; }
+    public void setPawnType(String pawnType) { this.pawnType = pawnType; }
+    public String getPawnTypeLabel() { return "BANK".equals(pawnType) ? "Bank Pawn" : "Shop Pawn"; }
 
     public int getCustomerId() { return customerId; }
     public void setCustomerId(int customerId) { this.customerId = customerId; }

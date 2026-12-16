@@ -22,7 +22,9 @@ public class OverduePawnServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         try {
             String search = req.getParameter("search");
-            req.setAttribute("overduePawns", pawnService.searchOverduePawns(search, null));
+            String pawnType = "BANK".equalsIgnoreCase(req.getParameter("pawnType")) ? "BANK" : "SHOP";
+            req.setAttribute("overduePawns", pawnService.searchOverduePawns(search, null, pawnType));
+            req.setAttribute("selectedType", pawnType);
             req.setAttribute("search", search);
             req.getRequestDispatcher("/WEB-INF/views/overdue/list.jsp").forward(req, resp);
         } catch (SQLException ex) {

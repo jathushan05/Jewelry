@@ -66,7 +66,10 @@ public class PawnServlet extends HttpServlet {
                 default -> {
                     String search = req.getParameter("search");
                     String status = req.getParameter("status");
-                    req.setAttribute("pawns", pawnService.searchPawns(search, status));
+                    String pawnType = "BANK".equalsIgnoreCase(req.getParameter("pawnType")) ? "BANK" : "SHOP";
+                    req.setAttribute("pawns", pawnService.searchPawns(search, status, pawnType));
+                    req.setAttribute("selectedType", pawnType);
+                    req.setAttribute("typeTotals", pawnService.getTotalsByPawnType());
                     req.setAttribute("search", search);
                     req.setAttribute("selectedStatus", status);
                     req.getRequestDispatcher("/WEB-INF/views/pawns/list.jsp").forward(req, resp);
@@ -107,6 +110,7 @@ public class PawnServlet extends HttpServlet {
                 int durationMonths = ValidationUtil.parsePositiveInt(req.getParameter("loanDurationMonths"), "Loan Duration (Months)");
                 pawnService.updatePawnAgreement(
                         id,
+                        req.getParameter("pawnType"),
                         req.getParameter("pawnTicketNumber"),
                         customerId,
                         req.getParameter("pawnDate"),
@@ -114,7 +118,7 @@ public class PawnServlet extends HttpServlet {
                         durationMonths
                 );
                 FlashUtil.setSuccess(req, "Pawn agreement updated successfully.");
-                resp.sendRedirect(req.getContextPath() + "/pawns");
+                resp.sendRedirect(req.getContextPath() + "/pawns?pawnType=" + req.getParameter("pawnType"));
             } catch (IllegalArgumentException ex) {
                 FlashUtil.setError(req, ex.getMessage());
                 resp.sendRedirect(req.getContextPath() + "/pawns?action=edit&id=" + req.getParameter("id"));
@@ -137,6 +141,7 @@ public class PawnServlet extends HttpServlet {
             int durationMonths = ValidationUtil.parsePositiveInt(req.getParameter("loanDurationMonths"), "Loan Duration (Months)");
 
             pawnService.createPawnAgreementWithNewGold(
+                    req.getParameter("pawnType"),
                     req.getParameter("pawnTicketNumber"),
                     customerId,
                     req.getParameter("goldType"),
@@ -150,7 +155,7 @@ public class PawnServlet extends HttpServlet {
                     currentUser != null ? currentUser.getId() : null
             );
             FlashUtil.setSuccess(req, "Pawn agreement created successfully.");
-            resp.sendRedirect(req.getContextPath() + "/pawns");
+            resp.sendRedirect(req.getContextPath() + "/pawns?pawnType=" + req.getParameter("pawnType"));
         } catch (IllegalArgumentException ex) {
             try {
                 req.setAttribute("customers", customerService.searchCustomers(null, null));

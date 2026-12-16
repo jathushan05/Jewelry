@@ -27,13 +27,24 @@
 
                 <div class="row g-3">
                     <div class="col-md-4">
+                        <label class="form-label">Pawn Type *</label>
+                        <c:set var="selType" value="${isEdit ? pawn.pawnType : (not empty param.pawnType ? param.pawnType : '')}" />
+                        <select class="form-select" name="pawnType" id="pawnType" required>
+                            <option value="" ${empty selType ? 'selected' : ''} disabled>Select Pawn Type</option>
+                            <option value="BANK" ${selType == 'BANK' ? 'selected' : ''}>Bank Pawn</option>
+                            <option value="SHOP" ${selType == 'SHOP' ? 'selected' : ''}>Shop Pawn</option>
+                        </select>
+                        <div class="form-text">Bank Pawn: pawned at a bank for money. Shop Pawn: customer pawns at our shop.</div>
+                    </div>
+
+                    <div class="col-md-4">
                         <label class="form-label">Pawn ID (Ticket #) *</label>
                         <input type="text" class="form-control fw-semibold" name="pawnTicketNumber"
                                value="<c:out value='${isEdit ? pawn.pawnTicketNumber : param.pawnTicketNumber}'/>"
                                placeholder="e.g. 2001" required>
                     </div>
 
-                    <div class="col-md-8 position-relative">
+                    <div class="col-md-4 position-relative">
                         <label class="form-label">Customer *</label>
                         <div class="input-group">
                             <span class="input-group-text bg-light"><i class="bi bi-search text-gold"></i></span>
@@ -91,7 +102,7 @@
                                     <label class="form-label">Price / 8g *</label>
                                     <input type="number" step="0.01" min="0.01" class="form-control calc-pawn-gold"
                                            name="pricePerGram" id="pricePerGram"
-                                           value="${not empty param.pricePerGram ? param.pricePerGram : shopSettings.rate22k}" required>
+                                           value="${not empty param.pricePerGram ? param.pricePerGram : shopSettings.pawnRate22k}" required>
                                 </div>
 
                                 <div class="col-md-8">
@@ -192,9 +203,9 @@
     ];
     const preselectedCustomerId = '${preselectedCustomerId}';
     const shopRates = {
-        '24K': ${not empty shopSettings.rate24k ? shopSettings.rate24k : 29500},
-        '22K': ${not empty shopSettings.rate22k ? shopSettings.rate22k : 27100},
-        '18K': ${not empty shopSettings.rate18k ? shopSettings.rate18k : 22200}
+        '24K': ${not empty shopSettings.pawnRate24k ? shopSettings.pawnRate24k : 29500},
+        '22K': ${not empty shopSettings.pawnRate22k ? shopSettings.pawnRate22k : 27100},
+        '18K': ${not empty shopSettings.pawnRate18k ? shopSettings.pawnRate18k : 22200}
     };
     const curPrefix = '${cur}';
 

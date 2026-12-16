@@ -3,7 +3,7 @@
 <aside class="sidebar no-print">
     <div class="sidebar-brand">
         <div class="brand-emblem">
-            <img src="${pageContext.request.contextPath}/assets/images/shop-logo.jpg" alt="Logo">
+            <img src="${pageContext.request.contextPath}/assets/images/shop-logo.jpeg" alt="Logo">
         </div>
         <div>
             <div class="brand-title font-luxury">ABIR JEWELS</div>
@@ -25,14 +25,15 @@
             <span>Customers</span>
         </a>
 
-
-
-        <div class="nav-section-label">Pawnbroking</div>
         <a href="${pageContext.request.contextPath}/today-stats"
            class="sidebar-link ${activePath == '/today-stats' ? 'active' : ''}">
             <i class="bi bi-calendar-check"></i>
             <span>Today Stats</span>
         </a>
+
+
+
+        <div class="nav-section-label">Pawnbroking</div>
 
         <a href="${pageContext.request.contextPath}/pawns"
            class="sidebar-link ${activePath == '/pawns' ? 'active' : ''}">

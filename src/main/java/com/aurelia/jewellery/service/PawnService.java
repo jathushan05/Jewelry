@@ -69,6 +69,23 @@ public class PawnService {
         return pawnDAO.findAll(search, status);
     }
 
+    public List<PawnAgreement> searchPawns(String search, String status, String pawnType) throws SQLException {
+        return pawnDAO.findAll(search, status, pawnType);
+    }
+
+    public java.util.Map<String, BigDecimal[]> getTotalsByPawnType() throws SQLException {
+        return pawnDAO.totalsByType();
+    }
+
+    /** Validates the mandatory pawn type; returns BANK or SHOP. */
+    public static String requirePawnType(String raw) {
+        String t = raw == null ? "" : raw.trim().toUpperCase();
+        if (!"BANK".equals(t) && !"SHOP".equals(t)) {
+            throw new IllegalArgumentException("Please select a Pawn Type (Bank Pawn or Shop Pawn).");
+        }
+        return t;
+    }
+
     public List<PawnAgreement> getOpenPawns() throws SQLException {
         return pawnDAO.findOpenPawns();
     }
@@ -81,6 +98,10 @@ public class PawnService {
         return pawnDAO.findOverdueAndLegalPawns(search, status);
     }
 
+    public List<PawnAgreement> searchOverduePawns(String search, String status, String pawnType) throws SQLException {
+        return pawnDAO.findOverdueAndLegalPawns(search, status, pawnType);
+    }
+
     public PawnAgreement getPawnById(int id) throws SQLException {
         return pawnDAO.findById(id);
     }
@@ -91,11 +112,12 @@ public class PawnService {
 
     private final GoldService goldService = new GoldService();
 
-    public int createPawnAgreementWithNewGold(String pawnTicketNumber, int customerId,
+    public int createPawnAgreementWithNewGold(String pawnType, String pawnTicketNumber, int customerId,
                                               String goldType, String goldModel, BigDecimal goldWeight,
                                               BigDecimal pricePerGram, String goldNotes,
                                               String pawnDateStr, BigDecimal loanAmount,
                                               int durationMonths, Integer createdBy) throws SQLException {
+        String cleanType = requirePawnType(pawnType);
         String cleanTicket = ValidationUtil.requireNonBlank(pawnTicketNumber, "Pawn ID / Ticket Number");
         if (pawnDAO.existsByTicketNumber(cleanTicket)) {
             throw new IllegalArgumentException("Pawn ID '" + cleanTicket + "' already exists. Please enter a unique Pawn ID.");
@@ -111,11 +133,11 @@ public class PawnService {
                 customerId, goldType, goldModel, goldWeight, pricePerGram, durationMonths, startDateStr, goldNotes);
 
         return createPawnAgreement(
-                cleanTicket, customerId, goldId, startDateStr, loanAmount,
+                cleanType, cleanTicket, customerId, goldId, startDateStr, loanAmount,
                 durationMonths, null, "Main Vault", "VAULT", createdBy);
     }
 
-    public int createPawnAgreement(String pawnTicketNumber, int customerId, int goldId, String pawnDateStr, BigDecimal loanAmount,
+    public int createPawnAgreement(String pawnType, String pawnTicketNumber, int customerId, int goldId, String pawnDateStr, BigDecimal loanAmount,
                                    int durationMonths, String agreedTerms, String storageLocation,
                                    String lockerNumber, Integer createdBy) throws SQLException {
         String cleanTicket = ValidationUtil.requireNonBlank(pawnTicketNumber, "Pawn ID / Ticket Number");
@@ -145,6 +167,7 @@ public class PawnService {
 
         PawnAgreement pawn = new PawnAgreement();
         pawn.setPawnTicketNumber(cleanTicket);
+        pawn.setPawnType(requirePawnType(pawnType));
         pawn.setCustomerId(customerId);
         pawn.setGoldId(goldId);
         pawn.setGoldWeight(gold.getGoldWeight());
@@ -174,7 +197,7 @@ public class PawnService {
         return pawnDAO.insertWithCustody(pawn, loc, locker, desc);
     }
 
-    public void updatePawnAgreement(int id, String pawnTicketNumber, int customerId,
+    public void updatePawnAgreement(int id, String pawnType, String pawnTicketNumber, int customerId,
                                     String pawnDateStr, BigDecimal loanAmount,
                                     int durationMonths) throws SQLException {
         PawnAgreement existing = pawnDAO.findById(id);
@@ -203,6 +226,7 @@ public class PawnService {
         BigDecimal newOutstanding = newLoan.subtract(alreadyPaidPrincipal).max(BigDecimal.ZERO);
 
         existing.setPawnTicketNumber(cleanTicket);
+        existing.setPawnType(requirePawnType(pawnType));
         existing.setCustomerId(customerId);
         existing.setPawnDate(Date.valueOf(pawnDate));
         existing.setLoanAmount(newLoan);

@@ -96,6 +96,26 @@
                                 <input type="number" step="0.01" min="0.01" class="form-control" name="rate18k" id="rate18k"
                                        value="${settings.rate18k}" required>
                             </div>
+                            <div class="col-12">
+                                <hr class="my-1">
+                                <h6 class="text-gold mb-0 mt-2"><i class="bi bi-gem me-1"></i>Pawn Broking Gold Rates</h6>
+                                <small class="text-secondary">Used only in the Pawn Broking section (separate from the shop rates above).</small>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Pawn 24K Rate / Gram *</label>
+                                <input type="number" step="0.01" min="0.01" class="form-control" name="pawnRate24k" id="pawnRate24k"
+                                       value="${settings.pawnRate24k}" required oninput="autoCalcPawnRates()">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Pawn 22K Rate / Gram *</label>
+                                <input type="number" step="0.01" min="0.01" class="form-control" name="pawnRate22k" id="pawnRate22k"
+                                       value="${settings.pawnRate22k}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Pawn 18K Rate / Gram *</label>
+                                <input type="number" step="0.01" min="0.01" class="form-control" name="pawnRate18k" id="pawnRate18k"
+                                       value="${settings.pawnRate18k}" required>
+                            </div>
                         </div>
                         <div class="mt-4">
                             <button type="submit" class="btn btn-gold px-4">
@@ -114,6 +134,9 @@
                         <div class="col-md-4"><small class="text-secondary d-block">24K Rate</small><strong class="text-gold">${settings.currencySymbol}${settings.rate24k}</strong></div>
                         <div class="col-md-4"><small class="text-secondary d-block">22K Rate</small><strong class="text-gold">${settings.currencySymbol}${settings.rate22k}</strong></div>
                         <div class="col-md-4"><small class="text-secondary d-block">18K Rate</small><strong class="text-gold">${settings.currencySymbol}${settings.rate18k}</strong></div>
+                        <div class="col-md-4"><small class="text-secondary d-block">Pawn 24K Rate</small><strong class="text-gold">${settings.currencySymbol}${settings.pawnRate24k}</strong></div>
+                        <div class="col-md-4"><small class="text-secondary d-block">Pawn 22K Rate</small><strong class="text-gold">${settings.currencySymbol}${settings.pawnRate22k}</strong></div>
+                        <div class="col-md-4"><small class="text-secondary d-block">Pawn 18K Rate</small><strong class="text-gold">${settings.currencySymbol}${settings.pawnRate18k}</strong></div>
                     </div>
                 </c:otherwise>
             </c:choose>
@@ -127,6 +150,14 @@
         if (!isNaN(r24) && r24 > 0) {
             document.getElementById('rate22k').value = (r24 * (22 / 24)).toFixed(2);
             document.getElementById('rate18k').value = (r24 * (18 / 24)).toFixed(2);
+        }
+    }
+
+    function autoCalcPawnRates() {
+        const r24 = parseFloat(document.getElementById('pawnRate24k').value);
+        if (!isNaN(r24) && r24 > 0) {
+            document.getElementById('pawnRate22k').value = (r24 * (22 / 24)).toFixed(2);
+            document.getElementById('pawnRate18k').value = (r24 * (18 / 24)).toFixed(2);
         }
     }
 </script>

@@ -34,6 +34,8 @@ public class PawnAgreementDAO {
         PawnAgreement p = new PawnAgreement();
         p.setId(rs.getInt("id"));
         p.setPawnTicketNumber(rs.getString("pawn_ticket_number"));
+        String pt = rs.getString("pawn_type");
+        p.setPawnType("BANK".equals(pt) ? "BANK" : "SHOP");
         p.setCustomerId(rs.getInt("customer_id"));
         p.setCustomerName(rs.getString("customer_name"));
         p.setCustomerCode(rs.getString("customer_code"));
@@ -127,6 +129,30 @@ public class PawnAgreementDAO {
     }
 
     public List<PawnAgreement> findAll(String search, String status) throws SQLException {
+        return findAll(search, status, null);
+    }
+
+    /** Totals per pawn type: [count, total loan amount, outstanding principal of open pawns]. */
+    public java.util.Map<String, BigDecimal[]> totalsByType() throws SQLException {
+        java.util.Map<String, BigDecimal[]> totals = new java.util.LinkedHashMap<>();
+        totals.put("BANK", new BigDecimal[] { BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO });
+        totals.put("SHOP", new BigDecimal[] { BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO });
+        String sql = "SELECT pawn_type, COUNT(*) AS cnt, COALESCE(SUM(loan_amount), 0) AS loans, "
+                + "COALESCE(SUM(CASE WHEN pawn_status NOT IN (" + CLOSED_STATUSES + ") THEN outstanding_principal ELSE 0 END), 0) AS outstanding "
+                + "FROM pawn_agreements GROUP BY pawn_type";
+        try (Connection conn = DBConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                String key = "BANK".equals(rs.getString("pawn_type")) ? "BANK" : "SHOP";
+                totals.put(key, new BigDecimal[] { BigDecimal.valueOf(rs.getInt("cnt")),
+                        rs.getBigDecimal("loans"), rs.getBigDecimal("outstanding") });
+            }
+        }
+        return totals;
+    }
+
+    public List<PawnAgreement> findAll(String search, String status, String pawnType) throws SQLException {
         refreshDueStatuses();
         StringBuilder sql = new StringBuilder(BASE_SELECT).append("WHERE 1=1");
         List<Object> params = new ArrayList<>();
@@ -144,6 +170,10 @@ public class PawnAgreementDAO {
         if (status != null && !status.isBlank()) {
             sql.append(" AND pa.pawn_status = ?");
             params.add(status.trim());
+        }
+        if (pawnType != null && !pawnType.isBlank()) {
+            sql.append(" AND pa.pawn_type = ?");
+            params.add(pawnType.trim());
         }
         sql.append(" ORDER BY pa.id DESC");
 
@@ -201,6 +231,10 @@ public class PawnAgreementDAO {
     }
 
     public List<PawnAgreement> findOverdueAndLegalPawns(String search, String status) throws SQLException {
+        return findOverdueAndLegalPawns(search, status, null);
+    }
+
+    public List<PawnAgreement> findOverdueAndLegalPawns(String search, String status, String pawnType) throws SQLException {
         refreshDueStatuses();
         StringBuilder sql = new StringBuilder(BASE_SELECT)
                 .append("WHERE (pa.due_date < CURDATE() OR pa.pawn_status IN ('OVERDUE', 'NOTICE_SENT', 'AUCTION_ELIGIBLE', 'AUCTION_PENDING')) ")
@@ -218,6 +252,10 @@ public class PawnAgreementDAO {
         if (status != null && !status.isBlank()) {
             sql.append("AND pa.pawn_status = ? ");
             params.add(status.trim());
+        }
+        if (pawnType != null && !pawnType.isBlank()) {
+            sql.append("AND pa.pawn_type = ? ");
+            params.add(pawnType.trim());
         }
         sql.append("ORDER BY pa.due_date ASC");
 
@@ -288,20 +326,21 @@ public class PawnAgreementDAO {
     }
 
     public void update(PawnAgreement pawn) throws SQLException {
-        String sql = "UPDATE pawn_agreements SET pawn_ticket_number = ?, customer_id = ?, pawn_date = ?, "
+        String sql = "UPDATE pawn_agreements SET pawn_ticket_number = ?, pawn_type = ?, customer_id = ?, pawn_date = ?, "
                 + "loan_amount = ?, outstanding_principal = ?, loan_duration_months = ?, due_date = ?, pawn_status = ? "
                 + "WHERE id = ?";
         try (Connection conn = DBConnection.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, pawn.getPawnTicketNumber());
-            ps.setInt(2, pawn.getCustomerId());
-            ps.setDate(3, pawn.getPawnDate());
-            ps.setBigDecimal(4, pawn.getLoanAmount());
-            ps.setBigDecimal(5, pawn.getOutstandingPrincipal());
-            ps.setInt(6, pawn.getLoanDurationMonths());
-            ps.setDate(7, pawn.getDueDate());
-            ps.setString(8, pawn.getPawnStatus());
-            ps.setInt(9, pawn.getId());
+            ps.setString(2, pawn.getPawnType());
+            ps.setInt(3, pawn.getCustomerId());
+            ps.setDate(4, pawn.getPawnDate());
+            ps.setBigDecimal(5, pawn.getLoanAmount());
+            ps.setBigDecimal(6, pawn.getOutstandingPrincipal());
+            ps.setInt(7, pawn.getLoanDurationMonths());
+            ps.setDate(8, pawn.getDueDate());
+            ps.setString(9, pawn.getPawnStatus());
+            ps.setInt(10, pawn.getId());
             ps.executeUpdate();
         }
     }
@@ -400,8 +439,8 @@ public class PawnAgreementDAO {
         String insertPawnSql = "INSERT INTO pawn_agreements (pawn_ticket_number, customer_id, gold_id, pawn_date, loan_amount, "
                 + "outstanding_principal, interest_rate, interest_rate_type, interest_method, day_count_convention, "
                 + "min_interest_months, grace_period_days, rounding_rule, late_fee_rate, loan_duration_months, due_date, "
-                + "agreed_terms, interest_paid, late_charges_paid, pawn_status, created_by, created_at) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0.00, 0.00, ?, ?, ?)";
+                + "agreed_terms, interest_paid, late_charges_paid, pawn_status, created_by, created_at, pawn_type) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0.00, 0.00, ?, ?, ?, ?)";
         String updateTicketSql = "UPDATE pawn_agreements SET pawn_ticket_number = ? WHERE id = ?";
         String insertCustodySql = "INSERT INTO gold_custody (packet_number, pawn_id, gold_description, gold_weight, storage_location, locker_number, packet_status, received_by) "
                 + "VALUES (?, ?, ?, ?, ?, ?, 'IN_CUSTODY', ?)";
@@ -438,6 +477,7 @@ public class PawnAgreementDAO {
                 // Save the exact date AND time the agreement was created
                 java.sql.Timestamp createdAt = java.sql.Timestamp.from(java.time.Instant.now());
                 ps.setTimestamp(20, createdAt);
+                ps.setString(21, "BANK".equals(pawn.getPawnType()) ? "BANK" : "SHOP");
                 ps.executeUpdate();
                 pawn.setCreatedAt(createdAt);
 

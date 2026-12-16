@@ -31,6 +31,10 @@
                 </div>
             </div>
             <div class="d-flex align-items-center gap-3">
+                <div class="d-flex align-items-center gap-1 small px-3 py-1 rounded-pill fw-semibold text-gold"
+                     id="liveClock" style="background: #faf4e1; border: 1px solid #e6d298;">
+                    <i class="bi bi-clock me-1"></i><span id="liveClockText">--:--:--</span>
+                </div>
                 <c:if test="${not empty shopSettings}">
                     <div class="d-none d-xl-flex align-items-center gap-2 small px-3 py-1 rounded-pill"
                          style="background: #faf4e1; border: 1px solid #e6d298;">

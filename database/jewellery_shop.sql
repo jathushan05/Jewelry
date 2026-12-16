@@ -195,6 +195,7 @@ ON DUPLICATE KEY UPDATE id = id;
 CREATE TABLE IF NOT EXISTS pawn_agreements (
     id INT AUTO_INCREMENT PRIMARY KEY,
     pawn_ticket_number VARCHAR(30) NOT NULL UNIQUE,
+    pawn_type VARCHAR(10) NOT NULL DEFAULT 'SHOP',
     customer_id INT NOT NULL,
     gold_id INT NOT NULL,
     pawn_date DATE NOT NULL,
