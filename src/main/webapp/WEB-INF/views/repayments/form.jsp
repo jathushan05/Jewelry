@@ -116,24 +116,96 @@
         </div>
     </div>
 
-<!-- Payment Paid Animation Overlay -->
+<!-- Payment Received & Gold Handover Animation Overlay -->
 <div id="paidAnimOverlay" class="d-none position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
-     style="background: rgba(249, 247, 242, 0.92); backdrop-filter: blur(6px); z-index: 2000;">
-    <div class="luxury-card p-5 text-center shadow-lg" style="max-width: 420px; border: 2px solid var(--gold-primary);">
-        <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle"
-             style="width: 84px; height: 84px; background: #dcfce7; border: 3px solid #16a34a; animation: popScale 0.45s ease;">
-            <i class="bi bi-check-lg text-success" style="font-size: 2.8rem;"></i>
+     style="background: rgba(27, 47, 32, 0.58); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 2200;">
+    <div class="repay-anim-card text-center">
+        <div class="repay-exchange-stage" aria-hidden="true">
+            <i class="bi bi-stars re-spark re-s1"></i>
+            <i class="bi bi-stars re-spark re-s2"></i>
+            <i class="bi bi-check-circle-fill re-check-badge"></i>
+
+            <!-- Money moving to Shop (top lane, left -> right) -->
+            <svg class="re-money-bill" width="66" height="40" viewBox="0 0 66 40" fill="none">
+                <rect x="2" y="6" width="62" height="30" rx="6" fill="#15803d" stroke="#f3f8c2" stroke-width="2"/>
+                <rect x="8" y="11" width="50" height="20" rx="3" stroke="#bbf7d0" stroke-width="1.5" stroke-dasharray="4 2"/>
+                <circle cx="33" cy="21" r="6" fill="#dcfce7"/>
+                <text x="33" y="25" text-anchor="middle" fill="#15803d" font-size="11" font-weight="700">$</text>
+            </svg>
+
+            <!-- Gold Ring returning to Customer (middle lane, right -> left) -->
+            <svg class="re-gold-ring" width="62" height="62" viewBox="0 0 62 62" fill="none">
+                <circle cx="31" cy="36" r="15" stroke="#c9962b" stroke-width="6"/>
+                <circle cx="31" cy="36" r="15" stroke="#f3f8c2" stroke-width="1.8" stroke-dasharray="10 22"/>
+                <polygon points="31,8 39,18 31,24 23,18" fill="#32533a" stroke="#d9c37a" stroke-width="2"/>
+            </svg>
+
+            <!-- Customer Hand (Left) -->
+            <svg class="re-hand-left" width="84" height="54" viewBox="0 0 84 54" fill="none">
+                <path d="M4 32 H38 C46 32 52 26 58 26 H72 C76 26 78 31 74 34 L58 43 H26 L4 46 Z"
+                      fill="#e8be96" stroke="#8a5a36" stroke-width="2"/>
+                <rect x="0" y="29" width="16" height="20" rx="3" fill="#32533a"/>
+            </svg>
+
+            <!-- Shop Hand (Right) -->
+            <svg class="re-hand-right" width="84" height="54" viewBox="0 0 84 54" fill="none">
+                <path d="M80 32 H46 C38 32 32 26 26 26 H12 C8 26 6 31 10 34 L26 43 H58 L80 46 Z"
+                      fill="#dca97b" stroke="#7a4c2a" stroke-width="2"/>
+                <rect x="68" y="29" width="16" height="20" rx="3" fill="#243d2a"/>
+            </svg>
         </div>
-        <h4 class="font-luxury text-gold mb-2">Payment Paid!</h4>
-        <p class="text-secondary small mb-0">Full payment recorded. Gold handover saved automatically...</p>
+
+        <span class="badge rounded-pill badge-completed px-3 py-1 mb-2">
+            <i class="bi bi-check-circle-fill me-1"></i>Repayment Successfully Completed
+        </span>
+        <h4 class="font-luxury mb-1" style="color:#243d2a;">Payment Received &amp; Gold Handed Over!</h4>
+        <div class="fw-bold mb-2" id="paidAnimAmount" style="color:#15803d;font-size:1.15rem;"></div>
+        <p class="text-secondary small mb-0">Full payment recorded. Returning pledged gold &amp; opening receipt...</p>
     </div>
 </div>
 <style>
-@keyframes popScale {
-    0% { transform: scale(0.4); opacity: 0; }
-    70% { transform: scale(1.12); opacity: 1; }
-    100% { transform: scale(1); }
+.repay-anim-card {
+    width: min(440px, 92vw);
+    background: linear-gradient(155deg, #ffffff 0%, #f8f8f2 60%, #f3f8c2 100%);
+    border: 2px solid #d9c37a;
+    border-radius: 24px;
+    padding: 2rem 1.75rem 1.75rem;
+    box-shadow: 0 28px 64px rgba(27, 47, 32, 0.35);
+    animation: repayCardPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+.repay-exchange-stage { position: relative; width: 240px; height: 155px; margin: 0 auto 0.9rem; }
+.re-hand-left { position: absolute; left: 4px; bottom: 12px; animation: reHandInL 0.75s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.re-hand-right { position: absolute; right: 4px; bottom: 12px; animation: reHandInR 0.75s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.re-gold-ring { position: absolute; left: 26px; top: 12px; animation: reGoldGlide 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
+.re-money-bill { position: absolute; right: 26px; top: 56px; animation: reMoneyGlide 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both; }
+.re-check-badge {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(0);
+    font-size: 2rem; color: #15803d; background: #fff; border-radius: 50%;
+    box-shadow: 0 4px 16px rgba(21, 128, 61, 0.35);
+    animation: reCheckPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.95s forwards;
+}
+.re-spark { position: absolute; color: #c9a23f; font-size: 1.15rem; animation: reSpark 1.3s ease-in-out infinite; }
+.re-s1 { top: 4px; left: 46%; }
+.re-s2 { top: 38px; right: 16%; animation-delay: 0.4s; }
+@keyframes repayCardPop { from { opacity: 0; transform: scale(0.86) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes reHandInL { from { transform: translateX(-34px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes reHandInR { from { transform: translateX(34px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes reGoldGlide {
+    0%   { transform: translateX(0) scale(0.75); opacity: 0; }
+    25%  { opacity: 1; }
+    100% { transform: translateX(118px) scale(1.06); opacity: 1; filter: drop-shadow(0 0 14px rgba(217, 195, 122, 0.95)); }
+}
+@keyframes reMoneyGlide {
+    0%   { transform: translateX(0) rotate(8deg) scale(0.85); opacity: 0; }
+    25%  { opacity: 1; }
+    100% { transform: translateX(-118px) rotate(-6deg) scale(1); opacity: 1; filter: drop-shadow(0 6px 12px rgba(21, 128, 61, 0.32)); }
+}
+@keyframes reCheckPop {
+    0%   { transform: translate(-50%, -50%) scale(0); }
+    70%  { transform: translate(-50%, -50%) scale(1.18); }
+    100% { transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes reSpark { 0%, 100% { transform: scale(0.75); opacity: 0.45; } 50% { transform: scale(1.25); opacity: 1; } }
 </style>
 
     <div class="col-lg-4">
@@ -577,10 +649,12 @@
         }
         e.preventDefault();
         const form = this;
+        const amtEl = document.getElementById('paidAnimAmount');
+        if (amtEl) amtEl.textContent = document.getElementById('totalRepayDisplay').value || '';
         document.getElementById('paidAnimOverlay').classList.remove('d-none');
         setTimeout(function () {
             form.submit();
-        }, 900);
+        }, 1450);
     });
     if (preselectedPawnId) {
         const found = openPawns.find(p => String(p.id) === String(preselectedPawnId));

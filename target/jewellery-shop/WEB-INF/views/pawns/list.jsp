@@ -249,22 +249,38 @@
         overflow: hidden;
         animation: popInCard 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
-    .hand-buy-stage { position: relative; width: 220px; height: 150px; margin: 0 auto 1rem; }
-    .hb-hand-left { position: absolute; left: 8px; bottom: 18px; animation: handSlideRight 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .hb-hand-right { position: absolute; right: 8px; bottom: 18px; animation: handSlideLeft 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .hb-gold-ring { position: absolute; left: 50%; top: 22px; transform: translateX(-50%); animation: goldDropGlow 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .hb-sparkle { position: absolute; color: #c9a23f; font-size: 1.15rem; animation: sparkPulse 1.4s ease-in-out infinite; }
-    .hb-s1 { top: 8px; left: 32%; animation-delay: 0.2s; }
-    .hb-s2 { top: 14px; right: 28%; animation-delay: 0.5s; }
-    .hb-s3 { top: 52px; left: 18%; animation-delay: 0.8s; }
-    @keyframes handSlideRight { 0% { transform: translateX(-38px); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
-    @keyframes handSlideLeft { 0% { transform: translateX(38px); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
-    @keyframes goldDropGlow {
-        0%   { transform: translate(-50%, -36px) scale(0.6); opacity: 0; }
-        60%  { transform: translate(-50%, 6px) scale(1.12); opacity: 1; }
-        100% { transform: translate(-50%, 0) scale(1); opacity: 1; filter: drop-shadow(0 0 14px rgba(217, 195, 122, 0.9)); }
+    .hand-buy-stage { position: relative; width: 240px; height: 155px; margin: 0 auto 0.9rem; }
+    .hb-hand-left { position: absolute; left: 4px; bottom: 12px; animation: handSlideRight 0.75s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .hb-hand-right { position: absolute; right: 4px; bottom: 12px; animation: handSlideLeft 0.75s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .hb-money-bill { position: absolute; left: 26px; top: 14px; animation: hbMoneyGlide 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
+    .hb-gold-ring { position: absolute; right: 32px; top: 44px; animation: hbGoldGlide 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both; }
+    .hb-check-badge {
+        position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(0);
+        font-size: 2rem; color: #15803d; background: #fff; border-radius: 50%;
+        box-shadow: 0 4px 16px rgba(21, 128, 61, 0.35);
+        animation: hbCheckPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.95s forwards;
     }
-    @keyframes sparkPulse { 0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.4; } 50% { transform: scale(1.25) rotate(20deg); opacity: 1; } }
+    .hb-sparkle { position: absolute; color: #c9a23f; font-size: 1.15rem; animation: sparkPulse 1.3s ease-in-out infinite; }
+    .hb-s1 { top: 4px; left: 46%; }
+    .hb-s2 { top: 38px; right: 16%; animation-delay: 0.4s; }
+    @keyframes handSlideRight { from { transform: translateX(-34px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    @keyframes handSlideLeft { from { transform: translateX(34px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    @keyframes hbMoneyGlide {
+        0%   { transform: translateX(0) rotate(-8deg) scale(0.85); opacity: 0; }
+        25%  { opacity: 1; }
+        100% { transform: translateX(118px) rotate(6deg) scale(1); opacity: 1; filter: drop-shadow(0 6px 12px rgba(21, 128, 61, 0.32)); }
+    }
+    @keyframes hbGoldGlide {
+        0%   { transform: translateX(0) scale(0.75); opacity: 0; }
+        25%  { opacity: 1; }
+        100% { transform: translateX(-114px) scale(1.06); opacity: 1; filter: drop-shadow(0 0 14px rgba(217, 195, 122, 0.95)); }
+    }
+    @keyframes hbCheckPop {
+        0%   { transform: translate(-50%, -50%) scale(0); }
+        70%  { transform: translate(-50%, -50%) scale(1.18); }
+        100% { transform: translate(-50%, -50%) scale(1); }
+    }
+    @keyframes sparkPulse { 0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.45; } 50% { transform: scale(1.25) rotate(20deg); opacity: 1; } }
     @keyframes popInCard { from { opacity: 0; transform: scale(0.88) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
     @keyframes fadeInBg { from { opacity: 0; } to { opacity: 1; } }
 </style>
@@ -274,25 +290,39 @@
         <div class="hand-buy-stage" aria-hidden="true">
             <i class="bi bi-stars hb-sparkle hb-s1"></i>
             <i class="bi bi-stars hb-sparkle hb-s2"></i>
-            <i class="bi bi-gem hb-sparkle hb-s3"></i>
-            <svg class="hb-gold-ring" width="72" height="72" viewBox="0 0 72 72" fill="none">
-                <circle cx="36" cy="40" r="18" stroke="#c9962b" stroke-width="7"/>
-                <circle cx="36" cy="40" r="18" stroke="#f3f8c2" stroke-width="2" stroke-dasharray="14 28"/>
-                <polygon points="36,10 45,21 36,28 27,21" fill="#32533a" stroke="#d9c37a" stroke-width="2"/>
+            <i class="bi bi-check-circle-fill hb-check-badge"></i>
+
+            <!-- Gold Ring pledged to Shop (top lane, left -> right) -->
+            <svg class="hb-gold-ring" width="62" height="62" viewBox="0 0 62 62" fill="none">
+                <circle cx="31" cy="36" r="15" stroke="#c9962b" stroke-width="6"/>
+                <circle cx="31" cy="36" r="15" stroke="#f3f8c2" stroke-width="1.8" stroke-dasharray="10 22"/>
+                <polygon points="31,8 39,18 31,24 23,18" fill="#32533a" stroke="#d9c37a" stroke-width="2"/>
             </svg>
-            <svg class="hb-hand-left" width="84" height="58" viewBox="0 0 84 58" fill="none">
-                <path d="M4 34 H38 C46 34 52 28 58 28 H72 C76 28 78 33 74 36 L58 45 H26 L4 48 Z" fill="#e8be96" stroke="#8a5a36" stroke-width="2"/>
-                <rect x="0" y="31" width="16" height="20" rx="3" fill="#32533a"/>
+
+            <!-- Loan Cash given to Customer (middle lane, right -> left) -->
+            <svg class="hb-money-bill" width="66" height="40" viewBox="0 0 66 40" fill="none">
+                <rect x="2" y="6" width="62" height="30" rx="6" fill="#15803d" stroke="#f3f8c2" stroke-width="2"/>
+                <rect x="8" y="11" width="50" height="20" rx="3" stroke="#bbf7d0" stroke-width="1.5" stroke-dasharray="4 2"/>
+                <circle cx="33" cy="21" r="6" fill="#dcfce7"/>
+                <text x="33" y="25" text-anchor="middle" fill="#15803d" font-size="11" font-weight="700">$</text>
             </svg>
-            <svg class="hb-hand-right" width="84" height="58" viewBox="0 0 84 58" fill="none">
-                <path d="M80 34 H46 C38 34 32 28 26 28 H12 C8 28 6 33 10 36 L26 45 H58 L80 48 Z" fill="#dca97b" stroke="#7a4c2a" stroke-width="2"/>
-                <rect x="68" y="31" width="16" height="20" rx="3" fill="#243d2a"/>
+
+            <!-- Customer Hand (Left) -->
+            <svg class="hb-hand-left" width="84" height="54" viewBox="0 0 84 54" fill="none">
+                <path d="M4 32 H38 C46 32 52 26 58 26 H72 C76 26 78 31 74 34 L58 43 H26 L4 46 Z" fill="#e8be96" stroke="#8a5a36" stroke-width="2"/>
+                <rect x="0" y="29" width="16" height="20" rx="3" fill="#32533a"/>
+            </svg>
+
+            <!-- Shop Hand (Right) -->
+            <svg class="hb-hand-right" width="84" height="54" viewBox="0 0 84 54" fill="none">
+                <path d="M80 32 H46 C38 32 32 26 26 26 H12 C8 26 6 31 10 34 L26 43 H58 L80 46 Z" fill="#dca97b" stroke="#7a4c2a" stroke-width="2"/>
+                <rect x="68" y="29" width="16" height="20" rx="3" fill="#243d2a"/>
             </svg>
         </div>
         <span class="badge rounded-pill badge-gold px-3 py-1 mb-2">
-            <i class="bi bi-check-circle-fill me-1"></i>Gold Pledged &amp; Secured
+            <i class="bi bi-check-circle-fill me-1"></i>Gold Pledged &amp; Loan Issued
         </span>
-        <h4 class="font-luxury mb-1" style="color:#243d2a;">Gold Item Successfully Received!</h4>
+        <h4 class="font-luxury mb-1" style="color:#243d2a;">Gold Received &amp; Loan Given!</h4>
         <p class="small mb-3" style="color:#5a6a5e;">
             Pawn Ticket <strong>#<c:out value="${param.ticket}"/></strong> has been created and the pledged gold is safely stored in custody.
         </p>
