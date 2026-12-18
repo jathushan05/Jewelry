@@ -14,7 +14,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/theme.css?v=pale-gold-1" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/emerald.css?v=3" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/assets/css/light.css?v=13" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/light.css?v=14" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/motion.css?v=1" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </head>

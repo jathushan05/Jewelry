@@ -565,13 +565,44 @@
         @keyframes abiraFadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
         @media (max-width: 992px) {
-            .abira-page { padding: 1.2rem 1.4rem 2rem; }
+            .abira-page { padding: 1.1rem 1.25rem 2rem; }
             .abira-nav-links { display: none; }
-            .abira-hero-top { grid-template-columns: 1fr; gap: 1.6rem; }
-            .collection-card { max-width: 240px; }
-            .abira-hero-bottom { grid-template-columns: 1fr; gap: 1.8rem; margin-top: 2rem; }
-            .cta-block { align-items: center; text-align: center; }
-            .portrait-frame img { height: 320px; }
+            .abira-hero-top { grid-template-columns: 1fr; gap: 1.4rem; margin-top: 0.6rem; }
+            .editorial-headline { order: 1; text-align: center; }
+            .collection-card { order: 2; max-width: 230px; margin: 0 auto; }
+            .abira-hero-bottom { grid-template-columns: 1fr; gap: 1.6rem; margin-top: 1.8rem; }
+            .cta-block { align-items: center; text-align: center; padding-bottom: 0.5rem; }
+            .portrait-frame { max-width: 380px; width: 100%; margin: 0 auto; }
+            .portrait-frame img { height: 300px; }
+        }
+        @media (max-width: 576px) {
+            body.abira-front::before,
+            body.abira-front::after { display: none; }
+            .abira-page { padding: 0.85rem 1rem 2rem; }
+            .abira-nav { padding: 0.2rem 0 0.85rem; gap: 0.6rem; }
+            .abira-brand-logo { width: 36px; height: 36px; }
+            .abira-brand-script { font-size: 1.5rem; }
+            .abira-signin-top { padding: 0.42rem 0.9rem; font-size: 0.7rem; letter-spacing: 0.08em; }
+            .editorial-headline h1 { font-size: clamp(2.15rem, 10.5vw, 3.1rem); line-height: 0.98; }
+            .wax-seal { width: 52px; height: 52px; margin-left: 0.2rem; }
+            .wax-seal::before { inset: 5px; }
+            .wax-seal span { font-size: 1.3rem; }
+            .collection-card { max-width: 210px; padding: 0.9rem; }
+            .collection-card-kicker { font-size: 1rem; margin-bottom: 0.6rem; }
+            .heritage-logo-badge { width: 72px; height: 72px; }
+            .heritage-year { font-size: 2.4rem; }
+            .portrait-frame img { height: 260px; }
+            .cta-square-btn { width: 94px; height: 94px; font-size: 1.75rem; }
+            .signin-modal-backdrop { padding: 0.75rem; align-items: flex-end; }
+            .signin-modal-card {
+                padding: 1.45rem 1.25rem 1.35rem;
+                border-radius: 22px;
+                max-height: 92dvh;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            .signin-input input { font-size: 16px; }
+            .role-toggle-btn, .signin-submit { min-height: 44px; }
         }
     </style>
 </head>
