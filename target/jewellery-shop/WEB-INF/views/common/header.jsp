@@ -14,7 +14,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/theme.css?v=pale-gold-1" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/emerald.css?v=3" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/assets/css/light.css?v=14" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/light.css?v=16" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/motion.css?v=1" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </head>
@@ -36,6 +36,14 @@
     .flip-clock .fc-side i { font-style: normal; color: #d9531e; }
 </style>
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="jewellery-bg-layer no-print" aria-hidden="true">
+    <i class="bi bi-gem jbg-item is-diamond"></i>
+    <i class="bi bi-stars jbg-item"></i>
+    <i class="bi bi-coin jbg-item"></i>
+    <i class="bi bi-gem jbg-item"></i>
+    <i class="bi bi-award jbg-item is-diamond"></i>
+    <i class="bi bi-stars jbg-item"></i>
+</div>
 <div class="app-shell">
     <jsp:include page="/WEB-INF/views/common/sidebar.jsp" />
     <div class="main-wrapper">

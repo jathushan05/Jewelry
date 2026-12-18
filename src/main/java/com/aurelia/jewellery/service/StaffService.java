@@ -47,7 +47,7 @@ public class StaffService {
         user.setFullName(cleanName);
         user.setUsername(cleanUsername);
         user.setEmail(cleanEmail);
-        user.setPhone(ValidationUtil.trimOrEmpty(phone));
+        user.setPhone(validatePhone(phone));
         user.setPasswordHash(PasswordUtil.hashPassword(cleanPass));
         user.setRole(cleanRole);
         user.setStatus(cleanStatus);
@@ -82,7 +82,7 @@ public class StaffService {
         existing.setFullName(cleanName);
         existing.setUsername(cleanUsername);
         existing.setEmail(cleanEmail);
-        existing.setPhone(ValidationUtil.trimOrEmpty(phone));
+        existing.setPhone(validatePhone(phone));
         existing.setRole(cleanRole);
         existing.setStatus(cleanStatus);
         userDAO.update(existing);
@@ -134,5 +134,25 @@ public class StaffService {
             throw new IllegalArgumentException("Status must be ACTIVE or INACTIVE.");
         }
         return clean;
+    }
+
+    private static String validatePhone(String raw) {
+        String clean = raw == null ? "" : raw.trim();
+        if (clean.isEmpty() || "+94".equals(clean)) {
+            return "";
+        }
+        if (clean.startsWith("+94")) {
+            clean = clean.substring(3).trim();
+        } else if (clean.startsWith("94") && clean.length() == 11) {
+            clean = clean.substring(2);
+        }
+        clean = clean.replaceAll("[\\s-]+", "");
+        if (!clean.matches("\\d{9,10}")) {
+            throw new IllegalArgumentException("Phone number must be 9 or 10 digits (numbers only).");
+        }
+        if (clean.length() == 10 && clean.startsWith("0")) {
+            clean = clean.substring(1);
+        }
+        return "+94" + clean;
     }
 }

@@ -227,4 +227,89 @@
     </div>
 </div>
 
+<c:if test="${param.created == '1'}">
+<style>
+    .pawn-created-backdrop {
+        position: fixed; inset: 0; z-index: 2200;
+        background: rgba(27, 47, 32, 0.56);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        display: flex; align-items: center; justify-content: center;
+        animation: fadeInBg 0.25s ease-out both;
+    }
+    .pawn-created-card {
+        width: min(440px, 92vw);
+        background: linear-gradient(155deg, #ffffff 0%, #f8f8f2 60%, #f3f8c2 100%);
+        border: 2px solid #d9c37a;
+        border-radius: 24px;
+        padding: 2rem 1.75rem 1.75rem;
+        text-align: center;
+        box-shadow: 0 28px 64px rgba(27, 47, 32, 0.35);
+        position: relative;
+        overflow: hidden;
+        animation: popInCard 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .hand-buy-stage { position: relative; width: 220px; height: 150px; margin: 0 auto 1rem; }
+    .hb-hand-left { position: absolute; left: 8px; bottom: 18px; animation: handSlideRight 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .hb-hand-right { position: absolute; right: 8px; bottom: 18px; animation: handSlideLeft 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .hb-gold-ring { position: absolute; left: 50%; top: 22px; transform: translateX(-50%); animation: goldDropGlow 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .hb-sparkle { position: absolute; color: #c9a23f; font-size: 1.15rem; animation: sparkPulse 1.4s ease-in-out infinite; }
+    .hb-s1 { top: 8px; left: 32%; animation-delay: 0.2s; }
+    .hb-s2 { top: 14px; right: 28%; animation-delay: 0.5s; }
+    .hb-s3 { top: 52px; left: 18%; animation-delay: 0.8s; }
+    @keyframes handSlideRight { 0% { transform: translateX(-38px); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
+    @keyframes handSlideLeft { 0% { transform: translateX(38px); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
+    @keyframes goldDropGlow {
+        0%   { transform: translate(-50%, -36px) scale(0.6); opacity: 0; }
+        60%  { transform: translate(-50%, 6px) scale(1.12); opacity: 1; }
+        100% { transform: translate(-50%, 0) scale(1); opacity: 1; filter: drop-shadow(0 0 14px rgba(217, 195, 122, 0.9)); }
+    }
+    @keyframes sparkPulse { 0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.4; } 50% { transform: scale(1.25) rotate(20deg); opacity: 1; } }
+    @keyframes popInCard { from { opacity: 0; transform: scale(0.88) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes fadeInBg { from { opacity: 0; } to { opacity: 1; } }
+</style>
+
+<div class="pawn-created-backdrop" id="pawnCreatedOverlay" onclick="if(event.target===this)this.remove()">
+    <div class="pawn-created-card">
+        <div class="hand-buy-stage" aria-hidden="true">
+            <i class="bi bi-stars hb-sparkle hb-s1"></i>
+            <i class="bi bi-stars hb-sparkle hb-s2"></i>
+            <i class="bi bi-gem hb-sparkle hb-s3"></i>
+            <svg class="hb-gold-ring" width="72" height="72" viewBox="0 0 72 72" fill="none">
+                <circle cx="36" cy="40" r="18" stroke="#c9962b" stroke-width="7"/>
+                <circle cx="36" cy="40" r="18" stroke="#f3f8c2" stroke-width="2" stroke-dasharray="14 28"/>
+                <polygon points="36,10 45,21 36,28 27,21" fill="#32533a" stroke="#d9c37a" stroke-width="2"/>
+            </svg>
+            <svg class="hb-hand-left" width="84" height="58" viewBox="0 0 84 58" fill="none">
+                <path d="M4 34 H38 C46 34 52 28 58 28 H72 C76 28 78 33 74 36 L58 45 H26 L4 48 Z" fill="#e8be96" stroke="#8a5a36" stroke-width="2"/>
+                <rect x="0" y="31" width="16" height="20" rx="3" fill="#32533a"/>
+            </svg>
+            <svg class="hb-hand-right" width="84" height="58" viewBox="0 0 84 58" fill="none">
+                <path d="M80 34 H46 C38 34 32 28 26 28 H12 C8 28 6 33 10 36 L26 45 H58 L80 48 Z" fill="#dca97b" stroke="#7a4c2a" stroke-width="2"/>
+                <rect x="68" y="31" width="16" height="20" rx="3" fill="#243d2a"/>
+            </svg>
+        </div>
+        <span class="badge rounded-pill badge-gold px-3 py-1 mb-2">
+            <i class="bi bi-check-circle-fill me-1"></i>Gold Pledged &amp; Secured
+        </span>
+        <h4 class="font-luxury mb-1" style="color:#243d2a;">Gold Item Successfully Received!</h4>
+        <p class="small mb-3" style="color:#5a6a5e;">
+            Pawn Ticket <strong>#<c:out value="${param.ticket}"/></strong> has been created and the pledged gold is safely stored in custody.
+        </p>
+        <button type="button" class="btn btn-gold px-4 rounded-pill"
+                onclick="document.getElementById('pawnCreatedOverlay').remove()">
+            Continue
+        </button>
+    </div>
+</div>
+<script>
+    if (window.history && window.history.replaceState) {
+        const u = new URL(window.location.href);
+        u.searchParams.delete('created');
+        u.searchParams.delete('ticket');
+        window.history.replaceState({}, document.title, u.toString());
+    }
+</script>
+</c:if>
+
 <jsp:include page="/WEB-INF/views/common/footer.jsp" />

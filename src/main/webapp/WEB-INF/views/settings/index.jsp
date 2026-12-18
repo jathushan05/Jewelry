@@ -917,7 +917,7 @@
                 + '<td><div class="input-group input-group-sm"><input type="number" step="0.01" min="0.01" max="100" class="form-control fw-semibold" value="' + (r.rate ?? '') + '" oninput="ieUpdateRange(' + idx + ',\'rate\',this.value)" placeholder="2.00"><span class="input-group-text">%</span></div></td>'
                 + '<td id="ieRangePrev_' + idx + '">' + rangePreviewHtml(r) + '</td>'
                 + '<td class="text-end text-nowrap">'
-                +   '<button type="button" class="btn btn-outline-gold btn-sm py-0 px-2 me-1" style="min-height:28px;" onclick="toggleIeRangeSlabs(' + idx + ')" title="Edit 1st Mo &amp; 2nd Mo+ slab rates"><i class="bi bi-sliders"></i></button>'
+                +   '<button type="button" class="btn btn-outline-gold btn-sm py-0 px-2 me-1" style="min-height:28px;" onclick="toggleIeRangeSlabs(' + idx + ')" title="Edit interest rates"><i class="bi bi-pencil"></i></button>'
                 +   '<button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" style="min-height:28px;" onclick="ieRemoveRange(' + idx + ')" title="Remove"><i class="bi bi-trash"></i></button>'
                 + '</td>';
             tbody.appendChild(tr);
@@ -998,7 +998,7 @@
     function ieAddRange() {
         const defRate = parseFloat(document.getElementById('ieNonOverdueRate')?.value) || 2.00;
         const lastMax = ieRanges.length && ieRanges[ieRanges.length - 1].max ? Number(ieRanges[ieRanges.length - 1].max) + 1 : 0;
-        ieRanges.push({ min: lastMax, max: lastMax === 0 ? 50000 : '', rate: defRate, fm: null, sm: null, _open: true });
+        ieRanges.push({ min: lastMax, max: lastMax === 0 ? 50000 : '', rate: defRate, fm: null, sm: null, _open: false });
         renderIeRanges();
         scheduleIeAutoSave();
     }

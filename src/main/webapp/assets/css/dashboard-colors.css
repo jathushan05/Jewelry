@@ -1,34 +1,24 @@
-/* Abira Jewellery Dashboard Liquid Glass KPI colours (Ivory + Burgundy + Gold) */
-.page-content .kpi-card {
-  color: #3c1518 !important;
-}
-.page-content .kpi-card .kpi-label {
-  color: #755053 !important;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-}
-.page-content .kpi-card .kpi-value {
-  color: #3c1518 !important;
-}
-.page-content .kpi-card .text-secondary {
-  color: #7c585b !important;
-}
+/* Abira Jewellery Dashboard Liquid Glass KPI colours (Botanical Forest + Lemon + Gold) */
+.page-content .kpi-card { color: #223026 !important; }
+.page-content .kpi-card .kpi-label { color: #5a6a5e !important; font-weight: 700; letter-spacing: 0.05em; }
+.page-content .kpi-card .kpi-value { color: #223026 !important; }
+.page-content .kpi-card .text-secondary { color: #5a6a5e !important; }
 
-/* Individual KPI accents harmonised with Front Page (Burgundy + Burnished Gold) */
-.page-content .dash-in.d1 > :nth-child(1) .kpi-card { --accent: #7a0810; }
-.page-content .dash-in.d1 > :nth-child(1) .kpi-value { color: #7a0810 !important; }
+/* Individual KPI accents harmonised with Front Page (Forest Green + Gold) */
+.page-content .dash-in.d1 > :nth-child(1) .kpi-card { --accent: #32533a; }
+.page-content .dash-in.d1 > :nth-child(1) .kpi-value { color: #243d2a !important; }
 
-.page-content .dash-in.d1 > :nth-child(2) .kpi-card { --accent: #d4a442; }
-.page-content .dash-in.d1 > :nth-child(2) .kpi-value { color: #9e6d1c !important; }
+.page-content .dash-in.d1 > :nth-child(2) .kpi-card { --accent: #c9a23f; }
+.page-content .dash-in.d1 > :nth-child(2) .kpi-value { color: #8c6614 !important; }
 
-.page-content .dash-in.d1 > :nth-child(3) .kpi-card { --accent: #54040a; }
-.page-content .dash-in.d1 > :nth-child(3) .kpi-value { color: #3c1518 !important; }
+.page-content .dash-in.d1 > :nth-child(3) .kpi-card { --accent: #1b2f20; }
+.page-content .dash-in.d1 > :nth-child(3) .kpi-value { color: #223026 !important; }
 
 .page-content .dash-in.d2 > :nth-child(1) .kpi-card { --accent: #15803d; }
 .page-content .dash-in.d2 > :nth-child(1) .kpi-value { color: #15803d !important; }
 
-.page-content .dash-in.d2 > :nth-child(2) .kpi-card { --accent: #c48824; }
-.page-content .dash-in.d2 > :nth-child(2) .kpi-value { color: #9e6514 !important; }
+.page-content .dash-in.d2 > :nth-child(2) .kpi-card { --accent: #d9c37a; }
+.page-content .dash-in.d2 > :nth-child(2) .kpi-value { color: #9c7218 !important; }
 
 .page-content .dash-in.d2 > :nth-child(3) .kpi-card { --accent: #b91c1c; }
 .page-content .dash-in.d2 > :nth-child(3) .kpi-value { color: #b91c1c !important; }

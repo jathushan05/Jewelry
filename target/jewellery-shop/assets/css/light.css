@@ -1,55 +1,55 @@
 /* ==========================================================================
-   Abira Jewellery — Ivory, Royal Burgundy & Burnished Gold Liquid Glass Theme
-   Matches the Editorial Front Page (#F4EFE4 Ivory | #7A0810 Burgundy | #D4A442 Gold)
+   Abira Jewellery — Botanical Forest Green, Lemon Cream & Gold Liquid Glass
+   Matches Front Page (#32533a Forest | #f3f8c2 Lemon | #e7e9da Sage | #d9c37a Gold)
    ========================================================================== */
 :root {
-  --ivory: #f4efe4;
-  --ivory-2: #eae1cf;
-  --burgundy: #7a0810;
-  --burgundy-dark: #54040a;
-  --burgundy-soft: #96222a;
-  --gold: #d4a442;
+  --forest: #32533a;
+  --forest-dark: #243d2a;
+  --forest-deep: #1b2f20;
+  --lemon: #f3f8c2;
+  --sage-bg: #e7e9da;
+  --cream: #f8f8f2;
+  --gold: #d9c37a;
   --gold-d: #a6781f;
-  --ink: #3c1518;
+  --ink: #223026;
 
-  --cream: #f4efe4;
-  --amber: #d4a442;
-  --amber-d: #7a0810;
-  --sky: #d4a442;
-  --sky-d: #7a0810;
-  --emerald: #68040b;
-  --emerald-2: #d4a442;
-  --lime: #d4a442;
-  --lime-d: #a6781f;
-  --mist: rgba(244, 239, 228, 0.80);
-  --bg-obsidian: #f4efe4;
-  --border-subtle: rgba(122, 8, 16, 0.14);
-  --border-strong: rgba(212, 164, 66, 0.55);
+  --amber: #c9a23f;
+  --amber-d: #32533a;
+  --sky: #d9c37a;
+  --sky-d: #32533a;
+  --emerald: #243d2a;
+  --emerald-2: #32533a;
+  --lime: #32533a;
+  --lime-d: #243d2a;
+  --mist: rgba(248, 248, 242, 0.82);
+  --bg-obsidian: #f8f8f2;
+  --border-subtle: rgba(50, 83, 58, 0.14);
+  --border-strong: rgba(217, 195, 122, 0.65);
 
   /* Liquid Glass Tokens */
-  --glass-bg: rgba(255, 252, 246, 0.72);
-  --glass-bg-strong: rgba(252, 248, 239, 0.90);
+  --glass-bg: rgba(255, 255, 250, 0.76);
+  --glass-bg-strong: rgba(248, 248, 242, 0.94);
   --glass-border: rgba(255, 255, 255, 0.88);
-  --glass-shadow: 0 10px 30px rgba(72, 16, 20, 0.08), 0 2px 8px rgba(72, 16, 20, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.96);
-  --glass-shadow-hover: 0 16px 38px rgba(72, 16, 20, 0.13), 0 4px 12px rgba(72, 16, 20, 0.06), inset 0 1px 0 rgba(255, 255, 255, 1);
+  --glass-shadow: 0 10px 30px rgba(27, 47, 32, 0.08), 0 2px 8px rgba(27, 47, 32, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --glass-shadow-hover: 0 16px 38px rgba(27, 47, 32, 0.14), 0 4px 12px rgba(27, 47, 32, 0.07), inset 0 1px 0 rgba(255, 255, 255, 1);
 
   /* Functional Semantic Accents */
   --c-green: #15803d;
   --c-blue: #1d4ed8;
   --c-red: #b91c1c;
-  --c-purple: #7a0810;
+  --c-purple: #32533a;
   --c-orange: #b45309;
   --c-teal: #0f766e;
 }
 
-/* ---------- Warm Ivory Parchment & Champagne Liquid Canvas ---------- */
+/* ---------- Botanical Cream & Soft Lemon Luminous Canvas ---------- */
 body {
   color: var(--ink) !important;
   background:
-    radial-gradient(circle at 12% 14%, rgba(212, 164, 66, 0.22) 0%, transparent 42%),
-    radial-gradient(circle at 88% 12%, rgba(122, 8, 16, 0.09) 0%, transparent 40%),
-    radial-gradient(circle at 78% 86%, rgba(212, 164, 66, 0.20) 0%, transparent 44%),
-    linear-gradient(135deg, #f6f2e9 0%, #f1eadb 52%, #ebe2d0 100%) !important;
+    radial-gradient(circle at 12% 14%, rgba(243, 248, 194, 0.62) 0%, transparent 44%),
+    radial-gradient(circle at 88% 12%, rgba(50, 83, 58, 0.10) 0%, transparent 42%),
+    radial-gradient(circle at 78% 86%, rgba(217, 195, 122, 0.25) 0%, transparent 46%),
+    linear-gradient(135deg, #f8f8f2 0%, #eef2e2 52%, #e7e9da 100%) !important;
   background-attachment: fixed !important;
 }
 body:not(.login-page)::before,
@@ -60,6 +60,39 @@ body:not(.login-page)::after {
 }
 .vault::before { display: none !important; animation: none !important; }
 .kpi-icon { animation: none !important; }
+
+/* ---------- Ambient Floating Jewellery Background ---------- */
+.jewellery-bg-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.main-wrapper {
+  position: relative;
+  z-index: 1;
+}
+.jbg-item {
+  position: absolute;
+  opacity: 0.055;
+  color: #b48a28;
+  filter: drop-shadow(0 2px 6px rgba(217, 195, 122, 0.25));
+  animation: jFloat 18s ease-in-out infinite;
+}
+.jbg-item.is-diamond { color: #32533a; opacity: 0.045; }
+.jbg-item:nth-child(1) { top: 8%;  left: 22%; font-size: 2.2rem; animation-duration: 14s; animation-delay: 0s; }
+.jbg-item:nth-child(2) { top: 24%; left: 82%; font-size: 2.8rem; animation-duration: 19s; animation-delay: -3s; }
+.jbg-item:nth-child(3) { top: 55%; left: 16%; font-size: 1.9rem; animation-duration: 17s; animation-delay: -6s; }
+.jbg-item:nth-child(4) { top: 72%; left: 76%; font-size: 2.5rem; animation-duration: 21s; animation-delay: -9s; }
+.jbg-item:nth-child(5) { top: 40%; left: 50%; font-size: 1.7rem; animation-duration: 15s; animation-delay: -4s; }
+.jbg-item:nth-child(6) { top: 85%; left: 36%; font-size: 2.1rem; animation-duration: 18s; animation-delay: -11s; }
+
+@keyframes jFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+  35%      { transform: translateY(-22px) rotate(8deg) scale(1.06); }
+  70%      { transform: translateY(14px) rotate(-6deg) scale(0.96); }
+}
 
 /* ---------- Smooth Liquid Glass Micro-Animations ---------- */
 @keyframes lgRise {
@@ -94,86 +127,134 @@ body:not(.login-page)::after {
 .btn-gold:active,
 .btn-outline-gold:active,
 .settings-tab-btn:active { transform: scale(0.97); }
-.sidebar .sidebar-link:hover { transform: translateX(3px); }
 .dropdown-menu.show { animation: lgPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .modal.show .modal-content { animation: lgPopIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @media (prefers-reduced-motion: reduce) {
-  .dash-in, .vault::after, .page-content > .luxury-card, .page-content > .row,
+  .dash-in, .vault::after, .jbg-item, .page-content > .luxury-card, .page-content > .row,
   .dropdown-menu.show, .modal.show .modal-content {
     animation: none !important;
   }
 }
 
-/* ---------- Royal Burgundy Velvet Liquid Glass Sidebar & Footer ---------- */
+/* ---------- Forest Green Liquid Glass Sidebar + Hover Animations ---------- */
 .app-shell .sidebar {
-  background: linear-gradient(180deg, rgba(112, 8, 16, 0.95) 0%, rgba(68, 4, 9, 0.98) 100%) !important;
+  background: linear-gradient(180deg, rgba(50, 83, 58, 0.96) 0%, rgba(27, 47, 32, 0.99) 100%) !important;
   -webkit-backdrop-filter: blur(26px) saturate(160%) !important;
   backdrop-filter: blur(26px) saturate(160%) !important;
-  border-right: 1px solid rgba(212, 164, 66, 0.28) !important;
-  box-shadow: 6px 0 32px rgba(68, 4, 9, 0.28), inset -1px 0 0 rgba(242, 207, 120, 0.14) !important;
+  border-right: 1px solid rgba(243, 248, 194, 0.22) !important;
+  box-shadow: 6px 0 32px rgba(27, 47, 32, 0.26), inset -1px 0 0 rgba(243, 248, 194, 0.12) !important;
 }
 .sidebar .sidebar-brand,
 .sidebar .sidebar-footer {
-  border-color: rgba(212, 164, 66, 0.24) !important;
-  background: rgba(255, 248, 237, 0.03) !important;
+  border-color: rgba(243, 248, 194, 0.18) !important;
+  background: rgba(243, 248, 194, 0.04) !important;
+}
+.sidebar .brand-emblem {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+.sidebar .sidebar-brand:hover .brand-emblem {
+  transform: rotate(-6deg) scale(1.08);
+  box-shadow: 0 0 20px rgba(243, 248, 194, 0.42);
 }
 .sidebar .brand-title {
-  color: #f2cf78 !important;
-  text-shadow: 0 1px 12px rgba(242, 207, 120, 0.28);
+  color: #f3f8c2 !important;
+  text-shadow: 0 1px 12px rgba(243, 248, 194, 0.24);
 }
 .sidebar .brand-subtitle,
-.sidebar .text-muted { color: #e2c7c0 !important; }
-.sidebar .nav-section-label { color: #f2cf78 !important; font-weight: 700; letter-spacing: 0.06em; }
+.sidebar .text-muted { color: #c7d6c9 !important; }
+.sidebar .nav-section-label {
+  color: #d9c37a !important;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  transition: color 0.2s ease, letter-spacing 0.2s ease;
+}
+.sidebar .nav-section-label:hover {
+  color: #f3f8c2 !important;
+  letter-spacing: 0.12em;
+}
 .sidebar .sidebar-link {
-  color: rgba(255, 248, 240, 0.92) !important;
+  position: relative;
+  overflow: hidden;
+  color: rgba(248, 250, 236, 0.92) !important;
   border-radius: 12px;
   border: 1px solid transparent;
-  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  transition: background 0.24s ease, border-color 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, padding-left 0.24s ease !important;
 }
+.sidebar .sidebar-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(243, 248, 194, 0.18) 50%, transparent 80%);
+  transform: translateX(-120%);
+  transition: transform 0.55s ease;
+  pointer-events: none;
+}
+.sidebar .sidebar-link:hover::before { transform: translateX(120%); }
+.sidebar .sidebar-link::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 99px;
+  background: #f3f8c2;
+  transform: scaleY(0);
+  transition: transform 0.22s ease;
+}
+.sidebar .sidebar-link:hover::after { transform: scaleY(1); }
 .sidebar .sidebar-link:hover {
-  background: rgba(242, 207, 120, 0.14) !important;
-  color: #fffaf2 !important;
-  border-color: rgba(242, 207, 120, 0.34) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 248, 237, 0.18);
+  background: rgba(243, 248, 194, 0.14) !important;
+  color: #f3f8c2 !important;
+  border-color: rgba(217, 195, 122, 0.42) !important;
+  transform: translateX(5px) !important;
+  padding-left: 1.25rem !important;
+  box-shadow: 0 6px 16px rgba(15, 29, 18, 0.22), inset 0 1px 0 rgba(243, 248, 194, 0.22) !important;
+}
+.sidebar .sidebar-link i {
+  font-size: 1.05rem;
+  color: #d9c37a !important;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease !important;
+}
+.sidebar .sidebar-link:hover i {
+  color: #f3f8c2 !important;
+  transform: scale(1.2) rotate(-8deg) !important;
 }
 .sidebar .sidebar-link.active {
-  background: linear-gradient(135deg, #f2cf78 0%, #c99634 100%) !important;
-  color: #4a0409 !important;
+  background: linear-gradient(135deg, #f3f8c2 0%, #d9c37a 100%) !important;
+  color: #1b2f20 !important;
   font-weight: 700;
-  border-color: rgba(255, 250, 235, 0.6) !important;
-  box-shadow: 0 6px 18px rgba(212, 164, 66, 0.36), inset 0 1px 1px rgba(255, 255, 255, 0.65) !important;
+  border-color: rgba(255, 255, 255, 0.65) !important;
+  box-shadow: 0 8px 20px rgba(217, 195, 122, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.7) !important;
 }
-.sidebar .sidebar-link i { font-size: 1.05rem; color: #f2cf78 !important; }
-.sidebar .sidebar-link:nth-of-type(3n+2) i { color: #fae0a2 !important; }
-.sidebar .sidebar-link:nth-of-type(3n) i { color: #e6b85c !important; }
-.sidebar .sidebar-link.active i { color: #4a0409 !important; }
-.sidebar .sidebar-footer .text-dark { color: #fffaf2 !important; }
+.sidebar .sidebar-link.active i { color: #1b2f20 !important; }
+.sidebar .sidebar-footer .text-dark { color: #f8faec !important; }
 .sidebar .logout-link,
 .sidebar .logout-link:hover { color: #fecaca !important; }
 .sidebar .logout-link i { color: #fca5a5 !important; }
 
 footer, .app-footer {
-  background: #54040a !important;
-  color: #f4efe4 !important;
-  border-top: 1px solid rgba(212, 164, 66, 0.32);
+  background: #1b2f20 !important;
+  color: #e7e9da !important;
+  border-top: 1px solid rgba(243, 248, 194, 0.22);
 }
 
-/* ---------- Frosted Ivory Liquid Glass Topbar ---------- */
+/* ---------- Frosted Botanical Liquid Glass Topbar ---------- */
 .topbar {
-  background: rgba(248, 244, 235, 0.76) !important;
+  background: rgba(248, 248, 242, 0.80) !important;
   -webkit-backdrop-filter: blur(24px) saturate(175%) !important;
   backdrop-filter: blur(24px) saturate(175%) !important;
-  border-bottom: 1.5px solid rgba(212, 164, 66, 0.50) !important;
-  box-shadow: 0 4px 20px rgba(72, 16, 20, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.85) !important;
+  border-bottom: 1.5px solid rgba(50, 83, 58, 0.18) !important;
+  box-shadow: 0 4px 20px rgba(27, 47, 32, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.85) !important;
 }
 .topbar .text-gold,
 .page-content h6.text-gold,
 .page-content h4.text-gold,
 .text-gold {
-  color: #7a0810 !important;
+  color: #32533a !important;
 }
-.text-dark { color: #3c1518 !important; }
-.text-secondary { color: #755053 !important; }
+.text-dark { color: #223026 !important; }
+.text-secondary { color: #5a6a5e !important; }
 .text-danger { color: var(--c-red) !important; }
 
 /* ---------- Liquid Glass Cards, Modals & Dropdowns ---------- */
@@ -181,8 +262,8 @@ footer, .app-footer {
   background: var(--glass-bg) !important;
   -webkit-backdrop-filter: blur(22px) saturate(170%) !important;
   backdrop-filter: blur(22px) saturate(170%) !important;
-  border: 1px solid rgba(212, 164, 66, 0.34) !important;
-  border-top: 2px solid rgba(122, 8, 16, 0.55) !important;
+  border: 1px solid rgba(50, 83, 58, 0.16) !important;
+  border-top: 2px solid rgba(50, 83, 58, 0.55) !important;
   border-radius: 20px !important;
   box-shadow: var(--glass-shadow) !important;
   transition: box-shadow 0.2s ease, transform 0.2s ease !important;
@@ -192,28 +273,28 @@ footer, .app-footer {
 }
 .modal-content,
 .dropdown-menu {
-  background: rgba(252, 248, 239, 0.93) !important;
+  background: rgba(252, 253, 248, 0.94) !important;
   -webkit-backdrop-filter: blur(26px) saturate(175%) !important;
   backdrop-filter: blur(26px) saturate(175%) !important;
-  border: 1px solid rgba(212, 164, 66, 0.55) !important;
+  border: 1px solid rgba(50, 83, 58, 0.22) !important;
   border-radius: 18px !important;
-  box-shadow: 0 18px 48px rgba(68, 4, 9, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 18px 48px rgba(27, 47, 32, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
 }
 
-/* ---------- Royal Ivory & Gold Liquid Glass Vault Banner ---------- */
+/* ---------- Botanical Sage & Lemon Liquid Glass Vault Banner ---------- */
 .vault {
   position: relative;
   overflow: hidden;
-  color: #7a0810 !important;
+  color: #1b2f20 !important;
   background: linear-gradient(135deg,
-    rgba(255, 251, 244, 0.88) 0%,
-    rgba(242, 232, 214, 0.84) 55%,
-    rgba(212, 164, 66, 0.36) 100%) !important;
+    rgba(255, 255, 250, 0.92) 0%,
+    rgba(231, 233, 218, 0.88) 54%,
+    rgba(243, 248, 194, 0.68) 100%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
   backdrop-filter: blur(24px) saturate(180%) !important;
-  border: 1px solid rgba(212, 164, 66, 0.72) !important;
+  border: 1px solid rgba(50, 83, 58, 0.26) !important;
   border-radius: 24px !important;
-  box-shadow: 0 14px 36px rgba(104, 6, 14, 0.11), inset 0 1px 1px rgba(255, 255, 255, 0.96) !important;
+  box-shadow: 0 14px 36px rgba(27, 47, 32, 0.11), inset 0 1px 1px rgba(255, 255, 255, 0.96) !important;
 }
 .vault::after {
   content: "" !important;
@@ -225,105 +306,105 @@ footer, .app-footer {
   transform: translateX(-110%);
   animation: lgSheen 7.5s cubic-bezier(0.4, 0, 0.2, 1) 0.6s infinite !important;
 }
-.vault-label { color: #6e393d !important; font-weight: 600; }
-.vault-value { color: #7a0810 !important; }
+.vault-label { color: #5a6a5e !important; font-weight: 600; }
+.vault-value { color: #243d2a !important; }
 .vault-rate {
-  color: #5e3438 !important;
+  color: #495a4e !important;
   font-size: 0.82rem;
   font-weight: 500;
-  background: rgba(255, 252, 246, 0.84) !important;
+  background: rgba(255, 255, 250, 0.86) !important;
   -webkit-backdrop-filter: blur(14px) !important;
   backdrop-filter: blur(14px) !important;
-  border: 1px solid rgba(212, 164, 66, 0.72) !important;
-  box-shadow: 0 4px 12px rgba(72, 16, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(50, 83, 58, 0.24) !important;
+  box-shadow: 0 4px 12px rgba(27, 47, 32, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.96);
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease !important;
 }
 .vault-rate:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 18px rgba(72, 16, 20, 0.13), inset 0 1px 0 rgba(255, 255, 255, 1);
+  box-shadow: 0 8px 18px rgba(27, 47, 32, 0.13), inset 0 1px 0 rgba(255, 255, 255, 1);
 }
-.vault-rate b { color: #7a0810 !important; font-size: 0.95rem; }
+.vault-rate b { color: #243d2a !important; font-size: 0.95rem; }
 
 /* ---------- Liquid Glass KPI Cards ---------- */
-.accent-gold { --accent: #d4a442; }
-.accent-blue { --accent: #7a0810; }
+.accent-gold { --accent: #c9a23f; }
+.accent-blue { --accent: #32533a; }
 .accent-ruby { --accent: #b91c1c; }
-.kpi-card { border-top: 3px solid var(--accent, #7a0810) !important; }
-.kpi-card::after { background: var(--accent, #7a0810); }
+.kpi-card { border-top: 3px solid var(--accent, #32533a) !important; }
+.kpi-card::after { background: var(--accent, #32533a); }
 .kpi-icon {
-  background: color-mix(in srgb, var(--accent, #7a0810) 12%, rgba(255, 251, 244, 0.94)) !important;
+  background: color-mix(in srgb, var(--accent, #32533a) 12%, rgba(255, 255, 250, 0.94)) !important;
   color: var(--ink) !important;
-  border: 1px solid rgba(212, 164, 66, 0.55);
-  box-shadow: 0 4px 12px rgba(72, 16, 20, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(217, 195, 122, 0.55);
+  box-shadow: 0 4px 12px rgba(27, 47, 32, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.92);
 }
 
-/* ---------- Champagne-Ivory Liquid Glass Tables ---------- */
+/* ---------- Sage-Cream Liquid Glass Tables ---------- */
 .table-luxury {
   --bs-table-bg: transparent;
-  --bs-table-color: #3c1518;
-  --bs-table-hover-bg: rgba(212, 164, 66, 0.14);
-  --bs-table-border-color: rgba(122, 8, 16, 0.12);
+  --bs-table-color: #223026;
+  --bs-table-hover-bg: rgba(243, 248, 194, 0.32);
+  --bs-table-border-color: rgba(50, 83, 58, 0.12);
 }
 .table-luxury thead th {
-  background: linear-gradient(135deg, #efe5d3 0%, #e6d7be 100%) !important;
-  color: #7a0810 !important;
-  border-color: rgba(212, 164, 66, 0.50) !important;
+  background: linear-gradient(135deg, #eef2e2 0%, #e7e9da 100%) !important;
+  color: #243d2a !important;
+  border-color: rgba(50, 83, 58, 0.18) !important;
   font-weight: 700;
 }
 .table-luxury tbody tr:nth-child(even) {
-  --bs-table-bg: rgba(244, 239, 228, 0.42);
+  --bs-table-bg: rgba(231, 233, 218, 0.34);
 }
 
-/* ---------- Royal Burgundy & Gold Liquid Gloss Buttons ---------- */
+/* ---------- Forest Green & Gold Liquid Gloss Buttons ---------- */
 .btn-gold {
-  background: linear-gradient(135deg, #8f0c16 0%, #68040b 100%) !important;
-  color: #fff8ed !important;
-  border: 1px solid rgba(212, 164, 66, 0.55) !important;
+  background: linear-gradient(135deg, #32533a 0%, #243d2a 100%) !important;
+  color: #f3f8c2 !important;
+  border: 1px solid rgba(217, 195, 122, 0.55) !important;
   font-weight: 600;
-  box-shadow: 0 4px 14px rgba(104, 4, 11, 0.28), inset 0 1px 1px rgba(255, 248, 237, 0.32);
+  box-shadow: 0 4px 14px rgba(36, 61, 42, 0.28), inset 0 1px 1px rgba(243, 248, 194, 0.28);
   transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
 }
 .btn-gold:hover {
   filter: brightness(1.08);
   color: #ffffff !important;
-  box-shadow: 0 6px 20px rgba(104, 4, 11, 0.38), inset 0 1px 1px rgba(255, 248, 237, 0.45);
+  box-shadow: 0 6px 20px rgba(36, 61, 42, 0.38), inset 0 1px 1px rgba(243, 248, 194, 0.42);
 }
 .btn-outline-gold {
-  color: #7a0810 !important;
-  border: 1px solid rgba(122, 8, 16, 0.42) !important;
-  background: rgba(255, 252, 246, 0.76) !important;
+  color: #32533a !important;
+  border: 1px solid rgba(50, 83, 58, 0.42) !important;
+  background: rgba(255, 255, 250, 0.78) !important;
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 .btn-outline-gold:hover {
-  background: linear-gradient(135deg, #8f0c16 0%, #68040b 100%) !important;
-  color: #fff8ed !important;
-  border-color: #7a0810 !important;
+  background: linear-gradient(135deg, #32533a 0%, #243d2a 100%) !important;
+  color: #f3f8c2 !important;
+  border-color: #32533a !important;
 }
 .btn-outline-primary {
-  color: #7a0810 !important;
-  border-color: rgba(212, 164, 66, 0.85) !important;
-  background: rgba(255, 252, 246, 0.74) !important;
+  color: #32533a !important;
+  border-color: rgba(217, 195, 122, 0.85) !important;
+  background: rgba(255, 255, 250, 0.74) !important;
 }
 .btn-outline-primary:hover {
-  background: #f2cf78 !important;
-  color: #4a0409 !important;
-  border-color: #d4a442 !important;
+  background: #f3f8c2 !important;
+  color: #1b2f20 !important;
+  border-color: #c9a23f !important;
 }
 .btn-outline-danger {
   color: var(--c-red);
   border-color: rgba(185, 28, 28, 0.55);
-  background: rgba(255, 252, 246, 0.74);
+  background: rgba(255, 255, 250, 0.74);
 }
 
 /* ---------- Form Controls ---------- */
 .form-control,
 .form-select,
 .input-group-text {
-  background-color: rgba(255, 253, 249, 0.88);
-  color: #3c1518;
-  border-color: rgba(122, 8, 16, 0.22);
+  background-color: rgba(255, 255, 252, 0.90);
+  color: #223026;
+  border-color: rgba(50, 83, 58, 0.22);
   border-radius: 10px;
 }
 .input-group > .form-control,
@@ -335,16 +416,16 @@ footer, .app-footer {
 .form-control:focus,
 .form-select:focus {
   background-color: #ffffff;
-  color: #3c1518;
-  border-color: #7a0810;
-  box-shadow: 0 0 0 0.22rem rgba(212, 164, 66, 0.34);
+  color: #223026;
+  border-color: #32533a;
+  box-shadow: 0 0 0 0.22rem rgba(217, 195, 122, 0.36);
 }
 
 /* ---------- Status Badges ---------- */
 .badge-active {
-  background: #f2e8d6 !important;
-  color: #7a0810 !important;
-  border: 1px solid #d4a442 !important;
+  background: #eef2e2 !important;
+  color: #243d2a !important;
+  border: 1px solid rgba(50, 83, 58, 0.32) !important;
 }
 .badge-completed {
   background: rgba(209, 250, 229, 0.85) !important;
@@ -352,16 +433,16 @@ footer, .app-footer {
   border: 1px solid rgba(110, 231, 183, 0.78) !important;
 }
 .badge-gold {
-  background: linear-gradient(135deg, #f2cf78, #d4a442) !important;
-  color: #4a0409 !important;
-  border: 1px solid rgba(166, 120, 31, 0.45) !important;
+  background: linear-gradient(135deg, #f3f8c2, #d9c37a) !important;
+  color: #1b2f20 !important;
+  border: 1px solid rgba(166, 120, 31, 0.42) !important;
 }
 .badge-overdue {
   background: rgba(254, 226, 226, 0.88) !important;
   color: #b91c1c !important;
   border: 1px solid rgba(252, 165, 165, 0.78) !important;
 }
-.nav-pills .btn-gold { background: linear-gradient(135deg, #8f0c16 0%, #68040b 100%) !important; color: #fff8ed !important; }
+.nav-pills .btn-gold { background: linear-gradient(135deg, #32533a 0%, #243d2a 100%) !important; color: #f3f8c2 !important; }
 
 /* ---------- Phone / Small-Screen Optimisation ---------- */
 html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
@@ -430,7 +511,7 @@ body { overflow-x: clip; }
   font-size: 0.68rem;
   font-weight: 600;
   margin-bottom: 0.15rem;
-  color: #755053;
+  color: #5a6a5e;
   text-transform: uppercase;
   letter-spacing: 0.02em;
 }
@@ -462,16 +543,16 @@ body { overflow-x: clip; }
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  color: #7a0810;
-  border: 1px solid rgba(122, 8, 16, 0.42);
-  background: rgba(255, 252, 246, 0.82);
+  color: #32533a;
+  border: 1px solid rgba(50, 83, 58, 0.42);
+  background: rgba(255, 255, 250, 0.82);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   cursor: pointer;
   line-height: 1;
 }
-.sort-icon-btn:hover { background: #7a0810; color: #fff8ed; }
+.sort-icon-btn:hover { background: #32533a; color: #f3f8c2; }
 th[data-sort] { cursor: pointer; user-select: none; }
 th[data-sort]:hover { filter: brightness(0.96); }
 th[data-sort] .sort-ind { font-size: 0.72rem; opacity: 0.65; margin-left: 3px; }
-th[data-sort].sorted .sort-ind { opacity: 1; color: #54040a; }
+th[data-sort].sorted .sort-ind { opacity: 1; color: #1b2f20; }

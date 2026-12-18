@@ -39,8 +39,15 @@
             </div>
             <div class="col-md-6">
                 <label class="form-label">Phone</label>
-                <input type="text" class="form-control" name="phone"
-                       value="<c:out value='${staff.phone}'/>">
+                <div class="input-group">
+                    <span class="input-group-text fw-semibold" style="background: #f2e8d6; color: #7a0810;">+94</span>
+                    <input type="text" class="form-control" name="phone" id="staffPhoneInput"
+                           value="<c:out value='${staff.phone}'/>"
+                           maxlength="10" inputmode="numeric" pattern="[0-9]{9,10}"
+                           title="Enter 9 or 10 digits (numbers only; +94 is added automatically)"
+                           placeholder="771234567"
+                           oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)">
+                </div>
             </div>
             <div class="col-md-4">
                 <label class="form-label">Role *</label>
@@ -71,5 +78,17 @@
         </div>
     </form>
 </div>
+
+<script>
+    (function () {
+        const phoneEl = document.getElementById('staffPhoneInput');
+        if (phoneEl && phoneEl.value) {
+            let v = phoneEl.value.trim();
+            if (v.startsWith('+94')) v = v.substring(3).trim();
+            else if (v.startsWith('94') && v.length === 11) v = v.substring(2);
+            phoneEl.value = v.replace(/[^0-9]/g, '').slice(0, 10);
+        }
+    })();
+</script>
 
 <jsp:include page="/WEB-INF/views/common/footer.jsp" />

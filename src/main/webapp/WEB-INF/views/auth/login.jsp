@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <c:set var="shopName" value="${not empty shopSettings.shopName ? shopSettings.shopName : 'Abira Jewellery'}" />
+<c:set var="shopTagline" value="${not empty shopSettings.shopTagline ? shopSettings.shopTagline : 'Crafting Timeless Elegance Since 1987'}" />
 <c:set var="cur" value="${not empty shopSettings.currencySymbol ? shopSettings.currencySymbol : 'LKR '}" />
 <c:set var="isStaff" value="${selectedRole == 'STAFF'}" />
 <c:set var="autoOpenModal" value="${not empty error or not empty flashSuccess or param.signin == '1'}" />
@@ -13,365 +14,384 @@
     <title><c:out value="${shopName}" /> — Fine Gold &amp; Pawn Broking</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
         :root {
-            --ivory: #f4efe4;
-            --ivory-deep: #ebe3d3;
-            --burgundy: #7a0810;
-            --burgundy-dark: #57040a;
-            --burgundy-soft: #96222a;
-            --gold-seal: #d4a442;
-            --gold-bright: #f2cf78;
-            --ink: #3c1518;
+            --forest: #32533a;
+            --forest-dark: #243d2a;
+            --forest-deep: #1b2f20;
+            --lemon: #f3f8c2;
+            --sage-bg: #e7e9da;
+            --cream: #f8f8f2;
+            --gold-soft: #d9c37a;
+            --ink: #223026;
+            --muted: #5a6a5e;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        html { scroll-behavior: smooth; }
+        html { scroll-behavior: smooth; overflow-x: clip; }
         body.abira-front {
             min-height: 100vh;
-            background: var(--ivory);
-            color: var(--burgundy);
+            background: #ffffff;
+            color: var(--ink);
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            overflow-x: hidden;
-            position: relative;
-        }
-        /* Subtle embossed floral background texture on left & right edges */
-        body.abira-front::before,
-        body.abira-front::after {
-            content: "";
-            position: fixed;
-            top: 0;
-            bottom: 0;
-            width: 320px;
-            pointer-events: none;
-            z-index: 0;
-            opacity: 0.42;
-            background-repeat: no-repeat;
-            background-size: contain;
-        }
-        body.abira-front::before {
-            left: 0;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 900' fill='none'%3E%3Cg stroke='%23dfd6c3' stroke-width='2'%3E%3Cpath d='M-20 120 C70 150 120 260 80 390 C40 520 130 620 60 760'/%3E%3Ccircle cx='78' cy='180' r='54' fill='%23ede6d7' fill-opacity='.55'/%3E%3Ccircle cx='120' cy='250' r='36' fill='%23ede6d7' fill-opacity='.45'/%3E%3Cpath d='M40 310 C120 280 185 330 155 410 C125 490 35 450 40 310Z' fill='%23ece5d5' fill-opacity='.5'/%3E%3Ccircle cx='64' cy='580' r='62' fill='%23ede6d7' fill-opacity='.5'/%3E%3Cpath d='M95 480 C160 460 190 520 140 570'/%3E%3C/g%3E%3C/svg%3E");
-        }
-        body.abira-front::after {
-            right: 0;
-            background-position: right center;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 900' fill='none'%3E%3Cg stroke='%23dfd6c3' stroke-width='2'%3E%3Cpath d='M340 160 C250 210 210 340 260 470 C300 580 210 690 280 820'/%3E%3Ccircle cx='250' cy='290' r='58' fill='%23ede6d7' fill-opacity='.5'/%3E%3Cpath d='M280 430 C200 410 160 470 195 540 C230 610 295 570 280 430Z' fill='%23ece5d5' fill-opacity='.5'/%3E%3Ccircle cx='240' cy='690' r='52' fill='%23ede6d7' fill-opacity='.45'/%3E%3C/g%3E%3C/svg%3E");
-        }
-
-        .abira-page {
-            position: relative;
-            z-index: 1;
-            max-width: 1320px;
-            margin: 0 auto;
-            padding: 1.5rem 2.5rem 2.5rem;
-            min-height: 100vh;
+            overflow-x: clip;
             display: flex;
             flex-direction: column;
         }
 
-        /* ---------- Top Editorial Navigation ---------- */
-        .abira-nav {
+        /* ---------- Minimal Top Bar: Gold Rate | Shop Logo | Sign In ---------- */
+        .top-bar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(18px) saturate(160%);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            border-bottom: 1px solid rgba(50, 83, 58, 0.12);
+            padding: 0.7rem 2rem;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 1rem;
+        }
+        .top-rates {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 1.5rem;
-            padding: 0.4rem 0 1.4rem;
-            animation: abiraFade 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+            font-size: 0.75rem;
+            color: var(--muted);
         }
-        .abira-brand-wrap {
+        .top-rate-chip {
             display: inline-flex;
             align-items: center;
-            gap: 0.7rem;
-            text-decoration: none;
-        }
-        .abira-brand-logo {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 1.5px solid rgba(122, 8, 16, 0.28);
-            box-shadow: 0 4px 12px rgba(72, 16, 20, 0.14);
-        }
-        .abira-brand-script {
-            font-family: 'Great Vibes', cursive;
-            font-size: 2.15rem;
-            color: var(--burgundy);
-            text-decoration: none;
-            line-height: 1;
-            letter-spacing: 0.01em;
+            gap: 0.3rem;
+            background: #f4f6ec;
+            border: 1px solid rgba(50, 83, 58, 0.16);
+            border-radius: 999px;
+            padding: 0.28rem 0.7rem;
             white-space: nowrap;
         }
-        .abira-nav-links {
-            display: flex;
-            align-items: center;
-            gap: 2.2rem;
-            list-style: none;
-        }
-        .abira-nav-links a {
-            text-decoration: none;
-            color: var(--burgundy);
-            font-size: 0.84rem;
-            font-weight: 500;
-            letter-spacing: 0.02em;
-            position: relative;
-            padding-bottom: 3px;
-            transition: opacity 0.2s ease;
-        }
-        .abira-nav-links a::after {
-            content: "";
-            position: absolute;
-            left: 0;
-            bottom: 0;
-            width: 0;
-            height: 1px;
-            background: var(--burgundy);
-            transition: width 0.25s ease;
-        }
-        .abira-nav-links a:hover::after { width: 100%; }
+        .top-rate-chip b { color: var(--forest); font-weight: 700; }
 
-        .abira-signin-top {
+        .top-brand {
             display: inline-flex;
             align-items: center;
-            gap: 0.55rem;
-            background: transparent;
-            color: var(--burgundy);
-            border: 1px solid rgba(122, 8, 16, 0.28);
+            gap: 0.6rem;
+            text-decoration: none;
+            color: var(--forest-dark);
+            justify-self: center;
+        }
+        .top-brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1.5px solid rgba(50, 83, 58, 0.28);
+            box-shadow: 0 3px 10px rgba(36, 61, 42, 0.14);
+        }
+        .top-brand-name {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.38rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .top-actions {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+        .top-signin-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: var(--forest);
+            color: #f8faec;
+            border: 1px solid var(--forest);
             border-radius: 999px;
             padding: 0.5rem 1.25rem;
-            font-size: 0.78rem;
-            font-weight: 700;
-            letter-spacing: 0.12em;
+            font-size: 0.76rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
             text-transform: uppercase;
             cursor: pointer;
-            transition: background 0.22s ease, color 0.22s ease, transform 0.18s ease, box-shadow 0.22s ease;
+            transition: background 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
         }
-        .abira-signin-top:hover {
-            background: var(--burgundy);
-            color: #fffaf2;
-            border-color: var(--burgundy);
+        .top-signin-btn:hover {
+            background: var(--forest-dark);
             transform: translateY(-1px);
-            box-shadow: 0 8px 20px rgba(122, 8, 16, 0.22);
+            box-shadow: 0 6px 18px rgba(36, 61, 42, 0.24);
         }
 
-        /* ---------- Hero Upper Section ---------- */
-        .abira-hero-top {
+        /* ---------- Split Botanical Hero (Kartini Editorial Style) ---------- */
+        .hero-split {
             display: grid;
-            grid-template-columns: 245px 1fr;
-            align-items: start;
-            gap: 3.2rem;
-            margin-top: 1.2rem;
+            grid-template-columns: 1fr 1fr;
+            min-height: 540px;
         }
-        .collection-card {
-            background: linear-gradient(160deg, #8b0b14 0%, #68040b 100%);
-            padding: 1.15rem 1.15rem 1.3rem;
-            color: #f8f1e5;
-            box-shadow: 0 18px 40px rgba(104, 4, 11, 0.22);
-            animation: abiraFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
-        }
-        .collection-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 24px 48px rgba(104, 4, 11, 0.28);
-        }
-        .collection-card-kicker {
-            font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: 1.2rem;
-            line-height: 1.05;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            margin-bottom: 0.85rem;
-            color: #fff6e8;
-        }
-        .collection-card-img {
-            width: 100%;
-            aspect-ratio: 1 / 1;
-            object-fit: cover;
-            display: block;
-            border-radius: 2px;
-        }
-
-        .editorial-headline {
-            position: relative;
-            padding-top: 0.2rem;
-            animation: abiraFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
-        }
-        .editorial-headline h1 {
-            font-family: 'Cormorant Garamond', Georgia, serif;
-            font-weight: 500;
-            font-size: clamp(2.8rem, 6.4vw, 5.55rem);
-            line-height: 0.94;
-            letter-spacing: -0.015em;
-            color: var(--burgundy);
-            text-transform: uppercase;
-        }
-        .editorial-y-wrap {
-            display: inline-flex;
-            align-items: baseline;
-            position: relative;
-        }
-        .editorial-script-y {
-            font-family: 'Great Vibes', cursive;
-            text-transform: none;
-            font-size: 1.45em;
-            line-height: 0.6;
-            margin-left: -0.04em;
-            color: var(--burgundy);
-            display: inline-block;
-            transform: translateY(0.14em);
-        }
-        .wax-seal {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 78px;
-            height: 78px;
-            border-radius: 52% 48% 54% 46% / 48% 54% 46% 52%;
-            background: radial-gradient(circle at 32% 28%, #f8dc8c 0%, #d8a53d 48%, #9d6d18 100%);
-            box-shadow:
-                0 10px 24px rgba(122, 82, 12, 0.36),
-                inset 0 2px 6px rgba(255, 248, 220, 0.75),
-                inset 0 -4px 8px rgba(105, 68, 8, 0.55);
-            margin-left: 0.35rem;
-            vertical-align: middle;
-            transform: translateY(0.26em) rotate(-8deg);
-            position: relative;
-        }
-        .wax-seal::before {
-            content: "";
-            position: absolute;
-            inset: 8px;
-            border-radius: 50%;
-            border: 1.5px solid rgba(112, 74, 10, 0.45);
-            box-shadow: inset 0 1px 2px rgba(255, 244, 200, 0.55);
-        }
-        .wax-seal span {
-            font-family: 'Cormorant Garamond', Georgia, serif;
-            font-style: italic;
-            font-weight: 700;
-            font-size: 1.9rem;
-            color: #7c5209;
-            text-shadow: 0 1px 0 rgba(255, 242, 195, 0.7);
-            line-height: 1;
-        }
-
-        /* ---------- Hero Lower Editorial 3-Column Grid ---------- */
-        .abira-hero-bottom {
-            display: grid;
-            grid-template-columns: 1fr 1.35fr 1fr;
-            align-items: end;
-            gap: 2.5rem;
-            margin-top: 2.6rem;
-            flex: 1;
-        }
-        .heritage-block {
+        .hero-left {
+            background:
+                radial-gradient(circle at 20% 25%, rgba(243, 248, 194, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.06) 0%, transparent 42%),
+                linear-gradient(150deg, #35583d 0%, #2b4732 100%);
+            color: var(--lemon);
             display: flex;
             flex-direction: column;
             align-items: center;
-            text-align: center;
-            padding-bottom: 1rem;
-            animation: abiraFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
-        }
-        .quatrefoil {
-            width: 44px;
-            height: 44px;
-            margin-bottom: 1.1rem;
-            color: var(--burgundy);
-        }
-        .heritage-logo-badge {
-            width: 88px;
-            height: 88px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid rgba(212, 164, 66, 0.75);
-            box-shadow: 0 10px 26px rgba(72, 16, 20, 0.18);
-            margin-bottom: 1rem;
-        }
-        .heritage-year {
-            font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: clamp(2.8rem, 4.5vw, 3.85rem);
-            font-weight: 500;
-            line-height: 1;
-            color: var(--burgundy);
-            letter-spacing: 0.02em;
-            margin-bottom: 0.85rem;
-        }
-        .heritage-caption {
-            font-size: 0.92rem;
-            line-height: 1.45;
-            color: var(--burgundy);
-            margin-bottom: 1.2rem;
-        }
-        .live-rates-strip {
-            display: flex;
-            flex-wrap: wrap;
             justify-content: center;
-            gap: 0.45rem;
-            max-width: 280px;
-        }
-        .rate-pill {
-            background: rgba(255, 255, 255, 0.62);
-            border: 1px solid rgba(122, 8, 16, 0.16);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border-radius: 999px;
-            padding: 0.3rem 0.72rem;
-            font-size: 0.72rem;
-            color: var(--ink);
-        }
-        .rate-pill b { color: var(--burgundy); }
-
-        .portrait-frame {
+            text-align: center;
+            padding: 3.5rem 2.8rem;
             position: relative;
             overflow: hidden;
-            background: #e5dfd1;
-            box-shadow: 0 22px 50px rgba(72, 22, 26, 0.16);
-            animation: abiraFadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
+            animation: kFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
-        .portrait-frame img {
-            width: 100%;
-            height: 360px;
-            object-fit: cover;
-            object-position: center top;
-            display: block;
-            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        .hero-left::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: 0.08;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220' fill='none' stroke='%23f3f8c2' stroke-width='1.2'%3E%3Cpath d='M30 180 C60 120 120 70 190 40'/%3E%3Cpath d='M85 115 C60 95 65 65 95 75 C115 82 105 105 85 115Z'/%3E%3Cpath d='M135 80 C155 60 180 75 162 98 C148 114 130 98 135 80Z'/%3E%3Ccircle cx='50' cy='50' r='16'/%3E%3C/svg%3E");
         }
-        .portrait-frame:hover img { transform: scale(1.03); }
-
-        .cta-block {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            justify-content: flex-end;
-            padding-bottom: 1.4rem;
-            gap: 1.6rem;
-            animation: abiraFadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
+        .hero-kicker {
+            position: relative;
+            font-size: 0.72rem;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: rgba(243, 248, 194, 0.78);
+            margin-bottom: 1.15rem;
         }
-        .cta-copy {
-            font-size: 0.98rem;
-            line-height: 1.55;
-            color: var(--burgundy);
-            max-width: 260px;
+        .hero-title {
+            position: relative;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-weight: 500;
+            font-size: clamp(2.5rem, 4.6vw, 4.1rem);
+            line-height: 1.04;
+            color: var(--lemon);
+            margin-bottom: 1.15rem;
         }
-        .cta-square-btn {
-            width: 112px;
-            height: 112px;
-            background: linear-gradient(155deg, #8b0b14 0%, #6b040c 100%);
-            color: #fff6e8;
+        .hero-title em { font-style: italic; font-weight: 400; }
+        .hero-sub {
+            position: relative;
+            max-width: 380px;
+            font-size: 0.9rem;
+            line-height: 1.65;
+            color: rgba(244, 248, 224, 0.82);
+            margin-bottom: 1.85rem;
+        }
+        .hero-cta-pill {
+            position: relative;
+            background: #ffffff;
+            color: var(--forest-dark);
             border: none;
+            border-radius: 999px;
+            padding: 0.72rem 2rem;
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 10px 26px rgba(14, 28, 18, 0.24);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+        .hero-cta-pill:hover {
+            background: var(--lemon);
+            transform: translateY(-2px);
+            box-shadow: 0 14px 32px rgba(14, 28, 18, 0.30);
+        }
+
+        .hero-right {
+            background: var(--lemon);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-family: 'Great Vibes', cursive;
-            font-size: 2.05rem;
-            cursor: pointer;
-            box-shadow: 0 14px 32px rgba(107, 4, 12, 0.28);
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+            overflow: hidden;
+            position: relative;
+            animation: kFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
         }
-        .cta-square-btn:hover {
-            transform: translateY(-4px) scale(1.03);
-            box-shadow: 0 20px 42px rgba(107, 4, 12, 0.36);
+        .hero-right img {
+            width: 100%;
+            height: 100%;
+            max-height: 580px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .hero-right:hover img { transform: scale(1.03); }
+
+        /* ---------- Browse By Collection Band ---------- */
+        .collection-band {
+            background: var(--sage-bg);
+            padding: 4.2rem 2rem 4.6rem;
+            text-align: center;
+        }
+        .collection-kicker {
+            font-size: 0.7rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 0.85rem;
+        }
+        .collection-heading {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-weight: 500;
+            font-size: clamp(1.8rem, 3.2vw, 2.75rem);
+            line-height: 1.18;
+            color: var(--ink);
+            margin-bottom: 2.5rem;
+        }
+        .collection-heading em { font-style: italic; }
+
+        .collection-grid {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.4rem;
+        }
+        .col-card {
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .col-card:hover { transform: translateY(-5px); }
+        .col-card-img-wrap {
+            background: #ffffff;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 0.85rem;
+            box-shadow: 0 8px 24px rgba(34, 48, 38, 0.06);
+        }
+        .col-card-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.45s ease;
+        }
+        .col-card:hover .col-card-img-wrap img { transform: scale(1.05); }
+        .col-card-icon-wrap {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(145deg, #ffffff 0%, #f5f6ee 100%);
+            color: var(--forest);
+            gap: 0.5rem;
+        }
+        .col-card-icon-wrap i { font-size: 2.6rem; color: #9c7b38; }
+        .col-card-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--ink);
+        }
+        .col-card-meta {
+            font-size: 0.68rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-top: 0.15rem;
+        }
+
+        /* ---------- Shop Details Footer ---------- */
+        .shop-footer {
+            background: linear-gradient(180deg, #28442f 0%, #1b2f20 100%);
+            color: #e6ebd8;
+            padding: 3.2rem 2rem 1.8rem;
+            margin-top: auto;
+        }
+        .footer-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.4fr 1.2fr 1fr;
+            gap: 2.2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid rgba(243, 248, 194, 0.16);
+        }
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            margin-bottom: 0.85rem;
+        }
+        .footer-logo {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1.5px solid rgba(243, 248, 194, 0.55);
+        }
+        .footer-brand-name {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.55rem;
+            font-weight: 600;
+            color: var(--lemon);
+            line-height: 1.1;
+        }
+        .footer-tagline {
+            font-size: 0.84rem;
+            color: rgba(230, 235, 216, 0.78);
+            line-height: 1.55;
+            max-width: 320px;
+        }
+        .footer-heading {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--lemon);
+            margin-bottom: 0.9rem;
+        }
+        .footer-info-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            font-size: 0.86rem;
+            color: rgba(236, 241, 224, 0.88);
+        }
+        .footer-info-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.55rem;
+        }
+        .footer-info-list i { color: var(--gold-soft); margin-top: 2px; }
+        .footer-rates-box {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .footer-rate-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(243, 248, 194, 0.14);
+            border-radius: 10px;
+            padding: 0.45rem 0.8rem;
+            font-size: 0.82rem;
+        }
+        .footer-rate-row b { color: var(--lemon); }
+        .footer-bottom {
+            max-width: 1120px;
+            margin: 1.25rem auto 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.76rem;
+            color: rgba(230, 235, 216, 0.62);
         }
 
         /* ---------- Liquid Glass Sign-In Modal ---------- */
@@ -379,38 +399,33 @@
             position: fixed;
             inset: 0;
             z-index: 2000;
-            background: rgba(34, 8, 12, 0.45);
-            backdrop-filter: blur(12px) saturate(140%);
-            -webkit-backdrop-filter: blur(12px) saturate(140%);
+            background: rgba(20, 36, 24, 0.48);
+            backdrop-filter: blur(12px) saturate(145%);
+            -webkit-backdrop-filter: blur(12px) saturate(145%);
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 1.25rem;
             opacity: 0;
             visibility: hidden;
-            transition: opacity 0.26s ease, visibility 0.26s ease;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
         }
-        .signin-modal-backdrop.is-open {
-            opacity: 1;
-            visibility: visible;
-        }
+        .signin-modal-backdrop.is-open { opacity: 1; visibility: visible; }
         .signin-modal-card {
             width: 100%;
             max-width: 430px;
-            background: rgba(252, 249, 242, 0.90);
-            backdrop-filter: blur(28px) saturate(185%);
-            -webkit-backdrop-filter: blur(28px) saturate(185%);
-            border: 1px solid rgba(255, 255, 255, 0.88);
+            background: rgba(252, 253, 248, 0.92);
+            backdrop-filter: blur(28px) saturate(180%);
+            -webkit-backdrop-filter: blur(28px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.9);
             border-radius: 24px;
             padding: 2rem 2rem 1.75rem;
-            box-shadow: 0 28px 68px rgba(42, 8, 12, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+            box-shadow: 0 28px 68px rgba(20, 36, 24, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.96);
             position: relative;
             transform: translateY(16px) scale(0.97);
             transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .signin-modal-backdrop.is-open .signin-modal-card {
-            transform: translateY(0) scale(1);
-        }
+        .signin-modal-backdrop.is-open .signin-modal-card { transform: translateY(0) scale(1); }
         .modal-close-btn {
             position: absolute;
             top: 1rem;
@@ -418,36 +433,24 @@
             width: 34px;
             height: 34px;
             border-radius: 50%;
-            border: 1px solid rgba(122, 8, 16, 0.16);
-            background: rgba(255, 255, 255, 0.7);
-            color: var(--burgundy);
+            border: 1px solid rgba(50, 83, 58, 0.18);
+            background: rgba(255, 255, 255, 0.78);
+            color: var(--forest);
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 1rem;
             transition: background 0.18s ease, color 0.18s ease;
         }
-        .modal-close-btn:hover { background: var(--burgundy); color: #fff; }
-        .modal-shop-kicker {
-            font-family: 'Great Vibes', cursive;
-            font-size: 1.75rem;
-            color: var(--burgundy);
-            line-height: 1.1;
-            margin-bottom: 0.25rem;
-        }
+        .modal-close-btn:hover { background: var(--forest); color: #fff; }
         .modal-title {
             font-family: 'Cormorant Garamond', Georgia, serif;
             font-size: 1.85rem;
             font-weight: 700;
             color: var(--ink);
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.2rem;
         }
-        .modal-sub {
-            font-size: 0.84rem;
-            color: #6b5254;
-            margin-bottom: 1.25rem;
-        }
+        .modal-sub { font-size: 0.84rem; color: var(--muted); margin-bottom: 1.2rem; }
         .signin-alert {
             display: flex;
             align-items: center;
@@ -464,10 +467,10 @@
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 0.35rem;
-            background: rgba(122, 8, 16, 0.07);
+            background: rgba(50, 83, 58, 0.08);
             border-radius: 999px;
             padding: 0.25rem;
-            margin-bottom: 1.15rem;
+            margin-bottom: 1.1rem;
         }
         .role-toggle-btn {
             border: 0;
@@ -482,36 +485,36 @@
             align-items: center;
             justify-content: center;
             gap: 0.4rem;
-            transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+            transition: background 0.2s ease, color 0.2s ease;
         }
         .role-toggle-btn.active {
-            background: var(--burgundy);
-            color: #fffaf2;
-            box-shadow: 0 4px 12px rgba(122, 8, 16, 0.25);
+            background: var(--forest);
+            color: #f8faec;
+            box-shadow: 0 4px 12px rgba(36, 61, 42, 0.24);
         }
         .signin-field { margin-bottom: 0.95rem; }
         .signin-field label {
             display: block;
             font-size: 0.78rem;
             font-weight: 600;
-            color: #4f2c2f;
+            color: var(--ink);
             margin-bottom: 0.35rem;
         }
         .signin-input {
             display: flex;
             align-items: center;
             gap: 0.55rem;
-            background: rgba(255, 255, 255, 0.88);
-            border: 1px solid rgba(122, 8, 16, 0.18);
+            background: #ffffff;
+            border: 1px solid rgba(50, 83, 58, 0.22);
             border-radius: 12px;
             padding: 0.58rem 0.8rem;
             transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
         .signin-input:focus-within {
-            border-color: var(--burgundy);
-            box-shadow: 0 0 0 3px rgba(122, 8, 16, 0.14);
+            border-color: var(--forest);
+            box-shadow: 0 0 0 3px rgba(50, 83, 58, 0.14);
         }
-        .signin-input i { color: #8c5a5e; }
+        .signin-input i { color: var(--muted); }
         .signin-input input {
             border: 0;
             outline: none;
@@ -520,79 +523,57 @@
             font-size: 0.92rem;
             color: var(--ink);
         }
-        .pw-toggle {
-            border: 0;
-            background: transparent;
-            color: #8c5a5e;
-            cursor: pointer;
-            padding: 0 2px;
-        }
+        .pw-toggle { border: 0; background: transparent; color: var(--muted); cursor: pointer; }
         .signin-submit {
             width: 100%;
             margin-top: 0.4rem;
             border: 0;
             border-radius: 999px;
             padding: 0.76rem 1.2rem;
-            background: linear-gradient(135deg, #8b0b14 0%, #63040b 100%);
-            color: #fff8ed;
+            background: linear-gradient(135deg, #35583d 0%, #243d2a 100%);
+            color: #f8faec;
             font-size: 0.9rem;
             font-weight: 600;
-            letter-spacing: 0.03em;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 0.5rem;
-            box-shadow: 0 10px 24px rgba(122, 8, 16, 0.28);
+            box-shadow: 0 10px 24px rgba(36, 61, 42, 0.26);
             transition: transform 0.18s ease, box-shadow 0.18s ease;
         }
-        .signin-submit:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 14px 28px rgba(122, 8, 16, 0.34);
-        }
+        .signin-submit:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(36, 61, 42, 0.34); }
         .signin-demo {
             margin-top: 1rem;
             font-size: 0.78rem;
-            color: #6b5254;
-            border-top: 1px solid rgba(122, 8, 16, 0.12);
+            color: var(--muted);
+            border-top: 1px solid rgba(50, 83, 58, 0.14);
             padding-top: 0.75rem;
         }
-        .signin-demo summary { cursor: pointer; font-weight: 600; color: var(--burgundy); }
+        .signin-demo summary { cursor: pointer; font-weight: 600; color: var(--forest); }
         .signin-demo dl { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.85rem; margin-top: 0.5rem; }
-        .signin-demo code { background: rgba(122, 8, 16, 0.08); padding: 1px 6px; border-radius: 5px; color: var(--burgundy); }
+        .signin-demo code { background: rgba(50, 83, 58, 0.08); padding: 1px 6px; border-radius: 5px; color: var(--forest-dark); }
 
-        @keyframes abiraFade { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes abiraFadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes kFadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 
+        /* ---------- Responsive / Mobile Phone Optimisation ---------- */
         @media (max-width: 992px) {
-            .abira-page { padding: 1.1rem 1.25rem 2rem; }
-            .abira-nav-links { display: none; }
-            .abira-hero-top { grid-template-columns: 1fr; gap: 1.4rem; margin-top: 0.6rem; }
-            .editorial-headline { order: 1; text-align: center; }
-            .collection-card { order: 2; max-width: 230px; margin: 0 auto; }
-            .abira-hero-bottom { grid-template-columns: 1fr; gap: 1.6rem; margin-top: 1.8rem; }
-            .cta-block { align-items: center; text-align: center; padding-bottom: 0.5rem; }
-            .portrait-frame { max-width: 380px; width: 100%; margin: 0 auto; }
-            .portrait-frame img { height: 300px; }
+            .top-bar { grid-template-columns: auto 1fr auto; padding: 0.6rem 1rem; }
+            .top-rates { grid-column: 1 / -1; order: 3; justify-content: center; padding-top: 0.35rem; border-top: 1px solid rgba(50, 83, 58, 0.08); }
+            .top-brand { justify-self: start; }
+            .hero-split { grid-template-columns: 1fr; min-height: auto; }
+            .hero-left { padding: 2.6rem 1.5rem; }
+            .hero-right img { max-height: 380px; }
+            .collection-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+            .footer-inner { grid-template-columns: 1fr; gap: 1.6rem; }
         }
         @media (max-width: 576px) {
-            body.abira-front::before,
-            body.abira-front::after { display: none; }
-            .abira-page { padding: 0.85rem 1rem 2rem; }
-            .abira-nav { padding: 0.2rem 0 0.85rem; gap: 0.6rem; }
-            .abira-brand-logo { width: 36px; height: 36px; }
-            .abira-brand-script { font-size: 1.5rem; }
-            .abira-signin-top { padding: 0.42rem 0.9rem; font-size: 0.7rem; letter-spacing: 0.08em; }
-            .editorial-headline h1 { font-size: clamp(2.15rem, 10.5vw, 3.1rem); line-height: 0.98; }
-            .wax-seal { width: 52px; height: 52px; margin-left: 0.2rem; }
-            .wax-seal::before { inset: 5px; }
-            .wax-seal span { font-size: 1.3rem; }
-            .collection-card { max-width: 210px; padding: 0.9rem; }
-            .collection-card-kicker { font-size: 1rem; margin-bottom: 0.6rem; }
-            .heritage-logo-badge { width: 72px; height: 72px; }
-            .heritage-year { font-size: 2.4rem; }
-            .portrait-frame img { height: 260px; }
-            .cta-square-btn { width: 94px; height: 94px; font-size: 1.75rem; }
+            .top-bar { padding: 0.55rem 0.85rem; gap: 0.45rem; }
+            .top-brand-logo { width: 34px; height: 34px; }
+            .top-brand-name { font-size: 1.05rem; }
+            .top-signin-btn { padding: 0.42rem 0.9rem; font-size: 0.7rem; }
+            .top-rate-chip { font-size: 0.68rem; padding: 0.22rem 0.55rem; }
+            .collection-band { padding: 2.8rem 1rem 3rem; }
             .signin-modal-backdrop { padding: 0.75rem; align-items: flex-end; }
             .signin-modal-card {
                 padding: 1.45rem 1.25rem 1.35rem;
@@ -607,77 +588,145 @@
     </style>
 </head>
 <body class="abira-front">
-    <div class="abira-page">
-        <!-- Top Editorial Header with Sign In Button on Top Right -->
-        <header class="abira-nav">
-            <a href="${pageContext.request.contextPath}/login" class="abira-brand-wrap">
-                <img src="${pageContext.request.contextPath}/assets/images/abira-logo.jpg"
-                     alt="<c:out value='${shopName}'/> Logo" class="abira-brand-logo">
-                <span class="abira-brand-script"><c:out value="${shopName}" /></span>
-            </a>
-            <ul class="abira-nav-links">
-                <li><a href="#collection">New collection</a></li>
-                <li><a href="#rates">Gold rates</a></li>
-                <li><a href="#heritage">Heritage</a></li>
-                <li><a href="#" onclick="openSignInModal(); return false;">Pawn Portal</a></li>
-            </ul>
-            <button type="button" class="abira-signin-top" onclick="openSignInModal()">
+    <!-- Top Bar ONLY: Gold Rates | Shop Logo | Sign In -->
+    <header class="top-bar">
+        <div class="top-rates">
+            <c:if test="${not empty shopSettings}">
+                <span class="top-rate-chip">24K <b>${cur}<fmt:formatNumber value="${shopSettings.rate24k}" pattern="#,##0"/></b></span>
+                <span class="top-rate-chip">22K <b>${cur}<fmt:formatNumber value="${shopSettings.rate22k}" pattern="#,##0"/></b></span>
+                <span class="top-rate-chip">18K <b>${cur}<fmt:formatNumber value="${shopSettings.rate18k}" pattern="#,##0"/></b></span>
+            </c:if>
+        </div>
+
+        <a href="${pageContext.request.contextPath}/login" class="top-brand">
+            <img src="${pageContext.request.contextPath}/assets/images/abira-logo.jpg"
+                 alt="<c:out value='${shopName}'/> Logo" class="top-brand-logo">
+            <span class="top-brand-name"><c:out value="${shopName}" /></span>
+        </a>
+
+        <div class="top-actions">
+            <button type="button" class="top-signin-btn" onclick="openSignInModal()">
                 <span>Sign In</span>
                 <i class="bi bi-box-arrow-in-right"></i>
             </button>
-        </header>
+        </div>
+    </header>
 
-        <!-- Upper Editorial Hero -->
-        <section class="abira-hero-top" id="collection">
-            <div class="collection-card">
-                <div class="collection-card-kicker">New<br>Collection</div>
-                <img class="collection-card-img"
-                     src="${pageContext.request.contextPath}/assets/images/hero-ring.jpg"
-                     alt="<c:out value='${shopName}'/> 22K Royal Gold Ring">
-            </div>
+    <!-- Split Botanical Hero -->
+    <section class="hero-split">
+        <div class="hero-left">
+            <div class="hero-kicker"><c:out value="${shopName}" /></div>
+            <h1 class="hero-title">Where Heritage<br>Meets <em>Elegance</em></h1>
+            <p class="hero-sub">
+                Jewellery is more than adornment, it's a keepsake of cherished times, fine gold craftsmanship, and trusted pawn broking.
+            </p>
+            <button type="button" class="hero-cta-pill" onclick="openSignInModal()">
+                Sign In to Portal
+            </button>
+        </div>
 
-            <div class="editorial-headline">
-                <h1>
-                    The Art Of<br>
-                    Crafted Luxury<br>
-                    Jewelr<span class="editorial-y-wrap"><span class="editorial-script-y">Y</span><span class="wax-seal" aria-hidden="true"><span>A</span></span></span>
-                </h1>
-            </div>
-        </section>
+        <div class="hero-right">
+            <img src="${pageContext.request.contextPath}/assets/images/hero-botanical.jpg"
+                 alt="<c:out value='${shopName}'/> Botanical Luxury Jewellery">
+        </div>
+    </section>
 
-        <!-- Lower Editorial 3-Column Showcase -->
-        <section class="abira-hero-bottom" id="heritage">
-            <div class="heritage-block" id="rates">
-                <img src="${pageContext.request.contextPath}/assets/images/abira-logo.jpg"
-                     alt="<c:out value='${shopName}'/> Crest" class="heritage-logo-badge">
-                <div class="heritage-year">1987</div>
-                <div class="heritage-caption">
-                    <c:out value="${not empty shopSettings.shopTagline ? shopSettings.shopTagline : 'Crafting elegance since'}" />
+    <!-- Browse by Collection Section -->
+    <section class="collection-band">
+        <div class="collection-kicker">Browse by Collection</div>
+        <h2 class="collection-heading">
+            Weave tales of magic.<br>
+            Discover the <em>extraordinary</em> in every detail.
+        </h2>
+
+        <div class="collection-grid">
+            <div class="col-card" onclick="openSignInModal()">
+                <div class="col-card-img-wrap">
+                    <img src="${pageContext.request.contextPath}/assets/images/hero-ring.jpg" alt="Gold Rings">
                 </div>
+                <div class="col-card-title">Rings</div>
+                <div class="col-card-meta">24K &amp; 22K Fine Gold</div>
+            </div>
+
+            <div class="col-card" onclick="openSignInModal()">
+                <div class="col-card-img-wrap">
+                    <img src="${pageContext.request.contextPath}/assets/images/hero-portrait.jpg" alt="Gold Necklaces">
+                </div>
+                <div class="col-card-title">Necklaces</div>
+                <div class="col-card-meta">Bridal &amp; Heritage</div>
+            </div>
+
+            <div class="col-card" onclick="openSignInModal()">
+                <div class="col-card-img-wrap">
+                    <div class="col-card-icon-wrap">
+                        <i class="bi bi-gem"></i>
+                    </div>
+                </div>
+                <div class="col-card-title">Bracelets &amp; Bangles</div>
+                <div class="col-card-meta">Handcrafted Purity</div>
+            </div>
+
+            <div class="col-card" onclick="openSignInModal()">
+                <div class="col-card-img-wrap">
+                    <div class="col-card-icon-wrap">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                </div>
+                <div class="col-card-title">Trusted Pawn Broking</div>
+                <div class="col-card-meta">Shop &amp; Bank Vault</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Shop Details Footer -->
+    <footer class="shop-footer">
+        <div class="footer-inner">
+            <div>
+                <div class="footer-brand">
+                    <img src="${pageContext.request.contextPath}/assets/images/abira-logo.jpg"
+                         alt="<c:out value='${shopName}'/>" class="footer-logo">
+                    <div>
+                        <div class="footer-brand-name"><c:out value="${shopName}" /></div>
+                    </div>
+                </div>
+                <p class="footer-tagline"><c:out value="${shopTagline}" /></p>
+            </div>
+
+            <div>
+                <div class="footer-heading">Shop Details</div>
+                <ul class="footer-info-list">
+                    <c:if test="${not empty shopSettings.shopAddress}">
+                        <li><i class="bi bi-geo-alt-fill"></i><span><c:out value="${shopSettings.shopAddress}" /></span></li>
+                    </c:if>
+                    <c:if test="${not empty shopSettings.shopPhone}">
+                        <li><i class="bi bi-telephone-fill"></i><span><c:out value="${shopSettings.shopPhone}" /></span></li>
+                    </c:if>
+                    <c:if test="${not empty shopSettings.shopEmail}">
+                        <li><i class="bi bi-envelope-fill"></i><span><c:out value="${shopSettings.shopEmail}" /></span></li>
+                    </c:if>
+                    <c:if test="${empty shopSettings.shopAddress and empty shopSettings.shopPhone and empty shopSettings.shopEmail}">
+                        <li><i class="bi bi-shop"></i><span>Configure your shop address, phone, and email in Settings &rarr; Shop Details.</span></li>
+                    </c:if>
+                </ul>
+            </div>
+
+            <div>
+                <div class="footer-heading">Today's Gold Rates</div>
                 <c:if test="${not empty shopSettings}">
-                    <div class="live-rates-strip">
-                        <span class="rate-pill">24K <b>${cur}<fmt:formatNumber value="${shopSettings.rate24k}" pattern="#,##0"/></b></span>
-                        <span class="rate-pill">22K <b>${cur}<fmt:formatNumber value="${shopSettings.rate22k}" pattern="#,##0"/></b></span>
-                        <span class="rate-pill">18K <b>${cur}<fmt:formatNumber value="${shopSettings.rate18k}" pattern="#,##0"/></b></span>
+                    <div class="footer-rates-box">
+                        <div class="footer-rate-row"><span>24K Gold</span><b>${cur}<fmt:formatNumber value="${shopSettings.rate24k}" pattern="#,##0"/></b></div>
+                        <div class="footer-rate-row"><span>22K Gold</span><b>${cur}<fmt:formatNumber value="${shopSettings.rate22k}" pattern="#,##0"/></b></div>
+                        <div class="footer-rate-row"><span>18K Gold</span><b>${cur}<fmt:formatNumber value="${shopSettings.rate18k}" pattern="#,##0"/></b></div>
                     </div>
                 </c:if>
             </div>
+        </div>
 
-            <div class="portrait-frame">
-                <img src="${pageContext.request.contextPath}/assets/images/hero-portrait.jpg"
-                     alt="<c:out value='${shopName}'/> Fine Gold Editorial">
-            </div>
-
-            <div class="cta-block">
-                <p class="cta-copy">
-                    Gold and heritage gemstones united in creation of timeless elegance
-                </p>
-                <button type="button" class="cta-square-btn" onclick="openSignInModal()">
-                    sign in
-                </button>
-            </div>
-        </section>
-    </div>
+        <div class="footer-bottom">
+            <span>&copy; <c:out value="${shopName}" />. All rights reserved.</span>
+            <span>Fine Jewellery &amp; Pawn Broking Suite</span>
+        </div>
+    </footer>
 
     <!-- Liquid Glass Sign-In Modal -->
     <div class="signin-modal-backdrop ${autoOpenModal ? 'is-open' : ''}" id="signinModal" role="dialog" aria-modal="true" aria-labelledby="signinModalTitle" onclick="if(event.target===this) closeSignInModal()">
@@ -685,10 +734,10 @@
             <button type="button" class="modal-close-btn" onclick="closeSignInModal()" aria-label="Close sign in">
                 <i class="bi bi-x-lg"></i>
             </button>
-            <div class="d-flex align-items-center gap-2 mb-1" style="display:flex;align-items:center;gap:.65rem;margin-bottom:.35rem;">
+            <div style="display:flex;align-items:center;gap:.65rem;margin-bottom:.45rem;">
                 <img src="${pageContext.request.contextPath}/assets/images/abira-logo.jpg"
-                     alt="<c:out value='${shopName}'/>" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(212,164,66,.7);">
-                <div class="modal-shop-kicker" style="margin:0;"><c:out value="${shopName}" /></div>
+                     alt="<c:out value='${shopName}'/>" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(50,83,58,.35);">
+                <span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:1.3rem;font-weight:700;color:var(--forest);"><c:out value="${shopName}" /></span>
             </div>
             <h2 class="modal-title" id="signinModalTitle">Welcome Back</h2>
             <p class="modal-sub">Sign in to manage customers, gold stock and pawn broking.</p>

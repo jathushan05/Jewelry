@@ -164,7 +164,11 @@ public class PawnServlet extends HttpServlet {
                     currentUser != null ? currentUser.getId() : null
             );
             FlashUtil.setSuccess(req, "Pawn agreement created successfully.");
-            resp.sendRedirect(req.getContextPath() + "/pawns?pawnType=" + req.getParameter("pawnType"));
+            String ticketParam = java.net.URLEncoder.encode(
+                    ValidationUtil.trimOrEmpty(req.getParameter("pawnTicketNumber")),
+                    java.nio.charset.StandardCharsets.UTF_8);
+            resp.sendRedirect(req.getContextPath() + "/pawns?pawnType=" + req.getParameter("pawnType")
+                    + "&created=1&ticket=" + ticketParam);
         } catch (IllegalArgumentException ex) {
             try {
                 req.setAttribute("customers", customerService.searchCustomers(null, null));

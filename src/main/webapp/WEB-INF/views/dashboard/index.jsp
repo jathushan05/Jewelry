@@ -3,7 +3,7 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <c:set var="pageTitle" value="Executive Dashboard" scope="request" />
 <jsp:include page="/WEB-INF/views/common/header.jsp" />
-<link href="${pageContext.request.contextPath}/assets/css/dashboard-colors.css?v=5" rel="stylesheet">
+<link href="${pageContext.request.contextPath}/assets/css/dashboard-colors.css?v=6" rel="stylesheet">
 
 <c:set var="cur" value="${not empty shopSettings.currencySymbol ? shopSettings.currencySymbol : 'LKR '}" />
 
