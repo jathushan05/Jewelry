@@ -23,11 +23,11 @@
     <div class="col-6 col-lg-3"><div class="luxury-card p-3 h-100">
         <div class="text-secondary small">Pawns Handled Today</div>
         <div class="fs-2 fw-bold text-gold">${handledToday}</div>
-        <div class="small text-secondary">new + repaid + redeemed</div>
+        <div class="small text-secondary">new + repaid</div>
     </div></div>
     <div class="col-6 col-lg-3"><div class="luxury-card p-3 h-100">
-        <div class="text-secondary small">Repayments / Redemptions</div>
-        <div class="fs-2 fw-bold text-gold">${repaymentsToday} / ${redemptionsToday}</div>
+        <div class="text-secondary small">Repayments</div>
+        <div class="fs-2 fw-bold text-gold">${repaymentsToday}</div>
     </div></div>
 </div>
 
