@@ -1,6 +1,9 @@
 package com.aurelia.jewellery.util;
 
 import com.aurelia.jewellery.model.PawnAgreement;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -45,6 +48,16 @@ public final class InterestCalculatorUtil {
                 ? pawn.getLateChargesPaid() : BigDecimal.ZERO;
 
         RoundingMode rm = parseRounding(pawn.getRoundingRule());
+        // Determine if overdue rate applies: once past Due Date + Grace Period, the ENTIRE period
+        // from Pawn Date to Eval Date is calculated at the Overdue Rate (no split / no separate late charge).
+        LocalDate dueDate = pawn.getDueDate() != null ? pawn.getDueDate().toLocalDate() : null;
+        int graceDays = Math.max(0, pawn.getGracePeriodDays());
+        long overdueDays = 0;
+        boolean hasOverdueRate = pawn.getLateFeeRate() != null && pawn.getLateFeeRate().compareTo(BigDecimal.ZERO) > 0;
+        if (dueDate != null && principal.compareTo(BigDecimal.ZERO) > 0 && evalDate.isAfter(dueDate)) {
+            overdueDays = ChronoUnit.DAYS.between(dueDate, evalDate);
+        }
+        boolean isOverdueRateActive = dueDate != null && overdueDays > graceDays && hasOverdueRate;
         long elapsedDays = ChronoUnit.DAYS.between(pawnDate, evalDate);
 
         BigDecimal monthlyRate = resolveMonthlyRate(pawn.getInterestRate(), pawn.getInterestRateType());
@@ -57,7 +70,33 @@ public final class InterestCalculatorUtil {
         BigDecimal accruedInterest;
         String summary;
 
-        if ("ACTUAL_365".equalsIgnoreCase(convention)) {
+        if (isOverdueRateActive) {
+            // Overdue Rule: ALL months + remaining days from Pawn Date to Eval Date use the Overdue Interest Rate
+            long totalMonths = ChronoUnit.MONTHS.between(pawnDate, evalDate);
+            LocalDate afterTotalMonths = pawnDate.plusMonths(totalMonths);
+            long remDays = ChronoUnit.DAYS.between(afterTotalMonths, evalDate);
+
+            BigDecimal overdueMonthlyRate = pawn.getLateFeeRate()
+                    .divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP);
+            BigDecimal monthsPart = principal.multiply(overdueMonthlyRate).multiply(BigDecimal.valueOf(totalMonths));
+            BigDecimal customOvPct = lookupCustomSlabPct(pawn.getSlabRatesJson(), "ov", remDays, totalMonths == 0);
+            BigDecimal quarterFactor = quarterSlabFactor(remDays, totalMonths == 0);
+            BigDecimal remPart;
+            String remLabel;
+            if (customOvPct != null) {
+                remPart = principal.multiply(customOvPct.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP));
+                remLabel = String.format(" + %d days @ %s%%", remDays, customOvPct.stripTrailingZeros().toPlainString());
+            } else {
+                remPart = principal.multiply(overdueMonthlyRate).multiply(quarterFactor);
+                remLabel = remDays > 0
+                        ? String.format(" + %d days (%s)", remDays, quarterSlabLabel(remDays, totalMonths == 0))
+                        : "";
+            }
+            accruedInterest = monthsPart.add(remPart).setScale(2, rm);
+            effectiveMonths = BigDecimal.valueOf(totalMonths).add(quarterFactor);
+            summary = String.format("Overdue: %d mo%s @ %s%% = %s",
+                    totalMonths, remLabel, pawn.getLateFeeRate().stripTrailingZeros().toPlainString(), accruedInterest);
+        } else if ("ACTUAL_365".equalsIgnoreCase(convention)) {
             BigDecimal minDays = BigDecimal.valueOf(minMonths * 30L);
             BigDecimal effDays = BigDecimal.valueOf(elapsedDays).max(minDays);
             effectiveMonths = effDays.divide(BigDecimal.valueOf(30), 2, RoundingMode.HALF_UP);
@@ -79,41 +118,58 @@ public final class InterestCalculatorUtil {
             accruedInterest = computeMonthlyInterest(principal, monthlyRate, effectiveMonths, pawn.getInterestMethod(), rm);
             summary = buildMonthlySummary(principal, monthlyRate, effectiveMonths, pawn.getInterestMethod(), "Actual/30");
         } else {
-            // Tiered Sri Lankan Pawnbroking Rule:
-            // - Within 7 days (0 complete months, <= 7 days): 1%
-            // - 0 complete months, > 7 days: 2%
-            // - >= 1 complete months: 2% per complete month + (1% if remainingDays <= 15, else 2% if remainingDays > 15)
+            // Non-Overdue Monthly Rule:
+            //   1 month interest = principal * (monthlyRate% / 100)
+            //   N complete months = (1 month interest) * N
+            //   1st Month (0 complete months):
+            //     0-7 days  -> firstMonth7dRate (default 1%, editable)
+            //     8-14 days -> 2/4, 15-21 days -> 3/4, 22-30 days -> 1
+            //   2nd Month onwards (N >= 1):
+            //     N * monthlyRate + quarterSlab(remainingDays) * monthlyRate
             long completeMonths = ChronoUnit.MONTHS.between(pawnDate, evalDate);
             LocalDate afterCompleteMonths = pawnDate.plusMonths(completeMonths);
             long remainingDays = ChronoUnit.DAYS.between(afterCompleteMonths, evalDate);
 
-            BigDecimal twoPercent = new BigDecimal("0.02");
-            BigDecimal onePercent = new BigDecimal("0.01");
-
             if (completeMonths == 0) {
-                if (remainingDays <= 7) {
-                    accruedInterest = principal.multiply(onePercent).setScale(2, rm);
-                    effectiveMonths = new BigDecimal("0.5");
-                    summary = String.format("Within 7 days (%d days): %s × 1%% = %s", remainingDays, principal, accruedInterest);
+                BigDecimal customFmPct = lookupCustomSlabPct(pawn.getSlabRatesJson(), "fm", remainingDays, true);
+                if (customFmPct != null) {
+                    BigDecimal dec = customFmPct.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP);
+                    accruedInterest = principal.multiply(dec).setScale(2, rm);
+                    effectiveMonths = quarterSlabFactor(remainingDays, true);
+                    summary = String.format("1st month (%d days @ %s%%): %s",
+                            remainingDays, customFmPct.stripTrailingZeros().toPlainString(), accruedInterest);
+                } else if (remainingDays <= 7) {
+                    BigDecimal fm7Pct = pawn.getFirstMonth7dRate() != null
+                            ? pawn.getFirstMonth7dRate() : BigDecimal.ONE;
+                    BigDecimal fm7Dec = fm7Pct.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP);
+                    accruedInterest = principal.multiply(fm7Dec).setScale(2, rm);
+                    effectiveMonths = new BigDecimal("0.25");
+                    summary = String.format("1st month (%d days, 0-7d @ %s%%): %s",
+                            remainingDays, fm7Pct.stripTrailingZeros().toPlainString(), accruedInterest);
                 } else {
-                    accruedInterest = principal.multiply(twoPercent).setScale(2, rm);
-                    effectiveMonths = BigDecimal.ONE;
-                    summary = String.format("Over 7 days (%d days): %s × 2%% = %s", remainingDays, principal, accruedInterest);
+                    BigDecimal quarterFactor = quarterSlabFactor(remainingDays, true);
+                    accruedInterest = principal.multiply(monthlyRate).multiply(quarterFactor).setScale(2, rm);
+                    effectiveMonths = quarterFactor;
+                    summary = String.format("%d days (%s × rate): %s", remainingDays, quarterSlabLabel(remainingDays, true), accruedInterest);
                 }
             } else {
-                BigDecimal monthInterest = principal.multiply(twoPercent).multiply(BigDecimal.valueOf(completeMonths));
-                BigDecimal remInterest = BigDecimal.ZERO;
-                String remLabel = "";
-                if (remainingDays > 0 && remainingDays <= 15) {
-                    remInterest = principal.multiply(onePercent);
-                    remLabel = String.format(" + %d days @ 1%%", remainingDays);
-                } else if (remainingDays > 15) {
-                    remInterest = principal.multiply(twoPercent);
-                    remLabel = String.format(" + %d days @ 2%%", remainingDays);
+                BigDecimal monthInterest = principal.multiply(monthlyRate).multiply(BigDecimal.valueOf(completeMonths));
+                BigDecimal customSmPct = lookupCustomSlabPct(pawn.getSlabRatesJson(), "sm", remainingDays, false);
+                BigDecimal remInterest;
+                BigDecimal quarterFactor = quarterSlabFactor(remainingDays, false);
+                String remLabel;
+                if (customSmPct != null) {
+                    remInterest = principal.multiply(customSmPct.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP));
+                    remLabel = String.format(" + %d days @ %s%%", remainingDays, customSmPct.stripTrailingZeros().toPlainString());
+                } else {
+                    remInterest = principal.multiply(monthlyRate).multiply(quarterFactor);
+                    remLabel = remainingDays > 0
+                            ? String.format(" + %d days (%s)", remainingDays, quarterSlabLabel(remainingDays, false))
+                            : "";
                 }
                 accruedInterest = monthInterest.add(remInterest).setScale(2, rm);
-                effectiveMonths = BigDecimal.valueOf(completeMonths);
-                summary = String.format("%d mo @ 2%%%s = %s", completeMonths, remLabel, accruedInterest);
+                effectiveMonths = BigDecimal.valueOf(completeMonths).add(quarterFactor);
+                summary = String.format("%d mo%s = %s", completeMonths, remLabel, accruedInterest);
             }
         }
 
@@ -123,34 +179,65 @@ public final class InterestCalculatorUtil {
         }
 
         BigDecimal outstandingInterest = accruedInterest.subtract(interestPaid).max(BigDecimal.ZERO).setScale(2, rm);
+        BigDecimal lateChargesDue = BigDecimal.ZERO.setScale(2, rm);
 
-        // Overdue & Late Charges (respecting Grace Period)
-        long overdueDays = 0;
-        BigDecimal lateChargesDue = BigDecimal.ZERO;
-        if (pawn.getDueDate() != null && principal.compareTo(BigDecimal.ZERO) > 0) {
-            LocalDate dueDate = pawn.getDueDate().toLocalDate();
-            if (evalDate.isAfter(dueDate)) {
-                overdueDays = ChronoUnit.DAYS.between(dueDate, evalDate);
-                if (overdueDays > pawn.getGracePeriodDays() && pawn.getLateFeeRate() != null
-                        && pawn.getLateFeeRate().compareTo(BigDecimal.ZERO) > 0) {
-                    long chargeableDays = overdueDays - pawn.getGracePeriodDays();
-                    BigDecimal overdueMonths = BigDecimal.valueOf(chargeableDays)
-                            .divide(BigDecimal.valueOf(30), 4, RoundingMode.CEILING);
-                    BigDecimal lateTotal = principal
-                            .multiply(pawn.getLateFeeRate().divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP))
-                            .multiply(overdueMonths)
-                            .setScale(2, rm);
-                    lateChargesDue = lateTotal.subtract(latePaid).max(BigDecimal.ZERO);
-                }
-            }
-        }
-
-        BigDecimal totalRedemptionDue = principal.add(outstandingInterest).add(lateChargesDue).setScale(2, rm);
+        BigDecimal totalRedemptionDue = principal.add(outstandingInterest).setScale(2, rm);
 
         return new InterestBreakdown(
                 principal, accruedInterest, interestPaid, outstandingInterest,
                 lateChargesDue, totalRedemptionDue, elapsedDays, effectiveMonths, overdueDays, summary
         );
+    }
+
+    /**
+     * 4-Quarter monthly slab multiplier:
+     *   0-7 days  -> 1/4 (0.25) [if zeroAsFirstQuarter is true; otherwise 0 days -> 0]
+     *   8-14 days -> 2/4 (0.50)
+     *   15-21 days -> 3/4 (0.75)
+     *   22+ days  -> 4/4 (1.00)
+     */
+    private static BigDecimal lookupCustomSlabPct(String slabRatesJson, String key, long days, boolean zeroAsFirstQuarter) {
+        if (slabRatesJson == null || slabRatesJson.isBlank()) return null;
+        if (days <= 0 && !zeroAsFirstQuarter) return null;
+        int idx = (days <= 7) ? 0 : (days <= 14 ? 1 : (days <= 21 ? 2 : 3));
+        try {
+            JsonObject obj = JsonParser.parseString(slabRatesJson).getAsJsonObject();
+            if (obj.has(key) && obj.get(key).isJsonArray()) {
+                JsonArray arr = obj.getAsJsonArray(key);
+                if (idx < arr.size() && !arr.get(idx).isJsonNull()) {
+                    BigDecimal v = arr.get(idx).getAsBigDecimal();
+                    if (v != null && v.compareTo(BigDecimal.ZERO) >= 0) {
+                        return v;
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
+    }
+
+    public static BigDecimal quarterSlabFactor(long days, boolean zeroAsFirstQuarter) {
+        if (days <= 0) {
+            return zeroAsFirstQuarter ? new BigDecimal("0.25") : BigDecimal.ZERO;
+        }
+        if (days <= 7) {
+            return new BigDecimal("0.25");
+        }
+        if (days <= 14) {
+            return new BigDecimal("0.50");
+        }
+        if (days <= 21) {
+            return new BigDecimal("0.75");
+        }
+        return BigDecimal.ONE;
+    }
+
+    public static String quarterSlabLabel(long days, boolean zeroAsFirstQuarter) {
+        if (days <= 0 && !zeroAsFirstQuarter) return "0";
+        if (days <= 7) return "1/4";
+        if (days <= 14) return "2/4";
+        if (days <= 21) return "3/4";
+        return "4/4";
     }
 
     private static BigDecimal computeMonthlyInterest(BigDecimal principal, BigDecimal monthlyRate,

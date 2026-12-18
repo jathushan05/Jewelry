@@ -38,6 +38,15 @@ public class ShopSettingsDAO {
                     s.setCustomKarats(rs.getString("custom_karats"));
                 } catch (SQLException ignored) {
                 }
+                try {
+                    s.setRequireNic(rs.getBoolean("require_nic"));
+                    s.setRequirePhone(rs.getBoolean("require_phone"));
+                    s.setRequireAddress(rs.getBoolean("require_address"));
+                } catch (SQLException ignored) {
+                    s.setRequireNic(true);
+                    s.setRequirePhone(true);
+                    s.setRequireAddress(true);
+                }
                 s.setUpdatedAt(rs.getTimestamp("updated_at"));
                 return s;
             }
@@ -58,7 +67,8 @@ public class ShopSettingsDAO {
 
     public void updateSettings(ShopSettings s) throws SQLException {
         String sql = "UPDATE shop_settings SET shop_name = ?, shop_tagline = ?, shop_address = ?, shop_phone = ?, "
-                + "shop_email = ?, currency_symbol = ?, rate_24k = ?, rate_22k = ?, rate_18k = ?, pawn_rate_24k = ?, pawn_rate_22k = ?, pawn_rate_18k = ?, custom_karats = ? WHERE id = 1";
+                + "shop_email = ?, currency_symbol = ?, rate_24k = ?, rate_22k = ?, rate_18k = ?, pawn_rate_24k = ?, pawn_rate_22k = ?, pawn_rate_18k = ?, custom_karats = ?, "
+                + "require_nic = ?, require_phone = ?, require_address = ? WHERE id = 1";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, s.getShopName());
@@ -74,6 +84,9 @@ public class ShopSettingsDAO {
             ps.setBigDecimal(11, s.getPawnRate22k());
             ps.setBigDecimal(12, s.getPawnRate18k());
             ps.setString(13, s.getCustomKarats());
+            ps.setBoolean(14, s.isRequireNic());
+            ps.setBoolean(15, s.isRequirePhone());
+            ps.setBoolean(16, s.isRequireAddress());
             ps.executeUpdate();
         }
     }

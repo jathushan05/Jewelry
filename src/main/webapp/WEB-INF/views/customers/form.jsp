@@ -35,16 +35,31 @@
                        value="<c:out value='${customer.fullName}'/>" required placeholder="e.g. Nirmala Jayawardena">
             </div>
 
+            <c:set var="reqNic" value="${empty shopSettings || shopSettings.requireNic}" />
+            <c:set var="reqPhone" value="${empty shopSettings || shopSettings.requirePhone}" />
+            <c:set var="reqAddr" value="${empty shopSettings || shopSettings.requireAddress}" />
+
             <div class="col-md-6">
-                <label class="form-label">NIC Number *</label>
-                <input type="text" class="form-control" name="nicNumber"
-                       value="<c:out value='${customer.nicNumber}'/>" required placeholder="e.g. 199065409988">
+                <label class="form-label">NIC Number ${reqNic ? '*' : '<span class="text-secondary small">(Optional)</span>'}</label>
+                <input type="text" class="form-control" name="nicNumber" id="nicNumberInput"
+                       value="<c:out value='${customer.nicNumber}'/>" ${reqNic ? 'required' : ''}
+                       pattern="[0-9]+[vV]?"
+                       title="Numbers only, optionally ending with V or v (no other letters)"
+                       placeholder="e.g. 199065409988 or 906540998V"
+                       oninput="filterNicInput(this)">
             </div>
 
             <div class="col-md-6">
-                <label class="form-label">Contact Number *</label>
-                <input type="text" class="form-control" name="contactNumber"
-                       value="<c:out value='${customer.contactNumber}'/>" required placeholder="e.g. +94 77 123 4567">
+                <label class="form-label">Contact Number ${reqPhone ? '*' : '<span class="text-secondary small">(Optional)</span>'}</label>
+                <div class="input-group">
+                    <span class="input-group-text fw-semibold" style="background: #faf4e1; color: var(--amber-d);">+94</span>
+                    <input type="text" class="form-control" name="contactNumber" id="contactNumberInput"
+                           value="<c:out value='${customer.contactNumber}'/>" ${reqPhone ? 'required' : ''}
+                           maxlength="10" inputmode="numeric" pattern="[0-9]{9,10}"
+                           title="Enter 9 or 10 digits (numbers only; +94 is added automatically)"
+                           placeholder="771234567"
+                           oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)">
+                </div>
             </div>
 
             <div class="col-md-6">
@@ -60,9 +75,9 @@
             </div>
 
             <div class="col-md-8">
-                <label class="form-label">Address *</label>
+                <label class="form-label">Address ${reqAddr ? '*' : '<span class="text-secondary small">(Optional)</span>'}</label>
                 <input type="text" class="form-control" name="address"
-                       value="<c:out value='${customer.address}'/>" required placeholder="Street address">
+                       value="<c:out value='${customer.address}'/>" ${reqAddr ? 'required' : ''} placeholder="Street address">
             </div>
 
             <div class="col-md-4">
@@ -80,5 +95,22 @@
         </div>
     </form>
 </div>
+
+<script>
+    function filterNicInput(el) {
+        const cleaned = el.value.replace(/[^0-9vV]/g, '');
+        const m = cleaned.match(/^([0-9]+)([vV]?)/);
+        el.value = m ? (m[1] + m[2]) : '';
+    }
+    (function () {
+        const phoneEl = document.getElementById('contactNumberInput');
+        if (phoneEl && phoneEl.value) {
+            let v = phoneEl.value.trim();
+            if (v.startsWith('+94')) v = v.substring(3).trim();
+            else if (v.startsWith('94') && v.length === 11) v = v.substring(2);
+            phoneEl.value = v.replace(/[^0-9]/g, '').slice(0, 10);
+        }
+    })();
+</script>
 
 <jsp:include page="/WEB-INF/views/common/footer.jsp" />

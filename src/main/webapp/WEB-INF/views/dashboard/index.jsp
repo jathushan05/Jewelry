@@ -3,6 +3,7 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <c:set var="pageTitle" value="Executive Dashboard" scope="request" />
 <jsp:include page="/WEB-INF/views/common/header.jsp" />
+<link href="${pageContext.request.contextPath}/assets/css/dashboard-colors.css?v=5" rel="stylesheet">
 
 <c:set var="cur" value="${not empty shopSettings.currencySymbol ? shopSettings.currencySymbol : 'LKR '}" />
 
@@ -268,7 +269,7 @@
 
         Chart.defaults.color = '#5c5344';
         Chart.defaults.borderColor = 'rgba(14, 59, 51, 0.1)';
-        const goldPalette = ['#17594b', '#d9b45a', '#a8324a', '#2c5b8a', '#8fbcac'];
+        const goldPalette = ['#6d28a8', '#d9b45a', '#be123c', '#1d4ed8', '#047857'];
 
         // count the figures up once, then restore the server-formatted text
         if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -297,8 +298,8 @@
                 datasets: [{
                     label: 'Revenue',
                     data: monthlyRevData.map(r => r.revenue),
-                    borderColor: '#17594b',
-                    backgroundColor: 'rgba(23, 89, 75, 0.14)',
+                    borderColor: '#6d28a8',
+                    backgroundColor: 'rgba(109, 40, 168, 0.14)',
                     borderWidth: 2.5,
                     fill: true,
                     tension: 0.35,
@@ -320,7 +321,7 @@
                 labels: goldData.map(g => g.goldType + ' (' + g.count + ')'),
                 datasets: [{
                     data: goldData.map(g => g.value),
-                    backgroundColor: ['#d9b45a', '#17594b', '#a8324a'],
+                    backgroundColor: ['#d9b45a', '#6d28a8', '#be123c'],
                     borderColor: '#ffffff',
                     borderWidth: 2
                 }]
@@ -357,7 +358,7 @@
                 datasets: [{
                     label: 'Total Revenue',
                     data: areaData.map(a => a.totalRevenue),
-                    backgroundColor: '#17594b',
+                    backgroundColor: '#6d28a8',
                     borderRadius: 6
                 }]
             },
@@ -377,7 +378,7 @@
                     {
                         label: 'Paid',
                         data: paidVsPendingData.map(p => p.paid),
-                        backgroundColor: '#17594b',
+                        backgroundColor: '#6d28a8',
                         borderRadius: 4
                     },
                     {

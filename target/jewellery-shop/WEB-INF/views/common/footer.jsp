@@ -52,6 +52,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="${pageContext.request.contextPath}/assets/js/app.js"></script>
+<script src="${pageContext.request.contextPath}/assets/js/motion.js?v=1"></script>
 <script>
     /* Global compact table sort icon & column sorter for every section */
     (function () {
@@ -120,6 +121,103 @@
                 bar.appendChild(btn);
                 card.parentNode.insertBefore(bar, card);
             }
+        });
+    })();
+
+    /* Global live search suggestions & instant filtering (no need to click Search button) */
+    (function () {
+        document.querySelectorAll('form[method="get"] input[name="search"]').forEach(function (inp) {
+            var form = inp.closest('form');
+            var table = document.querySelector('.page-content table.table-luxury');
+            if (!table || !table.tBodies[0]) return;
+            var rows = Array.prototype.slice.call(table.tBodies[0].rows).filter(function (r) {
+                return !(r.cells.length === 1 && r.cells[0].colSpan > 1);
+            });
+            var parent = inp.parentNode;
+            if (getComputedStyle(parent).position === 'static') {
+                parent.style.position = 'relative';
+            }
+            inp.setAttribute('autocomplete', 'off');
+
+            var menu = document.createElement('div');
+            menu.className = 'list-group shadow-lg position-absolute d-none';
+            menu.style.cssText = 'z-index:1060;left:0;right:0;top:100%;max-height:240px;overflow-y:auto;border:1px solid var(--border-strong);border-radius:10px;background:#fff;';
+            parent.appendChild(menu);
+
+            var initialServerSearch = (inp.value || '').trim();
+
+            function rowSummary(tr) {
+                var c0 = tr.cells[0] ? (tr.cells[0].innerText || '').trim().split('\n')[0].trim() : '';
+                var c1 = tr.cells[1] ? (tr.cells[1].innerText || '').trim().split('\n')[0].trim() : '';
+                var c2 = tr.cells[2] ? (tr.cells[2].innerText || '').trim().split('\n')[0].trim() : '';
+                return { key: c0 || c1, title: c0, sub: [c1, c2].filter(Boolean).join(' • ') };
+            }
+
+            function renderSuggestions(showMenu) {
+                var q = (inp.value || '').trim().toLowerCase();
+                menu.innerHTML = '';
+                var matched = [];
+                rows.forEach(function (tr) {
+                    var txt = (tr.innerText || tr.textContent || '').toLowerCase();
+                    var ok = !q || txt.indexOf(q) !== -1;
+                    tr.style.display = ok ? '' : 'none';
+                    if (ok) matched.push(tr);
+                });
+                if (!showMenu || !q) {
+                    menu.classList.add('d-none');
+                    return;
+                }
+                if (!matched.length) {
+                    var empty = document.createElement('div');
+                    empty.className = 'list-group-item small text-secondary py-2';
+                    empty.textContent = 'No matching records on screen — press Enter to search server.';
+                    menu.appendChild(empty);
+                    menu.classList.remove('d-none');
+                    return;
+                }
+                matched.slice(0, 8).forEach(function (tr) {
+                    var info = rowSummary(tr);
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'list-group-item list-group-item-action py-1 px-2 small d-flex justify-content-between align-items-center gap-2';
+                    var left = document.createElement('span');
+                    left.className = 'text-truncate';
+                    var b = document.createElement('strong');
+                    b.className = 'text-gold me-1';
+                    b.textContent = info.title;
+                    left.appendChild(b);
+                    if (info.sub) {
+                        var s = document.createElement('span');
+                        s.className = 'text-secondary';
+                        s.textContent = info.sub;
+                        left.appendChild(s);
+                    }
+                    btn.appendChild(left);
+                    btn.addEventListener('click', function () {
+                        inp.value = info.key;
+                        menu.classList.add('d-none');
+                        if (form) form.submit();
+                    });
+                    menu.appendChild(btn);
+                });
+                menu.classList.remove('d-none');
+            }
+
+            inp.addEventListener('input', function () {
+                if (initialServerSearch && !(inp.value || '').trim() && form) {
+                    form.submit();
+                    return;
+                }
+                renderSuggestions(true);
+            });
+            inp.addEventListener('focus', function () {
+                if ((inp.value || '').trim()) renderSuggestions(true);
+            });
+            document.addEventListener('click', function (e) {
+                if (!inp.contains(e.target) && !menu.contains(e.target)) {
+                    menu.classList.add('d-none');
+                }
+            });
         });
     })();
 </script>

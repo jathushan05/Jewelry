@@ -19,7 +19,8 @@ public class SettingsService {
                                String email, String currencySymbol,
                                BigDecimal rate24k, BigDecimal rate22k, BigDecimal rate18k,
                                BigDecimal pawnRate24k, BigDecimal pawnRate22k, BigDecimal pawnRate18k,
-                               String customKarats) throws SQLException {
+                               String customKarats,
+                               boolean requireNic, boolean requirePhone, boolean requireAddress) throws SQLException {
         ShopSettings s = new ShopSettings();
         s.setShopName(ValidationUtil.requireNonBlank(shopName, "Shop Name"));
         s.setShopTagline(ValidationUtil.trimOrEmpty(tagline));
@@ -39,6 +40,9 @@ public class SettingsService {
         s.setCustomKarats(ValidationUtil.trimOrEmpty(customKarats));
         // Normalize custom karats via getCustomKaratList() so invalid/duplicate values are stripped cleanly
         s.setCustomKarats(String.join(",", s.getCustomKaratList()));
+        s.setRequireNic(requireNic);
+        s.setRequirePhone(requirePhone);
+        s.setRequireAddress(requireAddress);
         settingsDAO.updateSettings(s);
     }
 }

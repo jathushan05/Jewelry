@@ -25,6 +25,9 @@ public class PawnAgreement {
     private BigDecimal loanAmount;
     private BigDecimal outstandingPrincipal;
     private BigDecimal interestRate;
+    private BigDecimal firstMonth7dRate = new BigDecimal("1.00");
+    private boolean useFirstMonthRule = true;
+    private String slabRatesJson;
     private String interestRateType;
     private String interestMethod;
     private String dayCountConvention;
@@ -115,6 +118,15 @@ public class PawnAgreement {
 
     public BigDecimal getInterestRate() { return interestRate; }
     public void setInterestRate(BigDecimal interestRate) { this.interestRate = interestRate; }
+
+    public BigDecimal getFirstMonth7dRate() { return firstMonth7dRate; }
+    public void setFirstMonth7dRate(BigDecimal firstMonth7dRate) { this.firstMonth7dRate = firstMonth7dRate; }
+
+    public boolean isUseFirstMonthRule() { return useFirstMonthRule; }
+    public void setUseFirstMonthRule(boolean useFirstMonthRule) { this.useFirstMonthRule = useFirstMonthRule; }
+
+    public String getSlabRatesJson() { return slabRatesJson; }
+    public void setSlabRatesJson(String slabRatesJson) { this.slabRatesJson = slabRatesJson; }
 
     public String getInterestRateType() { return interestRateType; }
     public void setInterestRateType(String interestRateType) { this.interestRateType = interestRateType; }

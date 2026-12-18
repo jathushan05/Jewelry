@@ -14,7 +14,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/theme.css?v=pale-gold-1" rel="stylesheet">
     <link href="${pageContext.request.contextPath}/assets/css/emerald.css?v=3" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/assets/css/light.css?v=6" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/light.css?v=13" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/motion.css?v=1" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -56,13 +57,13 @@
                 </div>
                 <c:if test="${not empty shopSettings}">
                     <div class="d-none d-xl-flex align-items-center gap-2 small px-3 py-1 rounded-pill"
-                         style="background: #faf4e1; border: 1px solid #e6d298;">
+                         style="background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 3px 10px rgba(15, 58, 79, 0.06), inset 0 1px 0 rgba(255,255,255,0.95);">
                         <span class="text-gold fw-semibold"><i class="bi bi-gem me-1"></i>Today's Gold/g:</span>
-                        <span class="text-secondary">24K: <strong class="text-dark">${shopSettings.currencySymbol}<fmt:formatNumber value="${shopSettings.rate24k}" pattern="#,##0"/></strong></span>
+                        <span class="text-secondary">24K: <strong class="text-dark" id="hdrRate24k">${shopSettings.currencySymbol}<fmt:formatNumber value="${shopSettings.rate24k}" pattern="#,##0"/></strong></span>
                         <span class="text-muted">|</span>
-                        <span class="text-secondary">22K: <strong class="text-dark">${shopSettings.currencySymbol}<fmt:formatNumber value="${shopSettings.rate22k}" pattern="#,##0"/></strong></span>
+                        <span class="text-secondary">22K: <strong class="text-dark" id="hdrRate22k">${shopSettings.currencySymbol}<fmt:formatNumber value="${shopSettings.rate22k}" pattern="#,##0"/></strong></span>
                         <span class="text-muted">|</span>
-                        <span class="text-secondary">18K: <strong class="text-dark">${shopSettings.currencySymbol}<fmt:formatNumber value="${shopSettings.rate18k}" pattern="#,##0"/></strong></span>
+                        <span class="text-secondary">18K: <strong class="text-dark" id="hdrRate18k">${shopSettings.currencySymbol}<fmt:formatNumber value="${shopSettings.rate18k}" pattern="#,##0"/></strong></span>
                     </div>
                 </c:if>
                 <c:set var="notifCount" value="${(not empty termFinishedPlans ? termFinishedPlans.size() : 0) + (not empty dueSoonPawns ? dueSoonPawns.size() : 0)}" />
@@ -182,10 +183,14 @@
                         </div>
                     </div>
                 </div>
-                <div class="d-flex align-items-center gap-2">
+                <a href="${pageContext.request.contextPath}/settings" class="d-flex align-items-center gap-2 text-decoration-none text-dark" title="Profile &amp; Settings">
+                    <c:if test="${not empty currentUser.profilePhoto}">
+                        <img src="${currentUser.profilePhoto}" alt="Profile" class="rounded-circle"
+                             style="width: 30px; height: 30px; object-fit: cover; border: 1.5px solid var(--amber);">
+                    </c:if>
                     <span class="badge badge-gold px-2 py-1">${currentUser.role}</span>
-                    <span class="small fw-semibold d-none sm-inline d-sm-inline">${currentUser.fullName}</span>
-                </div>
+                    <span class="small fw-semibold d-none sm-inline d-sm-inline"><c:out value="${currentUser.fullName}" /></span>
+                </a>
             </div>
         </header>
 

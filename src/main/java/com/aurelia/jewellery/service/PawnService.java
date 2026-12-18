@@ -45,23 +45,31 @@ public class PawnService {
         return configDAO.getConfig();
     }
 
-    public void updateInterestConfig(BigDecimal rate, String rateType, String method, int minMonths,
-                                     int graceDays, String dayCount, String rounding, BigDecimal lateFee) throws SQLException {
+    public void updateInterestConfig(BigDecimal rate, BigDecimal firstMonth7dRate, boolean useFirstMonthRule,
+                                     int graceDays, String rounding, BigDecimal lateFee,
+                                     String amountRangesJson, String slabRatesJson) throws SQLException {
         if (rate.compareTo(BigDecimal.ZERO) <= 0 || rate.compareTo(new BigDecimal("100")) > 0) {
             throw new IllegalArgumentException("Interest rate must be between 0.01% and 100%.");
         }
-        if (minMonths < 0 || graceDays < 0) {
-            throw new IllegalArgumentException("Minimum interest months and grace period cannot be negative.");
+        if (firstMonth7dRate != null && (firstMonth7dRate.compareTo(BigDecimal.ZERO) < 0 || firstMonth7dRate.compareTo(new BigDecimal("100")) > 0)) {
+            throw new IllegalArgumentException("First month (0-7 days) rate must be between 0% and 100%.");
+        }
+        if (graceDays < 0) {
+            throw new IllegalArgumentException("Grace period cannot be negative.");
         }
         InterestConfig c = new InterestConfig();
         c.setDefaultInterestRate(rate.setScale(2, RoundingMode.HALF_UP));
-        c.setInterestRateType(ValidationUtil.requireNonBlank(rateType, "Interest Rate Type"));
-        c.setCalculationMethod(ValidationUtil.requireNonBlank(method, "Calculation Method"));
-        c.setMinInterestMonths(minMonths);
+        c.setFirstMonth7dRate(firstMonth7dRate != null ? firstMonth7dRate.setScale(2, RoundingMode.HALF_UP) : new BigDecimal("1.00"));
+        c.setUseFirstMonthRule(useFirstMonthRule);
+        c.setInterestRateType("MONTHLY");
+        c.setCalculationMethod("SIMPLE");
+        c.setMinInterestMonths(1);
         c.setGracePeriodDays(graceDays);
-        c.setDayCountConvention(ValidationUtil.requireNonBlank(dayCount, "Day-Count Convention"));
-        c.setRoundingRule(ValidationUtil.requireNonBlank(rounding, "Rounding Rule"));
+        c.setDayCountConvention("COMPLETE_MONTHS");
+        c.setRoundingRule(ValidationUtil.isBlank(rounding) ? "HALF_UP" : rounding.trim());
         c.setLateFeeRate(lateFee.setScale(2, RoundingMode.HALF_UP));
+        c.setAmountRangesJson(InterestConfig.normalizeAmountRangesJson(amountRangesJson));
+        c.setSlabRatesJson(ValidationUtil.trimOrEmpty(slabRatesJson));
         configDAO.updateConfig(c);
     }
 
@@ -187,10 +195,13 @@ public class PawnService {
         pawn.setGoldId(goldId);
         pawn.setGoldWeight(gold.getGoldWeight());
         pawn.setPawnDate(Date.valueOf(pawnDate));
-        pawn.setLoanAmount(loanAmount.setScale(2, RoundingMode.HALF_UP));
-        pawn.setOutstandingPrincipal(loanAmount.setScale(2, RoundingMode.HALF_UP));
-        // Snapshot the current configured agreement terms so future config edits never alter existing agreements
-        pawn.setInterestRate(cfg.getDefaultInterestRate());
+        BigDecimal scaledLoan = loanAmount.setScale(2, RoundingMode.HALF_UP);
+        pawn.setLoanAmount(scaledLoan);
+        pawn.setOutstandingPrincipal(scaledLoan);
+        pawn.setInterestRate(cfg.resolveRateForAmount(scaledLoan));
+        pawn.setFirstMonth7dRate(cfg.getFirstMonth7dRate());
+        pawn.setUseFirstMonthRule(cfg.isUseFirstMonthRule());
+        pawn.setSlabRatesJson(cfg.resolveSlabRatesForAmount(scaledLoan));
         pawn.setInterestRateType(cfg.getInterestRateType());
         pawn.setInterestMethod(cfg.getCalculationMethod());
         pawn.setDayCountConvention(cfg.getDayCountConvention());

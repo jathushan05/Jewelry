@@ -18,7 +18,19 @@ public class ShopSettings {
     private BigDecimal pawnRate22k;
     private BigDecimal pawnRate18k;
     private String customKarats;
+    private boolean requireNic = true;
+    private boolean requirePhone = true;
+    private boolean requireAddress = true;
     private Timestamp updatedAt;
+
+    public boolean isRequireNic() { return requireNic; }
+    public void setRequireNic(boolean requireNic) { this.requireNic = requireNic; }
+
+    public boolean isRequirePhone() { return requirePhone; }
+    public void setRequirePhone(boolean requirePhone) { this.requirePhone = requirePhone; }
+
+    public boolean isRequireAddress() { return requireAddress; }
+    public void setRequireAddress(boolean requireAddress) { this.requireAddress = requireAddress; }
 
     public String getCustomKarats() { return customKarats; }
     public void setCustomKarats(String customKarats) { this.customKarats = customKarats; }

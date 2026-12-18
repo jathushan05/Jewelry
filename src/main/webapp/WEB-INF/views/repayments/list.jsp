@@ -65,10 +65,11 @@
                     <th>Receipt #</th>
                     <th>Pawn Ticket</th>
                     <th>Customer</th>
-                    <th style="cursor: pointer;" onclick="applyRepaySort('${empty sortBy || sortBy == 'date_desc' ? 'date_asc' : 'date_desc'}')" title="Click to sort by Date">Date <i class="bi bi-arrow-down-up ms-1"></i></th>
+                    <th>Pawn Date</th>
+                    <th style="cursor: pointer;" onclick="applyRepaySort('${empty sortBy || sortBy == 'date_desc' ? 'date_asc' : 'date_desc'}')" title="Click to sort by Payment Date">Payment Date <i class="bi bi-arrow-down-up ms-1"></i></th>
                     <th>Type</th>
                     <th class="text-end">Principal</th>
-                    <th class="text-end">Interest + Late</th>
+                    <th class="text-end">Interest</th>
                     <th class="text-end">Total Paid</th>
                     <th>Method</th>
                     <th class="text-end">Actions</th>
@@ -80,10 +81,11 @@
                         <td class="fw-semibold text-gold">${r.receiptNumber}</td>
                         <td><span class="badge badge-gold">${r.pawnTicketNumber}</span></td>
                         <td><span class="ql-link fw-semibold" data-ql-customer="${r.customerId}"><c:out value="${r.customerName}" /></span></td>
-                        <td>${r.paymentDate}</td>
+                        <td class="text-nowrap">${r.pawnDate}</td>
+                        <td class="text-nowrap">${r.paymentDate}</td>
                         <td><span class="badge badge-active">${r.paymentType}</span></td>
                         <td class="text-end">${cur}<fmt:formatNumber value="${r.principalPaid}" pattern="#,##0.00"/></td>
-                        <td class="text-end">${cur}<fmt:formatNumber value="${r.interestPaid + r.lateCharges}" pattern="#,##0.00"/></td>
+                        <td class="text-end">${cur}<fmt:formatNumber value="${r.interestPaid}" pattern="#,##0.00"/></td>
                         <td class="text-end fw-bold text-gold">${cur}<fmt:formatNumber value="${r.totalAmountPaid}" pattern="#,##0.00"/></td>
                         <td>${r.paymentMethod}</td>
                         <td class="text-end text-nowrap">
@@ -103,7 +105,7 @@
                     </tr>
                 </c:forEach>
                 <c:if test="${empty repayments}">
-                    <tr><td colspan="10" class="text-center text-secondary py-5">No pawn repayments recorded yet.</td></tr>
+                    <tr><td colspan="11" class="text-center text-secondary py-5">No pawn repayments recorded yet.</td></tr>
                 </c:if>
             </tbody>
         </table>

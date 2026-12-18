@@ -6,8 +6,8 @@
             <img src="${pageContext.request.contextPath}/assets/images/shop-logo.jpeg" alt="Logo">
         </div>
         <div>
-            <div class="brand-title font-luxury">ABIR JEWELS</div>
-            <div class="brand-subtitle">Jewellery Suite</div>
+            <div class="brand-title font-luxury"><c:out value="${not empty shopSettings.shopName ? shopSettings.shopName : 'ABIR JEWELS'}" /></div>
+            <div class="brand-subtitle"><c:out value="${not empty shopSettings.shopTagline ? shopSettings.shopTagline : 'Jewellery Suite'}" /></div>
         </div>
     </div>
 
@@ -100,7 +100,7 @@
         </div>
         <div id="systemGroup" class="nav-group collapsed">
         <a href="${pageContext.request.contextPath}/settings"
-           class="sidebar-link ${activePath == '/settings' || activePath == '/interest-config' ? 'active' : ''}">
+           class="sidebar-link ${activePath == '/settings' ? 'active' : ''}">
             <i class="bi bi-gear"></i>
             <span>Settings</span>
         </a>
@@ -114,10 +114,24 @@
     </nav>
 
     <div class="sidebar-footer">
-        <div class="d-flex align-items-center justify-content-between">
-            <div class="text-truncate">
-                <div class="small fw-semibold text-dark text-truncate">${currentUser.fullName}</div>
-                <div class="text-muted" style="font-size: 0.72rem;">${currentUser.staffCode} • ${currentUser.role}</div>
+        <div class="d-flex align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2 text-truncate">
+                <c:choose>
+                    <c:when test="${not empty currentUser.profilePhoto}">
+                        <img src="${currentUser.profilePhoto}" alt="Avatar" class="rounded-circle flex-shrink-0"
+                             style="width: 32px; height: 32px; object-fit: cover; border: 1.5px solid var(--amber);">
+                    </c:when>
+                    <c:otherwise>
+                        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                             style="width: 32px; height: 32px; background: #faf4e1; border: 1px solid var(--border-strong);">
+                            <i class="bi bi-person-fill text-gold"></i>
+                        </div>
+                    </c:otherwise>
+                </c:choose>
+                <div class="text-truncate">
+                    <div class="small fw-semibold text-dark text-truncate"><c:out value="${currentUser.fullName}" /></div>
+                    <div class="text-muted" style="font-size: 0.72rem;">${currentUser.staffCode} • ${currentUser.role}</div>
+                </div>
             </div>
             <span class="badge badge-active rounded-pill" style="font-size: 0.65rem;">ONLINE</span>
         </div>

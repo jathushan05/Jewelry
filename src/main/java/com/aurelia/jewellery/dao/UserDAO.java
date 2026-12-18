@@ -22,6 +22,10 @@ public class UserDAO {
         u.setUsername(rs.getString("username"));
         u.setEmail(rs.getString("email"));
         u.setPhone(rs.getString("phone"));
+        try {
+            u.setProfilePhoto(rs.getString("profile_photo"));
+        } catch (SQLException ignored) {
+        }
         u.setPasswordHash(rs.getString("password_hash"));
         u.setRole(rs.getString("role"));
         u.setStatus(rs.getString("status"));
@@ -189,6 +193,27 @@ public class UserDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, passwordHash);
             ps.setInt(2, userId);
+            ps.executeUpdate();
+        }
+    }
+
+    public void updateProfile(int userId, String fullName, String username, String email, String phone,
+                              String profilePhoto, boolean updatePhoto) throws SQLException {
+        String sql = updatePhoto
+                ? "UPDATE users SET full_name = ?, username = ?, email = ?, phone = ?, profile_photo = ? WHERE id = ?"
+                : "UPDATE users SET full_name = ?, username = ?, email = ?, phone = ? WHERE id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, fullName);
+            ps.setString(2, username);
+            ps.setString(3, email);
+            ps.setString(4, phone);
+            if (updatePhoto) {
+                ps.setString(5, profilePhoto);
+                ps.setInt(6, userId);
+            } else {
+                ps.setInt(5, userId);
+            }
             ps.executeUpdate();
         }
     }

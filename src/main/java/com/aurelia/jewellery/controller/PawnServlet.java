@@ -30,7 +30,6 @@ public class PawnServlet extends HttpServlet {
             switch (action) {
                 case "new" -> {
                     req.setAttribute("customers", customerService.searchCustomers(null, null));
-                    req.setAttribute("interestConfig", pawnService.getInterestConfig());
                     req.setAttribute("today", LocalDate.now().toString());
                     if (!ValidationUtil.isBlank(req.getParameter("customerId"))) {
                         req.setAttribute("preselectedCustomerId", Integer.parseInt(req.getParameter("customerId")));
@@ -48,7 +47,6 @@ public class PawnServlet extends HttpServlet {
                     req.setAttribute("pawn", pawn);
                     req.setAttribute("preselectedCustomerId", pawn.getCustomerId());
                     req.setAttribute("customers", customerService.searchCustomers(null, null));
-                    req.setAttribute("interestConfig", pawnService.getInterestConfig());
                     req.getRequestDispatcher("/WEB-INF/views/pawns/form.jsp").forward(req, resp);
                 }
                 case "ticket" -> {
@@ -170,7 +168,6 @@ public class PawnServlet extends HttpServlet {
         } catch (IllegalArgumentException ex) {
             try {
                 req.setAttribute("customers", customerService.searchCustomers(null, null));
-                req.setAttribute("interestConfig", pawnService.getInterestConfig());
             } catch (SQLException ignored) {
             }
             req.setAttribute("error", ex.getMessage());

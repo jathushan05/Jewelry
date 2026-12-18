@@ -48,4 +48,21 @@ public class AuthService {
         }
         userDAO.updatePassword(userId, PasswordUtil.hashPassword(next));
     }
+
+    public User updateOwnProfile(int userId, String fullName, String username, String email, String phone,
+                                 String profilePhoto, boolean updatePhoto) throws SQLException {
+        String cleanName = ValidationUtil.requireNonBlank(fullName, "Full Name");
+        String cleanUser = ValidationUtil.requireNonBlank(username, "Username");
+        String cleanEmail = ValidationUtil.trimOrEmpty(email);
+        String cleanPhone = ValidationUtil.trimOrEmpty(phone);
+
+        if (userDAO.existsByUsername(cleanUser, userId)) {
+            throw new IllegalArgumentException("Username '" + cleanUser + "' is already taken.");
+        }
+        if (!cleanEmail.isEmpty() && userDAO.existsByEmail(cleanEmail, userId)) {
+            throw new IllegalArgumentException("Email '" + cleanEmail + "' is already in use.");
+        }
+        userDAO.updateProfile(userId, cleanName, cleanUser, cleanEmail, cleanPhone, profilePhoto, updatePhoto);
+        return userDAO.findById(userId);
+    }
 }

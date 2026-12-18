@@ -27,6 +27,7 @@ CREATE TABLE users (
     username VARCHAR(50) NOT NULL UNIQUE,
     email VARCHAR(120) UNIQUE,
     phone VARCHAR(25),
+    profile_photo MEDIUMTEXT NULL,
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('ADMIN', 'STAFF') NOT NULL DEFAULT 'STAFF',
     status ENUM('ACTIVE', 'INACTIVE') NOT NULL DEFAULT 'ACTIVE',
@@ -179,6 +180,9 @@ VALUES (1, 'Aurelia Royal Jewellers', 'Crafting Timeless Elegance Since 1998', '
 CREATE TABLE IF NOT EXISTS interest_config (
     id INT PRIMARY KEY DEFAULT 1,
     default_interest_rate DECIMAL(6, 2) NOT NULL DEFAULT 2.00,
+    first_month_7d_rate DECIMAL(6, 2) NOT NULL DEFAULT 1.00,
+    second_month_7d_rate DECIMAL(6, 2) NOT NULL DEFAULT 0.75,
+    use_first_month_rule BOOLEAN NOT NULL DEFAULT TRUE,
     interest_rate_type ENUM('MONTHLY', 'ANNUAL') NOT NULL DEFAULT 'MONTHLY',
     calculation_method ENUM('SIMPLE', 'COMPOUND') NOT NULL DEFAULT 'SIMPLE',
     min_interest_months INT NOT NULL DEFAULT 1,
@@ -186,6 +190,8 @@ CREATE TABLE IF NOT EXISTS interest_config (
     day_count_convention ENUM('COMPLETE_MONTHS', 'ACTUAL_30', 'ACTUAL_365') NOT NULL DEFAULT 'COMPLETE_MONTHS',
     rounding_rule ENUM('HALF_UP', 'CEILING', 'FLOOR') NOT NULL DEFAULT 'HALF_UP',
     late_fee_rate DECIMAL(6, 2) NOT NULL DEFAULT 0.50,
+    overdue_7d_rate DECIMAL(6, 2) NOT NULL DEFAULT 0.75,
+    amount_ranges TEXT NULL,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
@@ -203,6 +209,9 @@ CREATE TABLE IF NOT EXISTS pawn_agreements (
     loan_amount DECIMAL(14, 2) NOT NULL,
     outstanding_principal DECIMAL(14, 2) NOT NULL,
     interest_rate DECIMAL(6, 2) NOT NULL,
+    first_month_7d_rate DECIMAL(6, 2) NOT NULL DEFAULT 1.00,
+    second_month_7d_rate DECIMAL(6, 2) NOT NULL DEFAULT 0.75,
+    use_first_month_rule BOOLEAN NOT NULL DEFAULT TRUE,
     interest_rate_type ENUM('MONTHLY', 'ANNUAL') NOT NULL DEFAULT 'MONTHLY',
     interest_method ENUM('SIMPLE', 'COMPOUND') NOT NULL DEFAULT 'SIMPLE',
     day_count_convention ENUM('COMPLETE_MONTHS', 'ACTUAL_30', 'ACTUAL_365') NOT NULL DEFAULT 'COMPLETE_MONTHS',
@@ -210,6 +219,8 @@ CREATE TABLE IF NOT EXISTS pawn_agreements (
     grace_period_days INT NOT NULL DEFAULT 7,
     rounding_rule ENUM('HALF_UP', 'CEILING', 'FLOOR') NOT NULL DEFAULT 'HALF_UP',
     late_fee_rate DECIMAL(6, 2) NOT NULL DEFAULT 0.50,
+    overdue_7d_rate DECIMAL(6, 2) NOT NULL DEFAULT 0.75,
+    amount_ranges TEXT NULL,
     loan_duration_months INT NOT NULL,
     due_date DATE NOT NULL,
     agreed_terms TEXT,

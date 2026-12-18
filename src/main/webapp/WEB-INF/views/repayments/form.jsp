@@ -20,21 +20,31 @@
             <form method="post" action="${pageContext.request.contextPath}/repayments" id="repaymentForm">
                 <input type="hidden" name="paymentType" id="paymentType" value="FULL">
                 <div class="row g-3">
-                    <div class="col-12">
-                        <label class="form-label">Select Pawn Ticket *</label>
-                        <select class="form-select" name="pawnId" id="repayPawnId" required onchange="onPawnSelect()">
-                            <option value="">-- Choose Open Pawn Ticket --</option>
-                            <c:forEach var="p" items="${openPawns}">
-                                <option value="${p.id}" ${preselectedPawnId == p.id ? 'selected' : ''}>
-                                    ${p.pawnTicketNumber} — <c:out value="${p.customerName}" /> (Principal: ${cur}${p.outstandingPrincipal} | Due: ${cur}${p.totalRedemptionDue})
-                                </option>
-                            </c:forEach>
-                        </select>
+                    <div class="col-12 position-relative">
+                        <label class="form-label">Search &amp; Select Pawn Ticket *</label>
+                        <input type="hidden" name="pawnId" id="repayPawnId" value="${preselectedPawnId}" required>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-search text-gold"></i></span>
+                            <input type="text" class="form-control" id="pawnComboInput"
+                                   placeholder="Search by Ticket #, Customer Name, NIC, Phone, Gold Code, or Shop/Bank Pawn..."
+                                   autocomplete="off"
+                                   onfocus="openPawnMenu()" oninput="onPawnSearchInput()">
+                            <button type="button" class="btn btn-outline-gold" id="clearPawnSearchBtn" onclick="clearPawnSelection()" title="Clear">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+                        <div id="pawnDropdownMenu" class="list-group shadow-lg position-absolute w-100 d-none"
+                             style="z-index: 1050; max-height: 260px; overflow-y: auto; top: 100%; left: 0; border: 1px solid var(--border-strong); border-radius: 10px;">
+                        </div>
+                        <div class="form-text text-danger d-none" id="noPawnMatchHint">
+                            No open pawn agreement matches your search.
+                        </div>
                     </div>
 
                     <div class="col-md-4">
-                        <label class="form-label">Payment Date *</label>
-                        <input type="date" class="form-control" name="paymentDate" id="repayPaymentDate" value="${today}" required onchange="recalcTieredInterest()">
+                        <label class="form-label">Pawn Date</label>
+                        <input type="text" class="form-control" id="repayPawnDateDisplay" readonly style="background: #faf4e1;" placeholder="—">
+                        <input type="hidden" name="lateCharges" id="lateCharges" value="0.00">
                     </div>
 
                     <div class="col-md-4">
@@ -53,6 +63,18 @@
                         </select>
                     </div>
 
+                    <div class="col-12 d-none" id="overdueLateBanner">
+                        <div class="p-2 px-3 rounded-3 d-flex flex-wrap justify-content-between align-items-center gap-2 small"
+                             style="background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c;">
+                            <div>
+                                <i class="bi bi-exclamation-octagon-fill me-1"></i>
+                                <strong id="overdueBannerTitle">Overdue Pledge</strong> —
+                                <span id="overdueBannerDetail">Late charges apply.</span>
+                            </div>
+                            <span class="badge badge-overdue" id="overdueBannerBadge">OVERDUE</span>
+                        </div>
+                    </div>
+
                     <div class="col-md-3">
                         <label class="form-label">Principal Paid</label>
                         <input type="number" step="0.01" min="0" class="form-control repay-part" name="principalPaid" id="principalPaid" value="0.00">
@@ -64,8 +86,8 @@
                     </div>
 
                     <div class="col-md-3">
-                        <label class="form-label">Late Charges</label>
-                        <input type="number" step="0.01" min="0" class="form-control repay-part" name="lateCharges" id="lateCharges" value="0.00">
+                        <label class="form-label">Payment Date *</label>
+                        <input type="date" class="form-control" name="paymentDate" id="repayPaymentDate" value="${today}" required onchange="recalcTieredInterest()">
                     </div>
 
                     <div class="col-md-3">
@@ -124,6 +146,10 @@
                     <span class="fw-semibold" id="psCustomer">—</span>
                 </div>
                 <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: var(--border-subtle) !important;">
+                    <span class="text-secondary small">Pawn Date</span>
+                    <span class="fw-semibold" id="psPawnDate">—</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: var(--border-subtle) !important;">
                     <span class="text-secondary small">Rate &amp; Rule</span>
                     <span class="small text-end" id="psRate">—</span>
                 </div>
@@ -143,9 +169,9 @@
                     <span class="text-secondary small">Outstanding Interest</span>
                     <span id="psInterest">—</span>
                 </div>
-                <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: var(--border-subtle) !important;">
-                    <span class="text-secondary small">Late Charges Due</span>
-                    <span id="psLate">—</span>
+                <div class="d-flex justify-content-between py-2 border-bottom d-none" id="psLateRow" style="border-color: var(--border-subtle) !important;">
+                    <span class="text-secondary small">Overdue Charge</span>
+                    <span class="text-danger fw-semibold" id="psLate">—</span>
                 </div>
                 <div class="d-flex justify-content-between py-3">
                     <span class="text-gold fw-semibold">Total Due Now</span>
@@ -159,7 +185,111 @@
 <script>
     const openPawns = <c:out value="${openPawnsJson}" escapeXml="false" />;
     const curPrefix = '${cur}';
+    const preselectedPawnId = '${preselectedPawnId}';
     let activePawn = null;
+
+    const pawnHiddenId = document.getElementById('repayPawnId');
+    const pawnCombo = document.getElementById('pawnComboInput');
+    const pawnMenu = document.getElementById('pawnDropdownMenu');
+    const noPawnHint = document.getElementById('noPawnMatchHint');
+
+    function escHtml(s) {
+        if (s === null || s === undefined) return '';
+        const d = document.createElement('div');
+        d.textContent = String(s);
+        return d.innerHTML;
+    }
+
+    function pawnLabel(p) {
+        const typeStr = p.pawnType === 'BANK' ? 'Bank Pawn' : 'Shop Pawn';
+        return p.pawnTicketNumber + ' [' + typeStr + '] — ' + (p.customerName || '')
+            + ' (' + (p.goldType || '') + ' ' + (p.goldModel || '') + ' • Principal: ' + fmt(p.outstandingPrincipal || p.loanAmount) + ')';
+    }
+
+    function renderPawnMenu(query) {
+        const q = (query || '').trim().toLowerCase();
+        pawnMenu.innerHTML = '';
+        const matches = openPawns.filter(p => {
+            if (!q) return true;
+            const hay = [
+                p.pawnTicketNumber,
+                p.pawnType === 'BANK' ? 'bank pawn' : 'shop pawn',
+                p.customerName,
+                p.customerCode,
+                p.customerNic,
+                p.customerContact,
+                p.goldCode,
+                p.goldType,
+                p.goldModel
+            ].join(' ').toLowerCase();
+            return hay.includes(q);
+        });
+
+        matches.forEach(p => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'list-group-item list-group-item-action py-2 small';
+            const typeBadge = p.pawnType === 'BANK'
+                ? '<span class="badge badge-active ms-1">Bank</span>'
+                : '<span class="badge badge-gold ms-1">Shop</span>';
+            btn.innerHTML = '<div class="d-flex justify-content-between align-items-center">'
+                + '<div><strong>' + escHtml(p.pawnTicketNumber) + '</strong>' + typeBadge
+                + ' — <span class="fw-semibold">' + escHtml(p.customerName) + '</span>'
+                + ' <span class="text-secondary">(' + escHtml(p.customerNic || '') + (p.customerContact ? ' • ' + escHtml(p.customerContact) : '') + ')</span></div>'
+                + '<span class="fw-bold text-gold">' + fmt(p.outstandingPrincipal || p.loanAmount) + '</span>'
+                + '</div>'
+                + '<div class="text-secondary" style="font-size:0.75rem;">'
+                + escHtml(p.goldCode || '') + ' • ' + escHtml(p.goldType || '') + ' ' + escHtml(p.goldModel || '')
+                + ' (' + Number(p.goldWeight || 0).toFixed(3) + 'g) • Due: ' + escHtml(toIsoDate(p.dueDateIso || p.dueDate))
+                + '</div>';
+            btn.onclick = function () {
+                selectPawnItem(p);
+            };
+            pawnMenu.appendChild(btn);
+        });
+
+        if (q && matches.length === 0) {
+            noPawnHint.classList.remove('d-none');
+            pawnMenu.classList.add('d-none');
+        } else {
+            noPawnHint.classList.add('d-none');
+            pawnMenu.classList.toggle('d-none', matches.length === 0);
+        }
+    }
+
+    function openPawnMenu() {
+        renderPawnMenu(pawnHiddenId.value ? '' : pawnCombo.value);
+    }
+
+    function onPawnSearchInput() {
+        pawnHiddenId.value = '';
+        activePawn = null;
+        onPawnSelect();
+        renderPawnMenu(pawnCombo.value);
+    }
+
+    function selectPawnItem(p) {
+        pawnHiddenId.value = p.id;
+        pawnCombo.value = pawnLabel(p);
+        pawnMenu.classList.add('d-none');
+        noPawnHint.classList.add('d-none');
+        onPawnSelect();
+    }
+
+    function clearPawnSelection() {
+        pawnHiddenId.value = '';
+        pawnCombo.value = '';
+        activePawn = null;
+        onPawnSelect();
+        pawnCombo.focus();
+        openPawnMenu();
+    }
+
+    document.addEventListener('click', function (e) {
+        if (pawnCombo && pawnMenu && !pawnCombo.contains(e.target) && !pawnMenu.contains(e.target)) {
+            pawnMenu.classList.add('d-none');
+        }
+    });
 
     function fmt(n) {
         return curPrefix + Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -181,6 +311,78 @@
         return '';
     }
 
+    function addCalendarMonths(isoStr, monthsToAdd) {
+        const parts = isoStr.split('-').map(Number);
+        const total = (parts[1] - 1) + monthsToAdd;
+        const y = parts[0] + Math.floor(total / 12);
+        const m = total % 12;
+        const lastDay = new Date(y, m + 1, 0).getDate();
+        const day = Math.min(parts[2], lastDay);
+        const pad = n => String(n).padStart(2, '0');
+        return y + '-' + pad(m + 1) + '-' + pad(day);
+    }
+
+    function diffMonthsAndDays(startIso, endIso) {
+        const sDate = new Date(startIso + 'T00:00:00');
+        const eDate = new Date(endIso + 'T00:00:00');
+        if (eDate <= sDate) return { months: 0, days: 0 };
+        let months = (eDate.getFullYear() - sDate.getFullYear()) * 12 + (eDate.getMonth() - sDate.getMonth());
+        let anchorIso = addCalendarMonths(startIso, months);
+        let anchor = new Date(anchorIso + 'T00:00:00');
+        if (anchor > eDate) {
+            months -= 1;
+            anchorIso = addCalendarMonths(startIso, months);
+            anchor = new Date(anchorIso + 'T00:00:00');
+        }
+        const days = Math.round((eDate - anchor) / (1000 * 60 * 60 * 24));
+        return { months: Math.max(0, months), days: Math.max(0, days) };
+    }
+
+    function quarterSlab(days, zeroAsFirstQuarter) {
+        if (days <= 0) return zeroAsFirstQuarter ? { factor: 0.25, label: '1/4' } : { factor: 0, label: '0' };
+        if (days <= 7) return { factor: 0.25, label: '1/4' };
+        if (days <= 14) return { factor: 0.50, label: '2/4' };
+        if (days <= 21) return { factor: 0.75, label: '3/4' };
+        return { factor: 1.00, label: '1' };
+    }
+
+    const cfgDefaultRate = ${not empty interestConfig && not empty interestConfig.defaultInterestRate ? interestConfig.defaultInterestRate : 2.00};
+    const cfgGraceDays = ${not empty interestConfig ? interestConfig.gracePeriodDays : 0};
+    const cfgLateRate = ${not empty interestConfig ? interestConfig.lateFeeRate : 0.50};
+    const cfgUseFirstMonth = ${not empty interestConfig ? interestConfig.useFirstMonthRule : true};
+    const cfgFirstMonth7d = ${not empty interestConfig && not empty interestConfig.firstMonth7dRate ? interestConfig.firstMonth7dRate : 1.00};
+    const cfgSlabRatesJson = '<c:out value="${interestConfig.slabRatesJson}" escapeXml="false"/>';
+    const cfgAmountRangesJson = '<c:out value="${interestConfig.amountRangesJson}" escapeXml="false"/>';
+
+    function resolveAmountRange(loanAmt) {
+        if (!cfgAmountRangesJson || !cfgAmountRangesJson.trim()) return null;
+        try {
+            const arr = JSON.parse(cfgAmountRangesJson);
+            if (!Array.isArray(arr)) return null;
+            for (const r of arr) {
+                if (!r || !r.rate || Number(r.rate) <= 0) continue;
+                const min = r.min !== null && r.min !== undefined ? Number(r.min) : 0;
+                const max = r.max !== null && r.max !== undefined ? Number(r.max) : Infinity;
+                if (loanAmt >= min && loanAmt <= max) return r;
+            }
+        } catch (e) {}
+        return null;
+    }
+
+    function lookupCustomSlab(jsonStr, key, days, zeroAsFirst) {
+        if (!jsonStr || !jsonStr.trim()) return null;
+        if (days <= 0 && !zeroAsFirst) return null;
+        const idx = days <= 7 ? 0 : (days <= 14 ? 1 : (days <= 21 ? 2 : 3));
+        try {
+            const obj = JSON.parse(jsonStr);
+            if (obj && Array.isArray(obj[key]) && obj[key][idx] !== null && obj[key][idx] !== undefined) {
+                const v = Number(obj[key][idx]);
+                if (!isNaN(v) && v >= 0) return v;
+            }
+        } catch (e) {}
+        return null;
+    }
+
     function recalcTieredInterest() {
         if (!activePawn) return;
         const payDateStr = document.getElementById('repayPaymentDate').value;
@@ -192,45 +394,122 @@
         const principal = Number(activePawn.outstandingPrincipal || activePawn.loanAmount || 0);
         const alreadyPaidInt = Number(activePawn.interestPaid || 0);
 
-        if (evalDate <= pawnDate) {
-            activePawn.outstandingInterest = Math.max(0, principal * 0.01 - alreadyPaidInt);
-            document.getElementById('psRate').textContent = 'Within 7 days (1%)';
-        } else {
-            let months = (evalDate.getFullYear() - pawnDate.getFullYear()) * 12 + (evalDate.getMonth() - pawnDate.getMonth());
-            let anchor = new Date(pawnDate.getTime());
-            anchor.setMonth(anchor.getMonth() + months);
-            if (anchor > evalDate) {
-                months -= 1;
-                anchor = new Date(pawnDate.getTime());
-                anchor.setMonth(anchor.getMonth() + months);
+        // Always use the pawn's own snapshotted interest settings locked at creation time
+        const rawRate = Number(activePawn.interestRate !== undefined && activePawn.interestRate !== null ? activePawn.interestRate : cfgDefaultRate);
+        const monthlyRateDec = (activePawn.interestRateType === 'ANNUAL' ? (rawRate / 12) : rawRate) / 100;
+        const monthlyRatePct = (monthlyRateDec * 100);
+        const fm7Pct = (activePawn.firstMonth7dRate !== undefined && activePawn.firstMonth7dRate !== null)
+            ? Number(activePawn.firstMonth7dRate) : 1.00;
+
+        const dueDateStr = toIsoDate(activePawn.dueDateIso || activePawn.dueDate);
+        const graceDays = (activePawn.gracePeriodDays !== undefined && activePawn.gracePeriodDays !== null)
+            ? Number(activePawn.gracePeriodDays) : 0;
+        const lateRate = (activePawn.lateFeeRate !== undefined && activePawn.lateFeeRate !== null)
+            ? Number(activePawn.lateFeeRate) : 0;
+
+        let ovDays = 0;
+        if (dueDateStr && principal > 0) {
+            const dueDate = new Date(dueDateStr + 'T00:00:00');
+            if (evalDate > dueDate) {
+                ovDays = Math.round((evalDate - dueDate) / (1000 * 60 * 60 * 24));
             }
-            const remDays = Math.round((evalDate - anchor) / (1000 * 60 * 60 * 24));
+        }
+        const isOverdueRateActive = Boolean(dueDateStr && principal > 0 && ovDays > graceDays && lateRate > 0);
+        const slabJson = activePawn.slabRatesJson || '';
+        const nonOvSlabJson = slabJson;
+        let ovRuleDesc = '';
+
+        if (isOverdueRateActive) {
+            // Overdue Rule: ALL months + remaining days from Pawn Date to Payment Date use the Overdue Interest Rate
+            const omd = diffMonthsAndDays(pawnDateStr, payDateStr);
+            const customOv = lookupCustomSlab(slabJson, 'ov', omd.days, omd.months === 0);
+            let accruedOv = 0;
+            if (customOv !== null) {
+                accruedOv = principal * (lateRate / 100) * omd.months + principal * (customOv / 100);
+                ovRuleDesc = (omd.months > 0 ? (omd.months + ' mo @ ' + lateRate + '% + ') : '') + omd.days + 'd (@ ' + customOv + '%)';
+            } else {
+                const oq = quarterSlab(omd.days, omd.months === 0);
+                const totalOvFactor = omd.months + oq.factor;
+                accruedOv = principal * (lateRate / 100) * totalOvFactor;
+                ovRuleDesc = omd.months + ' mo' + (omd.days > 0 ? (' + ' + omd.days + 'd (' + oq.label + ')') : '') + ' @ ' + lateRate + '%';
+            }
+            activePawn.outstandingInterest = Math.max(0, Number((accruedOv - alreadyPaidInt).toFixed(2)));
+            document.getElementById('psRate').textContent = 'Overdue: ' + ovRuleDesc;
+        } else if (evalDate <= pawnDate) {
+            const customFm0 = lookupCustomSlab(nonOvSlabJson, 'fm', 0, true);
+            const effPct = customFm0 !== null ? customFm0 : fm7Pct;
+            activePawn.outstandingInterest = Math.max(0, Number((principal * (effPct / 100) - alreadyPaidInt).toFixed(2)));
+            document.getElementById('psRate').textContent = '1st mo 0–7d (' + Number(effPct).toFixed(2).replace(/\.00$/, '') + '%)';
+        } else {
+            const md = diffMonthsAndDays(pawnDateStr, payDateStr);
             let accrued = 0;
             let ruleText = '';
-            if (months === 0) {
-                if (remDays <= 7) {
-                    accrued = principal * 0.01;
-                    ruleText = remDays + ' days (≤7d: 1%)';
+            if (md.months === 0) {
+                const customFm = lookupCustomSlab(nonOvSlabJson, 'fm', md.days, true);
+                if (customFm !== null) {
+                    accrued = principal * (customFm / 100);
+                    ruleText = '1st mo ' + md.days + 'd (@ ' + customFm + '%)';
+                } else if (md.days <= 7) {
+                    accrued = principal * (fm7Pct / 100);
+                    ruleText = '1st mo ' + md.days + 'd (0–7d @ ' + fm7Pct.toFixed(2).replace(/\.00$/, '') + '%)';
                 } else {
-                    accrued = principal * 0.02;
-                    ruleText = remDays + ' days (>7d: 2%)';
+                    const q = quarterSlab(md.days, true);
+                    accrued = principal * monthlyRateDec * q.factor;
+                    ruleText = '1st mo ' + md.days + 'd (' + q.label + ' × ' + monthlyRatePct.toFixed(2) + '%)';
                 }
             } else {
-                accrued = principal * 0.02 * months;
-                ruleText = months + ' mo @ 2%';
-                if (remDays > 0 && remDays <= 15) {
-                    accrued += principal * 0.01;
-                    ruleText += ' + ' + remDays + 'd @ 1%';
-                } else if (remDays > 15) {
-                    accrued += principal * 0.02;
-                    ruleText += ' + ' + remDays + 'd @ 2%';
+                const customSm = lookupCustomSlab(nonOvSlabJson, 'sm', md.days, false);
+                if (customSm !== null) {
+                    accrued = principal * monthlyRateDec * md.months + principal * (customSm / 100);
+                    ruleText = md.months + ' mo @ ' + monthlyRatePct.toFixed(2) + '% + ' + md.days + 'd (@ ' + customSm + '%)';
+                } else {
+                    const q = quarterSlab(md.days, false);
+                    accrued = principal * monthlyRateDec * (md.months + q.factor);
+                    ruleText = md.months + ' mo @ ' + monthlyRatePct.toFixed(2) + '%';
+                    if (md.days > 0) {
+                        ruleText += ' + ' + md.days + 'd (' + q.label + ')';
+                    }
                 }
             }
-            activePawn.outstandingInterest = Math.max(0, accrued - alreadyPaidInt);
+            activePawn.outstandingInterest = Math.max(0, Number((accrued - alreadyPaidInt).toFixed(2)));
             document.getElementById('psRate').textContent = ruleText;
         }
-        activePawn.totalRedemptionDue = principal + activePawn.outstandingInterest + Number(activePawn.lateChargesDue || 0);
-        document.getElementById('psInterest').textContent = fmt(activePawn.outstandingInterest);
+
+        const lateDue = 0;
+        activePawn.lateChargesDue = 0;
+        activePawn.overdueDays = ovDays;
+
+        const banner = document.getElementById('overdueLateBanner');
+        const psLateRow = document.getElementById('psLateRow');
+        if (ovDays > 0) {
+            banner.classList.remove('d-none');
+            const withinGrace = graceDays > 0 && ovDays <= graceDays;
+            if (withinGrace) {
+                const remGrace = graceDays - ovDays;
+                document.getElementById('overdueBannerBadge').textContent = 'IN GRACE PERIOD (' + ovDays + '/' + graceDays + ' DAYS)';
+                document.getElementById('overdueBannerDetail').textContent =
+                    'Due date was ' + dueDateStr + ' (' + ovDays + ' day(s) past due, within ' + graceDays
+                    + '-day grace period — ' + remGrace + ' grace day(s) left). Standard non-overdue rate applies.';
+            } else {
+                document.getElementById('overdueBannerBadge').textContent = ovDays + ' DAYS OVERDUE';
+                document.getElementById('overdueBannerDetail').textContent =
+                    'Due date was ' + dueDateStr
+                    + (graceDays > 0 ? ' (Grace: ' + graceDays + 'd)' : ' (No grace period)')
+                    + '. Full period from ' + pawnDateStr + ' calculated at overdue rate [' + (ovRuleDesc || (lateRate + '%/mo')) + ']: '
+                    + fmt(activePawn.outstandingInterest) + '.';
+            }
+        } else {
+            banner.classList.add('d-none');
+        }
+        if (psLateRow) {
+            psLateRow.classList.add('d-none');
+        }
+
+        activePawn.totalRedemptionDue = principal + activePawn.outstandingInterest;
+        const psIntEl = document.getElementById('psInterest');
+        psIntEl.textContent = fmt(activePawn.outstandingInterest);
+        psIntEl.className = isOverdueRateActive ? 'text-danger fw-semibold' : '';
+        document.getElementById('psLate').textContent = fmt(0);
         document.getElementById('psTotal').textContent = fmt(activePawn.totalRedemptionDue);
         applyPaymentTypeDefaults();
     }
@@ -241,11 +520,16 @@
         if (!activePawn) {
             document.getElementById('pawnSumEmpty').classList.remove('d-none');
             document.getElementById('pawnSumBox').classList.add('d-none');
+            document.getElementById('overdueLateBanner').classList.add('d-none');
+            document.getElementById('repayPawnDateDisplay').value = '';
             return;
         }
+        const pawnDateStr = toIsoDate(activePawn.pawnDateIso || activePawn.pawnDate);
+        document.getElementById('repayPawnDateDisplay').value = pawnDateStr || '—';
         document.getElementById('pawnSumEmpty').classList.add('d-none');
         document.getElementById('pawnSumBox').classList.remove('d-none');
         document.getElementById('psCustomer').textContent = activePawn.customerName;
+        document.getElementById('psPawnDate').textContent = pawnDateStr || '—';
         document.getElementById('psGoldPrice').textContent = fmt(activePawn.totalGoldPrice);
         document.getElementById('psLoan').textContent = fmt(activePawn.loanAmount);
         document.getElementById('psPrincipal').textContent = fmt(activePawn.outstandingPrincipal || activePawn.loanAmount);
@@ -285,7 +569,12 @@
 
     document.querySelectorAll('.repay-part').forEach(el => el.addEventListener('input', recalcRepayTotal));
     document.getElementById('repaymentForm').addEventListener('submit', function (e) {
-        if (!activePawn) return;
+        if (!activePawn || !pawnHiddenId.value) {
+            e.preventDefault();
+            alert('Please search and select an open pawn ticket first.');
+            pawnCombo.focus();
+            return;
+        }
         e.preventDefault();
         const form = this;
         document.getElementById('paidAnimOverlay').classList.remove('d-none');
@@ -293,7 +582,14 @@
             form.submit();
         }, 900);
     });
-    onPawnSelect();
+    if (preselectedPawnId) {
+        const found = openPawns.find(p => String(p.id) === String(preselectedPawnId));
+        if (found) {
+            selectPawnItem(found);
+        }
+    } else {
+        onPawnSelect();
+    }
     recalcRepayTotal();
 </script>
 

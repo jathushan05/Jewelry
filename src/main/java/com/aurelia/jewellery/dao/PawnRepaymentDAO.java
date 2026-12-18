@@ -21,7 +21,7 @@ import java.util.UUID;
 public class PawnRepaymentDAO {
 
     private static final String BASE_SELECT =
-            "SELECT r.*, pa.pawn_ticket_number, c.full_name AS customer_name, c.customer_code, u.full_name AS received_by_name "
+            "SELECT r.*, pa.pawn_ticket_number, pa.pawn_date, c.full_name AS customer_name, c.customer_code, u.full_name AS received_by_name "
             + "FROM pawn_repayments r "
             + "JOIN pawn_agreements pa ON r.pawn_id = pa.id "
             + "JOIN customers c ON r.customer_id = c.id "
@@ -36,6 +36,7 @@ public class PawnRepaymentDAO {
         r.setCustomerId(rs.getInt("customer_id"));
         r.setCustomerName(rs.getString("customer_name"));
         r.setCustomerCode(rs.getString("customer_code"));
+        r.setPawnDate(rs.getDate("pawn_date"));
         r.setPaymentDate(rs.getDate("payment_date"));
         r.setPaymentType(rs.getString("payment_type"));
         r.setPrincipalPaid(rs.getBigDecimal("principal_paid"));
@@ -152,6 +153,15 @@ public class PawnRepaymentDAO {
                         pawn.setLoanAmount(rs.getBigDecimal("loan_amount"));
                         pawn.setOutstandingPrincipal(rs.getBigDecimal("outstanding_principal"));
                         pawn.setInterestRate(rs.getBigDecimal("interest_rate"));
+                        try {
+                            BigDecimal fm7 = rs.getBigDecimal("first_month_7d_rate");
+                            pawn.setFirstMonth7dRate(fm7 != null ? fm7 : new BigDecimal("1.00"));
+                            pawn.setUseFirstMonthRule(rs.getBoolean("use_first_month_rule"));
+                            pawn.setSlabRatesJson(rs.getString("slab_rates"));
+                        } catch (SQLException ignored) {
+                            pawn.setFirstMonth7dRate(new BigDecimal("1.00"));
+                            pawn.setUseFirstMonthRule(true);
+                        }
                         pawn.setInterestRateType(rs.getString("interest_rate_type"));
                         pawn.setInterestMethod(rs.getString("interest_method"));
                         pawn.setDayCountConvention(rs.getString("day_count_convention"));
@@ -179,9 +189,9 @@ public class PawnRepaymentDAO {
                     throw new IllegalArgumentException("Principal payment (" + repayment.getPrincipalPaid()
                             + ") cannot exceed outstanding principal (" + pawn.getOutstandingPrincipal() + ").");
                 }
-                if (repayment.getTotalAmountPaid().compareTo(bd.totalRedemptionDue()) > 0) {
-                    throw new IllegalArgumentException("Total payment (" + repayment.getTotalAmountPaid()
-                            + ") cannot exceed total amount due (" + bd.totalRedemptionDue() + ").");
+                BigDecimal maxPrincipalAndInterest = pawn.getOutstandingPrincipal().add(bd.outstandingInterest());
+                if (repayment.getPrincipalPaid().add(repayment.getInterestPaid()).compareTo(maxPrincipalAndInterest) > 0) {
+                    throw new IllegalArgumentException("Principal + interest payment cannot exceed outstanding principal + interest (" + maxPrincipalAndInterest + ").");
                 }
 
                 repayment.setCustomerId(pawn.getCustomerId());

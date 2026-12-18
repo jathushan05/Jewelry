@@ -1,0 +1,42 @@
+/* Motion layer: remove the motion.css / motion.js links to switch it off */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* page sections settle in; "backwards" leaves no transform behind */
+  .page-content > *:not(.dash-in):not(.vault):not(.alert):not(.modal) { animation: mRise .55s cubic-bezier(.2,.7,.2,1) backwards; }
+  .page-content > :nth-child(2) { animation-delay: .07s !important; }
+  .page-content > :nth-child(3) { animation-delay: .14s !important; }
+  .page-content > :nth-child(n+4) { animation-delay: .2s !important; }
+
+  .table-luxury tbody tr { animation: mFade .4s ease-out backwards; }
+  .table-luxury tbody tr:nth-child(2) { animation-delay: .04s; }
+  .table-luxury tbody tr:nth-child(3) { animation-delay: .08s; }
+  .table-luxury tbody tr:nth-child(4) { animation-delay: .12s; }
+  .table-luxury tbody tr:nth-child(5) { animation-delay: .16s; }
+  .table-luxury tbody tr:nth-child(n+6) { animation-delay: .2s; }
+
+  .kpi-card { transition: translate .25s ease, box-shadow .25s ease; }
+  .kpi-card:hover { translate: 0 -4px; box-shadow: 0 12px 26px rgba(156,118,21,.18); }
+  .kpi-icon i { display: inline-block; transition: scale .25s ease, rotate .25s ease; }
+  .kpi-card:hover .kpi-icon i { scale: 1.18; rotate: -6deg; }
+
+  .sidebar-link { transition: padding .2s ease, background-color .2s ease, color .2s ease; }
+  .sidebar-link:hover { padding-left: 1.35rem; }
+  .nav-group:not(.collapsed) > * { animation: mSlide .3s ease-out backwards; }
+  .nav-group > :nth-child(2) { animation-delay: .04s; }
+  .nav-group > :nth-child(3) { animation-delay: .08s; }
+  .nav-group > :nth-child(n+4) { animation-delay: .12s; }
+
+  /* "translate" so Bootstrap's own positioning transform is untouched */
+  .dropdown-menu.show { animation: mDrop .22s ease-out; }
+  .notif-badge.position-absolute { animation: mPing 2.4s ease-in-out infinite; }
+
+  .btn { position: relative; overflow: hidden; }
+  .btn.position-relative { overflow: visible; }
+  .m-ripple { position: absolute; border-radius: 50%; background: currentColor; opacity: .25; pointer-events: none; animation: mRipple .6s ease-out forwards; }
+}
+.m-dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+@keyframes mRise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes mFade { from { opacity: 0; } }
+@keyframes mSlide { from { opacity: 0; translate: -10px 0; } }
+@keyframes mDrop { from { opacity: 0; translate: 0 -8px; } }
+@keyframes mPing { 0%,80%,100% { box-shadow: 0 0 0 0 rgba(220,53,69,.6); } 90% { box-shadow: 0 0 0 6px rgba(220,53,69,0); } }
+@keyframes mRipple { from { scale: 0; } to { scale: 1; opacity: 0; } }

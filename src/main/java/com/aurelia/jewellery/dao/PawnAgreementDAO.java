@@ -53,6 +53,15 @@ public class PawnAgreementDAO {
         p.setLoanAmount(rs.getBigDecimal("loan_amount"));
         p.setOutstandingPrincipal(rs.getBigDecimal("outstanding_principal"));
         p.setInterestRate(rs.getBigDecimal("interest_rate"));
+        try {
+            BigDecimal fm7 = rs.getBigDecimal("first_month_7d_rate");
+            p.setFirstMonth7dRate(fm7 != null ? fm7 : new BigDecimal("1.00"));
+            p.setUseFirstMonthRule(rs.getBoolean("use_first_month_rule"));
+            p.setSlabRatesJson(rs.getString("slab_rates"));
+        } catch (SQLException ignored) {
+            p.setFirstMonth7dRate(new BigDecimal("1.00"));
+            p.setUseFirstMonthRule(true);
+        }
         p.setInterestRateType(rs.getString("interest_rate_type"));
         p.setInterestMethod(rs.getString("interest_method"));
         p.setDayCountConvention(rs.getString("day_count_convention"));
@@ -530,10 +539,10 @@ public class PawnAgreementDAO {
     public int insertWithCustody(PawnAgreement pawn, String storageLocation, String lockerNumber, String goldDesc)
             throws SQLException {
         String insertPawnSql = "INSERT INTO pawn_agreements (pawn_ticket_number, customer_id, gold_id, pawn_date, loan_amount, "
-                + "outstanding_principal, interest_rate, interest_rate_type, interest_method, day_count_convention, "
+                + "outstanding_principal, interest_rate, first_month_7d_rate, use_first_month_rule, slab_rates, interest_rate_type, interest_method, day_count_convention, "
                 + "min_interest_months, grace_period_days, rounding_rule, late_fee_rate, loan_duration_months, due_date, "
                 + "agreed_terms, interest_paid, late_charges_paid, pawn_status, created_by, created_at, pawn_type) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0.00, 0.00, ?, ?, ?, ?)";
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0.00, 0.00, ?, ?, ?, ?)";
         String updateTicketSql = "UPDATE pawn_agreements SET pawn_ticket_number = ? WHERE id = ?";
         String insertCustodySql = "INSERT INTO gold_custody (packet_number, pawn_id, gold_description, gold_weight, storage_location, locker_number, packet_status, received_by) "
                 + "VALUES (?, ?, ?, ?, ?, ?, 'IN_CUSTODY', ?)";
@@ -551,26 +560,29 @@ public class PawnAgreementDAO {
                 ps.setBigDecimal(5, pawn.getLoanAmount());
                 ps.setBigDecimal(6, pawn.getOutstandingPrincipal());
                 ps.setBigDecimal(7, pawn.getInterestRate());
-                ps.setString(8, pawn.getInterestRateType());
-                ps.setString(9, pawn.getInterestMethod());
-                ps.setString(10, pawn.getDayCountConvention());
-                ps.setInt(11, pawn.getMinInterestMonths());
-                ps.setInt(12, pawn.getGracePeriodDays());
-                ps.setString(13, pawn.getRoundingRule());
-                ps.setBigDecimal(14, pawn.getLateFeeRate());
-                ps.setInt(15, pawn.getLoanDurationMonths());
-                ps.setDate(16, pawn.getDueDate());
-                ps.setString(17, pawn.getAgreedTerms());
-                ps.setString(18, pawn.getPawnStatus());
+                ps.setBigDecimal(8, pawn.getFirstMonth7dRate() != null ? pawn.getFirstMonth7dRate() : new BigDecimal("1.00"));
+                ps.setBoolean(9, pawn.isUseFirstMonthRule());
+                ps.setString(10, pawn.getSlabRatesJson());
+                ps.setString(11, pawn.getInterestRateType());
+                ps.setString(12, pawn.getInterestMethod());
+                ps.setString(13, pawn.getDayCountConvention());
+                ps.setInt(14, pawn.getMinInterestMonths());
+                ps.setInt(15, pawn.getGracePeriodDays());
+                ps.setString(16, pawn.getRoundingRule());
+                ps.setBigDecimal(17, pawn.getLateFeeRate());
+                ps.setInt(18, pawn.getLoanDurationMonths());
+                ps.setDate(19, pawn.getDueDate());
+                ps.setString(20, pawn.getAgreedTerms());
+                ps.setString(21, pawn.getPawnStatus());
                 if (pawn.getCreatedBy() != null) {
-                    ps.setInt(19, pawn.getCreatedBy());
+                    ps.setInt(22, pawn.getCreatedBy());
                 } else {
-                    ps.setNull(19, Types.INTEGER);
+                    ps.setNull(22, Types.INTEGER);
                 }
                 // Save the exact date AND time the agreement was created
                 java.sql.Timestamp createdAt = java.sql.Timestamp.from(java.time.Instant.now());
-                ps.setTimestamp(20, createdAt);
-                ps.setString(21, "BANK".equals(pawn.getPawnType()) ? "BANK" : "SHOP");
+                ps.setTimestamp(23, createdAt);
+                ps.setString(24, "BANK".equals(pawn.getPawnType()) ? "BANK" : "SHOP");
                 ps.executeUpdate();
                 pawn.setCreatedAt(createdAt);
 

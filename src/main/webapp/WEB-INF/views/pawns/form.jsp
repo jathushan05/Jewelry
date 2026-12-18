@@ -4,53 +4,31 @@
 <c:set var="pageTitle" value="${isEdit ? 'Edit Pawn Agreement' : 'New Pawn Agreement'}" scope="request" />
 <jsp:include page="/WEB-INF/views/common/header.jsp" />
 <c:set var="cur" value="${not empty shopSettings.currencySymbol ? shopSettings.currencySymbol : 'LKR '}" />
+<style>
+    .btn-check:checked + .btn-outline-gold {
+        background: var(--amber, #FDB813) !important;
+        color: #1f2a30 !important;
+        border-color: var(--amber, #FDB813) !important;
+        font-weight: 700;
+        box-shadow: 0 3px 10px rgba(253, 184, 19, 0.4);
+    }
+    .btn-check:checked + .btn-outline-primary {
+        background: var(--sky, #82C8E5) !important;
+        color: #12313f !important;
+        border-color: #3b8fb5 !important;
+        font-weight: 700;
+        box-shadow: 0 3px 10px rgba(130, 200, 229, 0.45);
+    }
+</style>
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h4 class="font-luxury text-gold mb-1">${isEdit ? 'Edit Pawn Agreement' : 'Create Pawn Agreement'}</h4>
         <p class="text-secondary small mb-0">Enter Pawn ID, search/select or add Customer, and manage pledged gold details.</p>
     </div>
-    <div class="d-flex align-items-center gap-2">
-        <div class="dropdown">
-            <button type="button" class="btn btn-outline-gold rounded-circle d-flex align-items-center justify-content-center p-0"
-                    style="width: 36px; height: 36px;"
-                    data-bs-toggle="dropdown" aria-expanded="false"
-                    title="Applicable Interest Terms">
-                <i class="bi bi-info-lg"></i>
-            </button>
-            <div class="dropdown-menu dropdown-menu-end shadow-lg p-3" style="width: 310px; border: 1px solid var(--border-subtle); border-radius: 14px;">
-                <h6 class="font-luxury text-gold mb-2"><i class="bi bi-percent me-1"></i>Applicable Interest Terms</h6>
-                <div class="small text-secondary mb-2" style="font-size: 0.78rem;">These configured terms will be permanently snapshotted onto this agreement.</div>
-                <div class="d-flex justify-content-between py-1 border-bottom" style="border-color: var(--border-subtle) !important;">
-                    <span class="text-secondary small">Interest Rate</span>
-                    <span class="fw-bold text-gold small">${interestConfig.defaultInterestRate}% (${interestConfig.interestRateType})</span>
-                </div>
-                <div class="d-flex justify-content-between py-1 border-bottom" style="border-color: var(--border-subtle) !important;">
-                    <span class="text-secondary small">Method</span>
-                    <span class="fw-semibold small">${interestConfig.calculationMethod}</span>
-                </div>
-                <div class="d-flex justify-content-between py-1 border-bottom" style="border-color: var(--border-subtle) !important;">
-                    <span class="text-secondary small">Day-Count</span>
-                    <span class="small">${interestConfig.dayCountConvention}</span>
-                </div>
-                <div class="d-flex justify-content-between py-1 border-bottom" style="border-color: var(--border-subtle) !important;">
-                    <span class="text-secondary small">Min Interest Period</span>
-                    <span class="small">${interestConfig.minInterestMonths} Month(s)</span>
-                </div>
-                <div class="d-flex justify-content-between py-1 border-bottom" style="border-color: var(--border-subtle) !important;">
-                    <span class="text-secondary small">Grace Period</span>
-                    <span class="small">${interestConfig.gracePeriodDays} Days</span>
-                </div>
-                <div class="d-flex justify-content-between pt-1">
-                    <span class="text-secondary small">Late Fee Rate</span>
-                    <span class="small">${interestConfig.lateFeeRate}% / mo</span>
-                </div>
-            </div>
-        </div>
-        <a href="${pageContext.request.contextPath}/pawns" class="btn btn-outline-gold">
-            <i class="bi bi-arrow-left me-1"></i>Back to Pawn Agreements
-        </a>
-    </div>
+    <a href="${pageContext.request.contextPath}/pawns" class="btn btn-outline-gold">
+        <i class="bi bi-arrow-left me-1"></i>Back to Pawn Agreements
+    </a>
 </div>
 
 <div class="row g-4">
@@ -63,131 +41,157 @@
                 </c:if>
                 <input type="hidden" name="customerId" id="selectedCustomerId" value="${preselectedCustomerId}" required>
 
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <label class="form-label">Pawn Type *</label>
-                        <c:set var="selType" value="${isEdit ? pawn.pawnType : (not empty param.pawnType ? param.pawnType : '')}" />
-                        <select class="form-select" name="pawnType" id="pawnType" required>
-                            <option value="" ${empty selType ? 'selected' : ''} disabled>Select Pawn Type</option>
-                            <option value="BANK" ${selType == 'BANK' ? 'selected' : ''}>Bank Pawn</option>
-                            <option value="SHOP" ${selType == 'SHOP' ? 'selected' : ''}>Shop Pawn</option>
-                        </select>
-                        <div class="form-text">Bank Pawn: pawned at a bank for money. Shop Pawn: customer pawns at our shop.</div>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Pawn ID (Ticket #) *</label>
-                        <input type="text" class="form-control fw-semibold" name="pawnTicketNumber"
-                               value="<c:out value='${isEdit ? pawn.pawnTicketNumber : param.pawnTicketNumber}'/>"
-                               placeholder="e.g. 2001" required>
-                    </div>
-
-                    <div class="col-md-4 position-relative">
-                        <label class="form-label">Customer *</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light"><i class="bi bi-search text-gold"></i></span>
-                            <input type="text" class="form-control" id="customerComboInput"
-                                   placeholder="Search by Name, NIC, Phone, or Code..."
-                                   autocomplete="off"
-                                   onfocus="openCustomerMenu()" oninput="onCustomerSearchInput()">
-                            <a href="${pageContext.request.contextPath}/customers?action=new&returnTo=pawn"
-                               class="btn btn-gold" title="Add New Customer">
-                                <i class="bi bi-plus-lg"></i> Add It
-                            </a>
-                        </div>
-                        <div id="customerDropdownMenu" class="list-group shadow-lg position-absolute w-100 d-none"
-                             style="z-index: 1050; max-height: 230px; overflow-y: auto; top: 100%; left: 0; border: 1px solid var(--border-strong);">
-                        </div>
-                        <div class="form-text text-danger d-none" id="noCustomerMatchHint">
-                            No matching customer found. Click <strong>+ Add It</strong> to register a new customer.
-                        </div>
-                    </div>
-
-                    <!-- Inline New Pledged Gold Item Details (Create only) -->
-                    <c:if test="${!isEdit}">
-                    <div class="col-12 mt-2">
-                        <div class="p-3 rounded-3" style="background: #fdfbf7; border: 1px solid var(--border-subtle);">
+                <div class="row g-4">
+                    <!-- LEFT COLUMN: Ticket ID, Customer, Pawn Date, Duration, Due Date (one under one) -->
+                    <div class="col-lg-5">
+                        <div class="p-3 rounded-3 h-100" style="background: #fdfbf7; border: 1px solid var(--border-subtle);">
                             <div class="small fw-bold text-gold text-uppercase mb-3">
-                                <i class="bi bi-gem me-1"></i>New Pledged Gold Item Details
+                                <i class="bi bi-file-earmark-text me-1"></i>Pawn Agreement Details
+                            </div>
+                            <div class="d-flex flex-column gap-3">
+                                <div>
+                                    <label class="form-label small fw-semibold">Pawn ID (Ticket #) *</label>
+                                    <input type="text" class="form-control fw-semibold" name="pawnTicketNumber"
+                                           value="<c:out value='${isEdit ? pawn.pawnTicketNumber : param.pawnTicketNumber}'/>"
+                                           placeholder="e.g. 2001" required>
+                                </div>
+
+                                <div class="position-relative">
+                                    <label class="form-label small fw-semibold">Customer *</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light"><i class="bi bi-search text-gold"></i></span>
+                                        <input type="text" class="form-control" id="customerComboInput"
+                                               placeholder="Search by Name, NIC, Phone, or Code..."
+                                               autocomplete="off"
+                                               onfocus="openCustomerMenu()" oninput="onCustomerSearchInput()">
+                                        <a href="${pageContext.request.contextPath}/customers?action=new&returnTo=pawn"
+                                           class="btn btn-gold" title="Add New Customer">
+                                            <i class="bi bi-person-plus-fill"></i>
+                                        </a>
+                                    </div>
+                                    <div id="customerDropdownMenu" class="list-group shadow-lg position-absolute w-100 d-none"
+                                         style="z-index: 1050; max-height: 230px; overflow-y: auto; top: 100%; left: 0; border: 1px solid var(--border-strong);">
+                                    </div>
+                                    <div class="form-text text-danger d-none" id="noCustomerMatchHint">
+                                        No matching customer found. Click <strong>+</strong> to register a new customer.
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="form-label small fw-semibold">Pawn Date *</label>
+                                    <input type="date" class="form-control" name="pawnDate" id="pawnDate"
+                                           value="${isEdit ? pawn.pawnDate : (not empty param.pawnDate ? param.pawnDate : today)}" required onchange="calcDueDate()">
+                                </div>
+
+                                <div>
+                                    <label class="form-label small fw-semibold">Duration (Months) *</label>
+                                    <input type="number" min="1" max="60" class="form-control" name="loanDurationMonths" id="loanDurationMonths"
+                                           value="${isEdit ? pawn.loanDurationMonths : (not empty param.loanDurationMonths ? param.loanDurationMonths : 6)}" required oninput="calcDueDate()">
+                                </div>
+
+                                <div>
+                                    <label class="form-label small fw-semibold">Due Date (Auto)</label>
+                                    <input type="date" class="form-control" id="dueDateDisplay" readonly style="background: #faf4e1;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN: Pledged Gold Item Details & Loan Amount -->
+                    <div class="col-lg-7">
+                        <div class="p-3 rounded-3 h-100" style="background: #fdfbf7; border: 1px solid var(--border-subtle);">
+                            <div class="small fw-bold text-gold text-uppercase mb-3">
+                                <i class="bi bi-gem me-1"></i>${isEdit ? 'Loan Details' : 'Pledged Gold Item Details'}
                             </div>
                             <div class="row g-3">
-                                <div class="col-md-3">
-                                    <label class="form-label">Gold Type *</label>
-                                    <c:set var="selKarat" value="${not empty param.goldType ? param.goldType : '22K'}" />
-                                    <select class="form-select" name="goldType" id="goldType" required onchange="applyShopRate()">
-                                        <c:forEach var="kt" items="${shopSettings.allKaratLabels}">
-                                            <option value="${kt}" ${selKarat == kt ? 'selected' : ''}>${kt}</option>
-                                        </c:forEach>
-                                    </select>
-                                </div>
-
-                                <div class="col-md-3">
-                                    <label class="form-label">Gold Model *</label>
-                                    <select class="form-select" name="goldModel" id="goldModelSelect" required onchange="toggleCustomGoldModel()">
-                                        <c:forEach var="mdl" items="${['Ring','Necklace','Bracelet','Chain','Bangle','Earring','Other']}">
-                                            <option value="${mdl}" ${param.goldModel == mdl ? 'selected' : ''}>${mdl}</option>
-                                        </c:forEach>
-                                    </select>
-                                    <div id="customGoldModelWrap" class="mt-2 d-none">
-                                        <input type="text" class="form-control" name="customGoldModel" id="customGoldModel"
-                                               value="<c:out value='${param.customGoldModel}'/>"
-                                               placeholder="Type custom gold model (e.g. Anklet, Coin)...">
+                                <c:if test="${!isEdit}">
+                                    <div class="col-sm-6">
+                                        <label class="form-label small fw-semibold">Gold Type *</label>
+                                        <c:set var="selKarat" value="${not empty param.goldType ? param.goldType : '22K'}" />
+                                        <select class="form-select" name="goldType" id="goldType" required onchange="applyShopRate()">
+                                            <c:forEach var="kt" items="${shopSettings.allKaratLabels}">
+                                                <option value="${kt}" ${selKarat == kt ? 'selected' : ''}>${kt}</option>
+                                            </c:forEach>
+                                        </select>
                                     </div>
-                                </div>
 
-                                <div class="col-md-3">
-                                    <label class="form-label">Weight (grams) *</label>
-                                    <input type="number" step="0.001" min="0.001" class="form-control calc-pawn-gold"
-                                           name="goldWeight" id="goldWeight" value="<c:out value='${param.goldWeight}'/>"
-                                           placeholder="0.000" required>
-                                </div>
-
-                                <div class="col-md-3">
-                                    <label class="form-label">Price / 8g *</label>
-                                    <input type="number" step="0.01" min="0.01" class="form-control calc-pawn-gold"
-                                           name="pricePerGram" id="pricePerGram"
-                                           value="${not empty param.pricePerGram ? param.pricePerGram : shopSettings.pawnRate22k}" required>
-                                </div>
-
-                                <div class="col-md-8">
-                                    <label class="form-label">Gold Description / Notes</label>
-                                    <input type="text" class="form-control" name="goldNotes" value="<c:out value='${param.goldNotes}'/>"
-                                           placeholder="Optional description or hallmark details">
-                                </div>
-
-                                <div class="col-md-4">
-                                    <label class="form-label">Gold Valuation (Auto)</label>
-                                    <div class="form-control fw-bold text-gold d-flex align-items-center" id="goldValPreview"
-                                         style="background: #faf4e1; border-color: var(--border-strong);">
-                                        ${cur}0.00
+                                    <div class="col-sm-6">
+                                        <label class="form-label small fw-semibold">Gold Model *</label>
+                                        <select class="form-select" name="goldModel" id="goldModelSelect" required onchange="toggleCustomGoldModel()">
+                                            <c:forEach var="mdl" items="${['Ring','Necklace','Bracelet','Chain','Bangle','Earring','Other']}">
+                                                <option value="${mdl}" ${param.goldModel == mdl ? 'selected' : ''}>${mdl}</option>
+                                            </c:forEach>
+                                        </select>
+                                        <div id="customGoldModelWrap" class="mt-2 d-none">
+                                            <input type="text" class="form-control" name="customGoldModel" id="customGoldModel"
+                                                   value="<c:out value='${param.customGoldModel}'/>"
+                                                   placeholder="Type custom gold model (e.g. Anklet, Coin)...">
+                                        </div>
                                     </div>
+
+                                    <div class="col-sm-6">
+                                        <label class="form-label small fw-semibold">Weight (grams) *</label>
+                                        <input type="number" step="0.001" min="0.001" class="form-control calc-pawn-gold"
+                                               name="goldWeight" id="goldWeight" value="<c:out value='${param.goldWeight}'/>"
+                                               placeholder="0.000" required>
+                                    </div>
+
+                                    <div class="col-sm-6">
+                                        <label class="form-label small fw-semibold">Price / 8g *</label>
+                                        <input type="number" step="0.01" min="0.01" class="form-control calc-pawn-gold"
+                                               name="pricePerGram" id="pricePerGram"
+                                               value="${not empty param.pricePerGram ? param.pricePerGram : shopSettings.pawnRate22k}" required>
+                                    </div>
+
+                                    <div class="col-sm-6">
+                                        <label class="form-label small fw-semibold">Gold Valuation (Auto)</label>
+                                        <div class="form-control fw-bold text-gold d-flex align-items-center" id="goldValPreview"
+                                             style="background: #faf4e1; border-color: var(--border-strong);">
+                                            ${cur}0.00
+                                        </div>
+                                    </div>
+                                </c:if>
+
+                                <div class="${isEdit ? 'col-12' : 'col-sm-6'}">
+                                    <label class="form-label small fw-semibold">Loan Amount *</label>
+                                    <input type="number" step="0.01" min="0.01" class="form-control fw-bold" name="loanAmount" id="loanAmount"
+                                           value="<c:out value='${isEdit ? pawn.loanAmount : param.loanAmount}'/>" required placeholder="0.00">
                                 </div>
+
+                                <c:if test="${!isEdit}">
+                                    <div class="col-12">
+                                        <label class="form-label small fw-semibold">Gold Description / Notes</label>
+                                        <input type="text" class="form-control" name="goldNotes" value="<c:out value='${param.goldNotes}'/>"
+                                               placeholder="Optional description or hallmark details">
+                                    </div>
+                                </c:if>
                             </div>
                         </div>
                     </div>
-                    </c:if>
 
-                    <div class="col-md-3">
-                        <label class="form-label">Loan Amount *</label>
-                        <input type="number" step="0.01" min="0.01" class="form-control" name="loanAmount" id="loanAmount"
-                               value="<c:out value='${isEdit ? pawn.loanAmount : param.loanAmount}'/>" required placeholder="0.00">
-                    </div>
+                    <!-- LASTLY: Shop Pawn / Bank Pawn Selection -->
+                    <div class="col-12">
+                        <c:set var="selType" value="${isEdit ? pawn.pawnType : (not empty param.pawnType ? param.pawnType : '')}" />
+                        <div class="p-3 rounded-3 d-flex flex-wrap justify-content-between align-items-center gap-3"
+                             style="background: #fdfbf0; border: 1px solid var(--border-strong);">
+                            <div>
+                                <div class="small fw-bold text-gold text-uppercase">Pawn Type *</div>
+                                <div class="text-secondary" style="font-size: 0.78rem;">Select whether this gold is pawned at our shop or at a bank.</div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <input type="radio" class="btn-check" name="pawnType" id="pawnTypeShop" value="SHOP"
+                                       ${selType == 'SHOP' ? 'checked' : ''} required autocomplete="off">
+                                <label class="btn btn-outline-gold px-4 py-2 d-flex align-items-center gap-2" for="pawnTypeShop">
+                                    <i class="bi bi-shop"></i><span>Shop Pawn</span>
+                                </label>
 
-                    <div class="col-md-3">
-                        <label class="form-label">Pawn Date *</label>
-                        <input type="date" class="form-control" name="pawnDate" id="pawnDate"
-                               value="${isEdit ? pawn.pawnDate : (not empty param.pawnDate ? param.pawnDate : today)}" required onchange="calcDueDate()">
-                    </div>
-
-                    <div class="col-md-3">
-                        <label class="form-label">Duration (Months) *</label>
-                        <input type="number" min="1" max="60" class="form-control" name="loanDurationMonths" id="loanDurationMonths"
-                               value="${isEdit ? pawn.loanDurationMonths : (not empty param.loanDurationMonths ? param.loanDurationMonths : 6)}" required oninput="calcDueDate()">
-                    </div>
-
-                    <div class="col-md-3">
-                        <label class="form-label">Due Date (Auto)</label>
-                        <input type="date" class="form-control" id="dueDateDisplay" readonly style="background: #faf4e1;">
+                                <input type="radio" class="btn-check" name="pawnType" id="pawnTypeBank" value="BANK"
+                                       ${selType == 'BANK' ? 'checked' : ''} required autocomplete="off">
+                                <label class="btn btn-outline-primary px-4 py-2 d-flex align-items-center gap-2" for="pawnTypeBank">
+                                    <i class="bi bi-bank"></i><span>Bank Pawn</span>
+                                </label>
+                            </div>
+                        </div>
                     </div>
                 </div>
 

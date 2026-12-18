@@ -12,6 +12,7 @@ public class PawnRepayment {
     private int customerId;
     private String customerName;
     private String customerCode;
+    private Date pawnDate;
     private Date paymentDate;
     private String paymentType;
     private BigDecimal principalPaid;
@@ -45,6 +46,9 @@ public class PawnRepayment {
 
     public String getCustomerCode() { return customerCode; }
     public void setCustomerCode(String customerCode) { this.customerCode = customerCode; }
+
+    public Date getPawnDate() { return pawnDate; }
+    public void setPawnDate(Date pawnDate) { this.pawnDate = pawnDate; }
 
     public Date getPaymentDate() { return paymentDate; }
     public void setPaymentDate(Date paymentDate) { this.paymentDate = paymentDate; }

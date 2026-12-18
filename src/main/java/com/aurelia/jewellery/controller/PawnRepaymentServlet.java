@@ -35,6 +35,7 @@ public class PawnRepaymentServlet extends HttpServlet {
                     List<PawnAgreement> openPawns = pawnService.getOpenPawns();
                     req.setAttribute("openPawns", openPawns);
                     req.setAttribute("openPawnsJson", gson.toJson(openPawns));
+                    req.setAttribute("interestConfig", pawnService.getInterestConfig());
                     req.setAttribute("today", LocalDate.now().toString());
                     if (!ValidationUtil.isBlank(req.getParameter("pawnId"))) {
                         req.setAttribute("preselectedPawnId", Integer.parseInt(req.getParameter("pawnId")));
@@ -115,6 +116,7 @@ public class PawnRepaymentServlet extends HttpServlet {
                 List<PawnAgreement> openPawns = pawnService.getOpenPawns();
                 req.setAttribute("openPawns", openPawns);
                 req.setAttribute("openPawnsJson", gson.toJson(openPawns));
+                req.setAttribute("interestConfig", pawnService.getInterestConfig());
             } catch (SQLException ignored) {
             }
             req.setAttribute("error", ex.getMessage());

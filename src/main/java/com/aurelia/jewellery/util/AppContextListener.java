@@ -37,6 +37,19 @@ public class AppContextListener implements ServletContextListener {
                     "ALTER TABLE shop_settings ADD COLUMN pawn_rate_18k DECIMAL(12, 2) NULL AFTER pawn_rate_22k");
             ensureColumn(conn, "shop_settings", "custom_karats",
                     "ALTER TABLE shop_settings ADD COLUMN custom_karats VARCHAR(255) NULL AFTER pawn_rate_18k");
+            ensureColumn(conn, "shop_settings", "require_nic",
+                    "ALTER TABLE shop_settings ADD COLUMN require_nic BOOLEAN NOT NULL DEFAULT TRUE AFTER custom_karats");
+            ensureColumn(conn, "shop_settings", "require_phone",
+                    "ALTER TABLE shop_settings ADD COLUMN require_phone BOOLEAN NOT NULL DEFAULT TRUE AFTER require_nic");
+            ensureColumn(conn, "shop_settings", "require_address",
+                    "ALTER TABLE shop_settings ADD COLUMN require_address BOOLEAN NOT NULL DEFAULT TRUE AFTER require_phone");
+
+            try (Statement st = conn.createStatement()) {
+                st.executeUpdate("ALTER TABLE customers MODIFY nic_number VARCHAR(30) NULL");
+                st.executeUpdate("ALTER TABLE customers MODIFY contact_number VARCHAR(30) NULL");
+                st.executeUpdate("ALTER TABLE customers MODIFY address VARCHAR(255) NULL");
+            } catch (SQLException ignoredCustAlter) {
+            }
 
             try (Statement st = conn.createStatement()) {
                 st.executeUpdate("ALTER TABLE gold_details MODIFY gold_type VARCHAR(15) NOT NULL");
@@ -52,6 +65,22 @@ public class AppContextListener implements ServletContextListener {
                 st.executeUpdate("UPDATE payment_plans SET principal_amount = total_payable_amount WHERE principal_amount = 0.00");
             }
             ensurePawnbrokingTables(conn);
+            ensureColumn(conn, "users", "profile_photo",
+                    "ALTER TABLE users ADD COLUMN profile_photo MEDIUMTEXT NULL AFTER phone");
+            ensureColumn(conn, "interest_config", "first_month_7d_rate",
+                    "ALTER TABLE interest_config ADD COLUMN first_month_7d_rate DECIMAL(6, 2) NOT NULL DEFAULT 1.00 AFTER default_interest_rate");
+            ensureColumn(conn, "interest_config", "use_first_month_rule",
+                    "ALTER TABLE interest_config ADD COLUMN use_first_month_rule BOOLEAN NOT NULL DEFAULT TRUE AFTER first_month_7d_rate");
+            ensureColumn(conn, "interest_config", "amount_ranges",
+                    "ALTER TABLE interest_config ADD COLUMN amount_ranges TEXT NULL AFTER late_fee_rate");
+            ensureColumn(conn, "interest_config", "slab_rates",
+                    "ALTER TABLE interest_config ADD COLUMN slab_rates TEXT NULL AFTER amount_ranges");
+            ensureColumn(conn, "pawn_agreements", "first_month_7d_rate",
+                    "ALTER TABLE pawn_agreements ADD COLUMN first_month_7d_rate DECIMAL(6, 2) NOT NULL DEFAULT 1.00 AFTER interest_rate");
+            ensureColumn(conn, "pawn_agreements", "use_first_month_rule",
+                    "ALTER TABLE pawn_agreements ADD COLUMN use_first_month_rule BOOLEAN NOT NULL DEFAULT TRUE AFTER first_month_7d_rate");
+            ensureColumn(conn, "pawn_agreements", "slab_rates",
+                    "ALTER TABLE pawn_agreements ADD COLUMN slab_rates TEXT NULL AFTER use_first_month_rule");
             // BANK = pawned at a bank by the shop; SHOP = pawned at our shop by customers. Existing rows default to SHOP.
             ensureColumn(conn, "pawn_agreements", "pawn_type",
                     "ALTER TABLE pawn_agreements ADD COLUMN pawn_type VARCHAR(10) NOT NULL DEFAULT 'SHOP' AFTER pawn_ticket_number");

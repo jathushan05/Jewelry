@@ -68,7 +68,8 @@
                     <th style="cursor: pointer;" onclick="applyOverdueSort('${sortBy == 'pawn_asc' ? 'pawn_desc' : 'pawn_asc'}')" title="Click to sort by Pawn Date">Pawn Date <i class="bi bi-arrow-down-up ms-1"></i></th>
                     <th style="cursor: pointer;" onclick="applyOverdueSort('${empty sortBy || sortBy == 'due_asc' ? 'due_desc' : 'due_asc'}')" title="Click to sort by Due Date">Due Date / Overdue <i class="bi bi-arrow-down-up ms-1"></i></th>
                     <th class="text-end">Principal</th>
-                    <th class="text-end">Interest + Late</th>
+                    <th class="text-end">Interest</th>
+                    <th class="text-end">Late Charges</th>
                     <th class="text-end">Total Outstanding</th>
                     <th>Status</th>
                     <th class="text-end">Action</th>
@@ -90,18 +91,34 @@
                         </td>
                         <td class="small text-nowrap">
                             <div>Due: ${p.dueDate}</div>
-                            <span class="badge badge-overdue">${p.overdueDays} days overdue</span>
+                            <c:choose>
+                                <c:when test="${p.gracePeriodDays > 0 and p.overdueDays <= p.gracePeriodDays}">
+                                    <span class="badge badge-gold">In Grace (${p.overdueDays}/${p.gracePeriodDays}d)</span>
+                                </c:when>
+                                <c:otherwise>
+                                    <span class="badge badge-overdue">${p.overdueDays} days overdue</span>
+                                </c:otherwise>
+                            </c:choose>
                         </td>
-                        <td class="text-end">${cur}<fmt:formatNumber value="${p.loanAmount}" pattern="#,##0.00"/></td>
-                        <td class="text-end">${cur}<fmt:formatNumber value="${p.outstandingInterest + p.lateChargesDue}" pattern="#,##0.00"/></td>
+                        <td class="text-end">${cur}<fmt:formatNumber value="${p.outstandingPrincipal}" pattern="#,##0.00"/></td>
+                        <td class="text-end">${cur}<fmt:formatNumber value="${p.outstandingInterest}" pattern="#,##0.00"/></td>
+                        <td class="text-end fw-semibold ${p.lateChargesDue > 0 ? 'text-danger' : 'text-secondary'}">
+                            ${cur}<fmt:formatNumber value="${p.lateChargesDue}" pattern="#,##0.00"/>
+                            <div class="text-muted" style="font-size: 0.7rem;">${p.lateFeeRate}%/mo<c:if test="${p.gracePeriodDays > 0}"> (grace ${p.gracePeriodDays}d)</c:if></div>
+                        </td>
                         <td class="text-end fw-bold text-danger">${cur}<fmt:formatNumber value="${p.totalRedemptionDue}" pattern="#,##0.00"/></td>
                         <td><span class="badge badge-overdue">${p.pawnStatus}</span></td>
                         <td class="text-end text-nowrap">
+                            <a href="${pageContext.request.contextPath}/repayments?action=new&pawnId=${p.id}&overdue=1"
+                               class="btn btn-gold btn-sm me-1" title="Record Overdue Repayment (with Late Charges)">
+                                <i class="bi bi-cash-coin me-1"></i>Repay
+                            </a>
                             <c:if test="${currentUser.admin}">
                                 <form method="post" action="${pageContext.request.contextPath}/overdue-pawns" class="d-inline">
                                     <input type="hidden" name="pawnId" value="${p.id}">
-                                    <button type="submit" class="btn btn-gold btn-sm"
-                                            onclick="return confirm('Finalize this overdue pledge? The gold will become shop-owned.');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm"
+                                            onclick="return confirm('Finalize this overdue pledge? The gold will become shop-owned.');"
+                                            title="Finalize as Shop-Owned">
                                         <i class="bi bi-check2-circle me-1"></i>Finalize
                                     </button>
                                 </form>
@@ -110,7 +127,7 @@
                     </tr>
                 </c:forEach>
                 <c:if test="${empty overduePawns}">
-                    <tr><td colspan="9" class="text-center text-secondary py-5">No overdue pawn pledges found.</td></tr>
+                    <tr><td colspan="10" class="text-center text-secondary py-5">No overdue pawn pledges found.</td></tr>
                 </c:if>
             </tbody>
         </table>

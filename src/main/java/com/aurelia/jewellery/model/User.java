@@ -9,6 +9,7 @@ public class User {
     private String username;
     private String email;
     private String phone;
+    private String profilePhoto;
     private String passwordHash;
     private String role;
     private String status;
@@ -32,6 +33,9 @@ public class User {
 
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
+
+    public String getProfilePhoto() { return profilePhoto; }
+    public void setProfilePhoto(String profilePhoto) { this.profilePhoto = profilePhoto; }
 
     public String getPasswordHash() { return passwordHash; }
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
